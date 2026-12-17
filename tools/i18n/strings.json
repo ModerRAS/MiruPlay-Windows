@@ -8687,6 +8687,13 @@
     "en-US": "Choose a version",
     "en-GB": "Choose a version"
   },
+  "tv.detail.versionPickTitle": {
+    "zh-CN": "{0} · 选择播放版本",
+    "zh-TW": "{0} · 選擇播放版本",
+    "zh-HK": "{0} · 揀播放版本",
+    "en-US": "{0} · Choose a version",
+    "en-GB": "{0} · Choose a version"
+  },
   "tv.detail.favorite": {
     "zh-CN": "收藏",
     "zh-TW": "收藏",

@@ -1245,6 +1245,7 @@
   <data name="tv.detail.version" xml:space="preserve"><value>版本</value></data>
   <data name="tv.detail.versions" xml:space="preserve"><value>{0} 个版本</value></data>
   <data name="tv.detail.versionTitle" xml:space="preserve"><value>选择版本</value></data>
+  <data name="tv.detail.versionPickTitle" xml:space="preserve"><value>{0} · 选择播放版本</value></data>
   <data name="tv.detail.favorite" xml:space="preserve"><value>收藏</value></data>
   <data name="tv.detail.favorited" xml:space="preserve"><value>已收藏</value></data>
   <data name="tv.detail.favoriteOn" xml:space="preserve"><value>已加入收藏（仅本机演示）</value></data>
