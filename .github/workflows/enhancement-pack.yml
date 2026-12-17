@@ -181,10 +181,22 @@ jobs:
           $version = '${{ steps.version.outputs.version }}'
           $asset = '${{ steps.pack.outputs.asset }}'
           $assetName = Split-Path $asset -Leaf
+          $notes = @"
+MiruPlay Windows RIFE enhancement pack $version (optional download)
+
+Download ``rife-$version.7z`` from this release. In the desktop app open Settings > Quality enhancement > RIFE frame interpolation and click "Import enhancement pack..." to select the file. The app verifies the pinned SHA-256 and every file before installing and running the VSPipe self-test. The same archive is used by the in-app "Download and install" button.
+
+MiruPlay Windows 可选 RIFE 增强包 $version
+
+下载本页的 ``rife-$version.7z``，然后在桌面端「设置 → 画质增强 → RIFE 帧插值（增强包）」点击「导入扩展包…」选择该文件；应用会校验固定的 SHA-256 和每个文件后安装并自检。设置页的「下载并安装」使用同一个归档。
+"@
           gh release view $tag --json tagName 2>$null | Out-Null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --title "MiruPlay RIFE enhancement $version" --notes "CI-built RIFE enhancement pack $version (deterministic 7z, pinned upstream inputs, SHA-256 verified)." | Out-Null
+            gh release create $tag --title "MiruPlay RIFE enhancement pack $version" --notes $notes | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "Failed to create release $tag." }
+          } else {
+            gh release edit $tag --title "MiruPlay RIFE enhancement pack $version" --notes $notes | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Failed to update release notes for $tag." }
           }
           gh release upload $tag $asset --clobber | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "Failed to upload $assetName to $tag." }

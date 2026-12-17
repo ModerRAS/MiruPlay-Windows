@@ -2,16 +2,17 @@
 
 `rife-enhance-manifest.json` is the **source of truth** for the optional RIFE enhancement pack:
 
-- `version` – pack version used by settings/status and by `tools/Get-EnhancementPack.ps1 -ExpectedVersion`.
+- `version` – pack version used by settings/status, the pinned archive URL and the app's embedded verification manifest.
 - `archive.url/sha256/size` – GitHub Release asset (tag `enhance-rife-<version>`, asset `rife-<version>.7z`).
-- `files[]` – every file inside the archive under `enhance/`, relative to the pack root, with SHA-256 and size.
+- `files[]` – every file inside the archive relative to the pack root, with SHA-256 and size.
   The app installs from this list and rejects any unexpected/missing file.
 - `models[]` / `licenses[]` – metadata for diagnostics and notices.
 
-The app embeds this file as `MiruPlay.Windows.rife-enhance-manifest.json` (see `MiruPlay.Windows.csproj`). The
-full edition publishes the extracted pack at `runtime/enhance/` with an aggregate
-`manifest.json` of `{ "version": "...", "files": [ { "path": "...", "sha256": "..." } ] }`
-(this is the format `tools/Publish-Release.ps1` validates for the full edition).
+The app embeds this file as `MiruPlay.Windows.rife-enhance-manifest.json` (see `MiruPlay.Windows.csproj`).
+The installed copy under `%LOCALAPPDATA%\MiruPlay\enhance\rife` carries an aggregate
+`manifest.json` of `{ "version": "...", "files": [ { "path": "...", "sha256": "..." } ] }`.
+Both the in-app download and the desktop-settings local archive import verify this pinned archive
+hash/size and every listed file. The application installer and portable ZIP never bundle the pack.
 
 ## Rebuilding the pack archive (release engineering)
 
@@ -47,13 +48,16 @@ manifest to `<staging>/manifest.json`, and updates `tools/enhance/rife-enhance-m
 7-Zip is pinned by the `enhancement-pack` workflow (7za 25.01, SHA-256 `26817725650583d99ca3e617a618dd75c0f71bd316b5761780b7361f5f824cad`).
 Publish is CI-only: `.github/workflows/enhancement-pack.yml` rebuilds the 7z from the pinned
 upstreams, verifies the SHA-256 against this manifest, and uploads it to release tag
-`enhance-rife-<version>` as `rife-<version>.7z`. Do not edit the manifest SHA-256 by hand.
+`enhance-rife-<version>` as `rife-<version>.7z` with instructions for importing it in the desktop
+settings page. Do not edit the manifest SHA-256 by hand.
 
 ## Verification / consumption
 
-- Full edition: `tools/Get-EnhancementPack.ps1` downloads the asset, verifies SHA-256, extracts
-  `enhance/`, and `tools/Publish-Release.ps1 -Edition full` validates every listed file before
-  publishing it under `runtime/enhance/`.
-- Lite edition: never contains the enhancement pack.
-- App-side install path: `%LOCALAPPDATA%/MiruPlay/enhance/rife`; the app verifies the same
-  manifest per-file and then runs the VSPipe self-test.
+- Application packages: `Publish-Release.ps1` never downloads or bundles the enhancement pack;
+  `Test-ReleaseArtifacts.ps1` asserts `runtime/enhance` is absent from both portable and installed copies.
+- App-side install path: `%LOCALAPPDATA%/MiruPlay/enhance/rife`; the app verifies the pinned archive
+  and the same manifest per file, then runs the VSPipe self-test.
+- User-facing distribution: download `rife-<version>.7z` from the `enhance-rife-<version>` release
+  and choose 「导入扩展包…」 / "Import enhancement pack…" in desktop Settings → Quality enhancement →
+  RIFE frame interpolation, or use the same section's "Download and install" button to fetch this
+  pinned asset directly.

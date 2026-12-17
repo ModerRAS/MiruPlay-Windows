@@ -657,8 +657,7 @@ async function loadPlaybackSettings() {
 
 function rifeStatusText(status) {
   if (!status || !status.installed) return t('quality.rifeStatusNotInstalled')
-  const source = status.source === 'bundled' ? t('quality.rifeSourceBundled') : t('quality.rifeSourceInstalled')
-  let text = t('quality.rifeStatusInstalled', source, status.version || '?')
+  let text = t('quality.rifeStatusInstalled', t('quality.rifeSourceInstalled'), status.version || '?')
   if (status.selfTest && status.selfTest.ok) {
     text += ' · ' + t('quality.rifeStatusSelftest', Number(status.selfTest.outputFps480p || 0).toFixed(1), status.selfTest.gpu || '?', status.selfTest.recommendedHeight || '480')
   } else if (status.selfTest) {

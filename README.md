@@ -12,7 +12,7 @@ MiruPlay 的原生 Windows 客户端，使用 .NET 10 和 WPF。目标是与 And
 - 显示模式支持自动（默认，不改变现有画质）、HDR 直通、映射到 SDR；Windows 需开启系统 HDR，HDR 直通参数需实机验证
 - 音频码流直通（关闭/自动/强制 + TrueHD/E-AC3/AC-3/DTS/DTS-HD）可把 Atmos 原样送入 HDMI/AVR；需要独占 WASAPI，失败自动回退 PCM，并与 PEQ/DSP/响度平衡互斥
 - 内置 libmpv 已支持 Dolby Vision Profile 7 FEL 播放器侧解码与合成（Windows 输出 HDR10，不输出 DV 信号）；设置页展示运行时 FEL 支持与 libmpv/libplacebo 版本
-- 可选画质增强：缩放预设、Anime4K、mpv 内置平滑插帧，以及 RIFE 真帧插帧增强包（SDR 限定，失败自动回退）：full 版已内置，lite 版可在设置页由应用自动下载并校验安装
+- 可选画质增强：缩放预设、Anime4K、mpv 内置平滑插帧，以及 RIFE 真帧插帧增强包（SDR 限定，失败自动回退）：增强包单独发布，可在桌面端设置页下载安装，或导入本地增强包归档并校验安装
 - 通过内置 libmpv 枚举内封与 MLIP 外挂字幕，按语言偏好自动选择，并可在 WPF 或 WebUI 中手动切换/关闭
 - 通过内置 libmpv 读取播放位置，并以 `%LOCALAPPDATA%\MiruPlay\state.db` 作为唯一续播状态源
 - 通过官方 .NET gRPC 客户端连接 CloudDrive2，验证登录或 API Token 成功后才写入 DPAPI 凭据
@@ -21,6 +21,8 @@ MiruPlay 的原生 Windows 客户端，使用 .NET 10 和 WPF。目标是与 And
 
 ## 近期修复（0.1.9）
 
+(本条为 0.1.9 历史记录；安装包现已统一为单一目录，RIFE 改为可选扩展包，见下方「发布版本与 RIFE 增强包」。)
+
 - **TV 模式 RIFE 状态与自动自检**：此前 TV 切到 RIFE 只会提示「RIFE 增强包未安装或自检未通过」，即使 full 版已内置增强包（Ready 需要一次自检记录，而 TV 没有自检入口）。现在切换时按真实状态分支：已就绪 → 直接启用；内置/已下载但尚未自检 → 自动异步执行一次自检（不抢焦点，成功则保持启用并提示 GPU/帧率，失败则回退原插帧方式并给出具体原因）；自检失败 → 显示具体原因；lite / 未安装 → 明确提示使用 full 版或在桌面端下载增强包。
 - **TV 设置新增「RIFE 状态」行**：显示「已内置 / 已下载 · 自检通过 / 未自检 / 自检失败」；打开设置后会在后台静默检查状态并按需自动补做自检；重复点击不会并发启动多次自检（自检去重）。
 - 同步 5 种界面语言文案；已在 FLP01（4K / 225% 缩放，full 版）实机验证：状态显示「已内置 · 自检通过」，启用 RIFE 不再误报未安装。
@@ -28,7 +30,7 @@ MiruPlay 的原生 Windows 客户端，使用 .NET 10 和 WPF。目标是与 And
 ## 近期修复（0.1.8）
 
 - **在线源播放修复（libmpv 代理）**：TV / 桌面通过内置 libmpv 播放 ANi RSS 在线源时不再报 `mpv media load ended before file-loaded (error code -13)`。原因是直链 301 跳转到 Cloudflare Workers 域名、本机直连不可达，而 libmpv 不经过系统代理；现在播放前按「App 出站代理（RSS/CloudDrive）→ Windows 系统代理（默认开启，可在「设置 → 播放 → 播放时使用系统代理」关闭）」顺序解析代理并作为 `http-proxy` 传给 libmpv，loopback 与本地文件不代理。加载失败时异常会附带 mpv 原生日志尾部（URL 只保留 `scheme://host`）。已用系统代理在 TV 模式实测播放 ANi RSS 在线源成功。
-- **文档**：明确 lite / full 两个用户可见 edition 与内置 RIFE 的关系，并说明 `enhance-rife-*` release 只是 CI 构建输入 / 应用内安装源，不是给用户单独安装的发行版（详见下方「发布版本（lite / full）」）。
+- **文档**：明确 lite / full 两个用户可见 edition 与内置 RIFE 的关系，并说明 `enhance-rife-*` release 只是 CI 构建输入 / 应用内安装源，不是给用户单独安装的发行版（0.1.8 历史记录；当前分发方式见 docs/distribution.md）。
 
 ## 近期修复（0.1.7）
 
@@ -48,16 +50,17 @@ TV 模式的「新番」页提供「时间表 / 季番」两个模式（左右�
 
 数据格式与发布策略见 AirRadar 仓库的 README（`schemaVersion` 1；客户端固定请求 `/api/schedule/latest`）。
 
-## 发布版本（lite / full）
+## 发布版本与 RIFE 增强包
 
-Windows 只有两个用户可见 edition，下载页的 lite / full 就是全部，不存在需要单独下载安装的第三个「RIFE 版」：
+Windows 只有一个桌面安装包和一个安装目录：安装包与便携包都不带 edition 后缀，默认安装到 `%LOCALAPPDATA%\Programs\MiruPlay`（沿用原 AppId），不再有 lite / full 两套安装目录或独立 AppId。应用 + libmpv + SDL3 + 基础 Anime4K Fast 等轻量资产直接可用，画质增强默认全关。
 
-- **lite（默认，轻量）**：应用 + libmpv + SDL3 + 基础 Anime4K Fast 等轻量资产，**不包含** RIFE/VapourSynth 增强包；画质增强只有基础缩放、Anime4K 与 mpv 内置帧混合，默认全关。需要 RIFE 真帧插帧时可在设置页显式安装增强包（应用自动下载、校验后安装），或改用 full。
-- **full（内置 RIFE）**：lite + 打包时内置的 RIFE 增强包（portable VapourSynth + RIFE ncnn + 模型、可选大 shader），开箱即用。增强包从 `runtime/enhance/rife/` 打包，不进 git，版本/哈希由 `tools/Get-EnhancementPack.ps1` 按 `tools/enhance/rife-enhance-manifest.json` 固定。
+RIFE 真帧插帧作为可选增强包单独发布，不随主安装包或便携包分发：
 
-GitHub 上的 `enhance-rife-<version>` release（如 `enhance-rife-2026.11`）只是 CI 构建 full 时的输入包（pinned URL/SHA-256），也是应用内增强包安装器的固定下载源；**它不是给用户单独安装的发行版**，不要手动下载/解压其中的 7z。普通用户下载 full 即可获得内置 RIFE；lite 用户如需 RIFE 请用设置页的「安装 RIFE 增强包」。
+- GitHub Release `enhance-rife-<version>` 提供 `rife-<version>.7z`（pinned portable VapourSynth R73 + RIFE ncnn 插件/模型 + licenses；版本、URL、SHA-256 与逐文件哈希见 `tools/enhance/rife-enhance-manifest.json`）。下载该归档后，在桌面端「设置 → 画质增强 → RIFE 帧插值（增强包）」点击「导入扩展包…」选择该文件；应用校验归档与逐文件哈希后安装到 `%LOCALAPPDATA%\MiruPlay\enhance\rife` 并运行 VSPipe 自检。
+- 也可以直接点击同一个设置区的「下载并安装」，由应用从 pinned GitHub Release 归档下载、校验并安装。两种方式安装的是同一个增强包，卸载或失败回退行为一致。
+- 曾安装过旧 `MiruPlay Full` 的用户可手动卸载旧版；用户设置、凭据、播放进度仍保存在 `%LOCALAPPDATA%\MiruPlay`，不受影响。导入旧 full 版的 RIFE 包请使用上面的独立归档。
 
-产物文件名包含 edition：`MiruPlay-<ver>-win-x64-<edition>-portable.zip` / `-setup.exe` / `-symbols.zip`；manifest 与自动更新清单也按 edition 区分，lite/full 不会互相升级。详见 [docs/distribution.md](docs/distribution.md)。
+应用产物：`MiruPlay-<ver>-win-x64-portable.zip` / `-setup.exe` / `-symbols.zip`、`release-manifest.json`、`windows-update.json`（含安装器时）与 `SHA256SUMS.txt`。详见 [docs/distribution.md](docs/distribution.md)。
 
 ## 开发
 

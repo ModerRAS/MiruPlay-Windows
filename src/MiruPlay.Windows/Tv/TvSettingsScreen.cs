@@ -235,7 +235,7 @@ public sealed class TvSettingsScreen : TvScreenBase
             _ => _shell.ShowToast(AppStrings.Get("tv.settings.scheduleSourceHint")), actionRow: true);
         AddGroup("tv.settings.group.about");
         _updateRow = AddRow("updateCheck", "tv.settings.update", UpdateStatusText, _ => TriggerUpdateCheck(), actionRow: true);
-        AddInfoRow("version", "tv.settings.version", (Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.1.0") + "  ·  " + EditionInfo.Current);
+        AddInfoRow("version", "tv.settings.version", Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.1.0");
         AddInfoRow("mode", "tv.settings.appMode", AppStrings.Get(_context.ContentMode == "DRAMA" ? "tv.settings.modeDrama" : "tv.settings.modeAnime"));
         AddInfoRow("remoteDiagnostics", "tv.settings.diagnostics", AppStrings.Get("tv.settings.diagnosticsHint"));
         AddRow("exit", "tv.settings.exitTv", () => string.Empty, _ => _shell.ExitTvMode(), actionRow: true);
@@ -482,7 +482,7 @@ public sealed class TvSettingsScreen : TvScreenBase
                 _shell.ShowToast(AppStrings.Get("tv.settings.nextPlaybackHint"));
                 return;
             case RifeEnableAction.RejectNotInstalled:
-                _shell.ShowToast(AppStrings.Get("tv.settings.rifeLiteHint"));
+                _shell.ShowToast(AppStrings.Get("tv.settings.rifeInstallHint"));
                 return;
             case RifeEnableAction.RejectSelftestFailed:
                 _shell.ShowToast(AppStrings.Get(decision.MessageKey));

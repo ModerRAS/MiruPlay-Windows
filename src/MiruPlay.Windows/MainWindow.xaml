@@ -932,16 +932,17 @@
                             <TextBlock Text="{services:Loc quality.rifeHeading}" FontWeight="SemiBold" />
                             <TextBlock Text="{services:Loc quality.rifeNote}" Style="{StaticResource SecondaryText}" Margin="0,4,0,10" TextWrapping="Wrap" />
                             <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <TextBlock x:Name="RifeStatusText" Text="{services:Loc quality.rifeStatusUnknown}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button x:Name="RifeInstallButton" Content="{services:Loc quality.rifeInstall}" Padding="12,4" Margin="0,0,8,0" Click="RifeInstall_Click" />
-                                    <Button x:Name="RifeSelftestButton" Content="{services:Loc quality.rifeSelftest}" Padding="12,4" Margin="0,0,8,0" Click="RifeSelftest_Click" />
-                                    <Button x:Name="RifeUninstallButton" Content="{services:Loc quality.rifeUninstall}" Padding="12,4" Click="RifeUninstall_Click" />
-                                </StackPanel>
+                                <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+                                    <Button x:Name="RifeInstallButton" Content="{services:Loc quality.rifeInstall}" Padding="12,4" Margin="0,0,8,6" Click="RifeInstall_Click" />
+                                    <Button x:Name="RifeImportButton" Content="{services:Loc quality.rifeImport}" Padding="12,4" Margin="0,0,8,6" Click="RifeImport_Click" />
+                                    <Button x:Name="RifeSelftestButton" Content="{services:Loc quality.rifeSelftest}" Padding="12,4" Margin="0,0,8,6" Click="RifeSelftest_Click" />
+                                    <Button x:Name="RifeUninstallButton" Content="{services:Loc quality.rifeUninstall}" Padding="12,4" Margin="0,0,0,6" Click="RifeUninstall_Click" />
+                                </WrapPanel>
                             </Grid>
                             <Grid Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions>

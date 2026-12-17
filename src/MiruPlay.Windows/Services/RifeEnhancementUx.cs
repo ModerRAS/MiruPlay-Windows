@@ -26,18 +26,12 @@ public static class RifeEnhancementUx
     {
         if (status.Ready) return new(RifeEnableAction.Enable, "tv.settings.nextPlaybackHint");
         if (!status.Installed)
-            return new(RifeEnableAction.RejectNotInstalled, "tv.settings.rifeLiteHint", RifeEnhancementReasons.NotInstalled);
+            return new(RifeEnableAction.RejectNotInstalled, "tv.settings.rifeInstallHint", RifeEnhancementReasons.NotInstalled);
         var reason = status.ReasonKey ?? RifeEnhancementReasons.SelftestFailed;
         if (reason == RifeEnhancementReasons.SelftestRequired || status.SelfTest is null)
             return new(RifeEnableAction.RunSelftest, "tv.settings.rifeSelftestRunning");
         return new(RifeEnableAction.RejectSelftestFailed, reason, reason);
     }
-
-    public static string SourceKey(RifeEnhancementStatus status) => !status.Installed
-        ? "tv.settings.rifeStatusNotInstalled"
-        : status.Source == "bundled"
-            ? "tv.settings.rifeSourceBundled"
-            : "tv.settings.rifeSourceInstalled";
 
     public static string StateKey(RifeEnhancementStatus status)
     {
@@ -50,7 +44,17 @@ public static class RifeEnhancementUx
 
     public static string StatusText(RifeEnhancementStatus status) => !status.Installed
         ? AppStrings.Get("tv.settings.rifeStatusNotInstalled")
-        : AppStrings.Get(SourceKey(status)) + "  ·  " + AppStrings.Get(StateKey(status));
+        : AppStrings.Get("tv.settings.rifeSourceInstalled") + "  ·  " + AppStrings.Get(StateKey(status));
+
+    /// <summary>Maps RIFE reason keys carried by service exceptions to localized text.
+    /// Other exception messages pass through unchanged.</summary>
+    public static string ErrorText(Exception error)
+    {
+        var message = error.Message;
+        return message.StartsWith("rife.reason.", StringComparison.Ordinal)
+            ? AppStrings.Get(message)
+            : message;
+    }
 }
 
 /// <summary>Serializes the TV auto self-test so a second click cannot start another one.</summary>

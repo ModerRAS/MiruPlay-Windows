@@ -67,15 +67,6 @@ jobs:
       - name: Install Inno Setup
         shell: powershell
         run: choco install innosetup --no-progress -y
-      - name: Download RIFE enhancement pack
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if (-not (Get-Command 7z.exe -ErrorAction SilentlyContinue)) {
-            throw '7-Zip is required to extract the RIFE enhancement pack on this runner.'
-          }
-          .\tools\Fetch-ReleaseEnhancement.ps1
       - name: Build release artifacts
         id: package
         shell: powershell
@@ -104,20 +95,14 @@ jobs:
               $parameters.CertificatePath = $certificatePath
               $parameters.CertificatePassword = $certificatePassword
             }
-            $parameters.Edition = 'lite'
-            .\tools\Publish-Release.ps1 @parameters
-            $parameters.Edition = 'full'
             .\tools\Publish-Release.ps1 @parameters
           } finally {
             Remove-Item $certificatePath -Force -ErrorAction SilentlyContinue
           }
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-      - name: Validate portable and installer artifacts (lite)
+      - name: Validate portable and installer artifacts
         shell: powershell
-        run: .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release -Edition lite
-      - name: Validate portable and installer artifacts (full)
-        shell: powershell
-        run: .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release -Edition full
+        run: .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release
       - uses: actions/upload-artifact@v4
         with:
           name: MiruPlay-${{ steps.package.outputs.version }}-win-x64
