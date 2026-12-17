@@ -154,16 +154,8 @@ public sealed class PlaybackControlsTests
 
     private sealed class TestApplication : IDisposable
     {
-        private readonly Application _application = new();
+        public TestApplication() => WpfTestHost.EnsureStarted();
 
-        public TestApplication()
-        {
-            _application.Resources["PosterImageConverter"] = new PosterImageConverter();
-            _application.Resources["BooleanToVisibilityConverter"] = new MiruPlay.Windows.Converters.BooleanToVisibilityConverter();
-            _application.Resources.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(
-                new Uri("/MiruPlay;component/Themes/MiruPlayTheme.xaml", UriKind.Relative)));
-        }
-
-        public void Dispose() => _application.Shutdown();
+        public void Dispose() { }
     }
 }

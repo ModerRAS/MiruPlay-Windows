@@ -1684,4 +1684,20 @@
   <data name="tv.settings.rifeSelftestPassed" xml:space="preserve"><value>RIFE self-test passed ({0})</value></data>
   <data name="tv.settings.rifeSelftestFailed" xml:space="preserve"><value>RIFE self-test failed: {0}</value></data>
   <data name="tv.settings.rifeSourceInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="nav.season" xml:space="preserve"><value>New Seasons</value></data>
+  <data name="wpf.season.subtitle" xml:space="preserve"><value>Browse what airs each week, or explore your library by broadcast season</value></data>
+  <data name="wpf.season.previousWeek" xml:space="preserve"><value>Previous week</value></data>
+  <data name="wpf.season.nextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="wpf.season.refresh" xml:space="preserve"><value>Refresh schedule</value></data>
+  <data name="wpf.season.seasonLabel" xml:space="preserve"><value>Season</value></data>
+  <data name="wpf.season.retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="wpf.season.weekRange" xml:space="preserve"><value>{1}/{0} – {3}/{2}</value></data>
+  <data name="wpf.season.error" xml:space="preserve"><value>Schedule failed to load: {0}</value></data>
+  <data name="wpf.season.itemsCount" xml:space="preserve"><value>{0} titles</value></data>
+  <data name="wpf.season.emptyDay" xml:space="preserve"><value>No titles airing on this day</value></data>
+  <data name="wpf.season.option" xml:space="preserve"><value>{0} · {1} titles</value></data>
+  <data name="wpf.season.emptyLibraryTitle" xml:space="preserve"><value>Your library is empty</value></data>
+  <data name="wpf.season.emptyLibrary" xml:space="preserve"><value>Open or add a media source from Library, and your titles will be grouped here by broadcast season and air weekday.</value></data>
+  <data name="wpf.season.openLibrary" xml:space="preserve"><value>Go to Library</value></data>
+  <data name="wpf.season.seasonSummary" xml:space="preserve"><value>{0} titles · grouped by air weekday</value></data>
 </root>

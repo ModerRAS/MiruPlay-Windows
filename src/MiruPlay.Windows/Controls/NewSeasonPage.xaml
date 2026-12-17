@@ -1,0 +1,137 @@
+<UserControl x:Class="MiruPlay.Windows.Controls.NewSeasonPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:MiruPlay.Windows.Services"
+             Background="{StaticResource DarkBackground}"
+             Foreground="{StaticResource TextPrimary}">
+    <UserControl.Resources>
+        <!-- Segmented tab look for the two 新番 views; desktop keeps the same Fluent layers as the library page. -->
+        <Style x:Key="ViewTabButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="18,7" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource ControlHover}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Selected">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource CardBackground}" />
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource SubtleBorder}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource TextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title on the left, two-view switch on the right. -->
+        <Grid Grid.Row="0" Margin="30,24,30,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{services:Loc nav.season}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{services:Loc wpf.season.subtitle}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Column="1" Background="{StaticResource DarkSurface}" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="7" Padding="3" VerticalAlignment="Center" Margin="16,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ScheduleTabButton" Style="{StaticResource ViewTabButton}" Content="{services:Loc tv.season.tab.schedule}" Click="ScheduleTab_Click" AutomationProperties.Name="{services:Loc tv.season.tab.schedule}" />
+                    <Button x:Name="SeasonTabButton" Style="{StaticResource ViewTabButton}" Content="{services:Loc tv.season.tab.season}" Click="SeasonTab_Click" AutomationProperties.Name="{services:Loc tv.season.tab.season}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Toolbar: week navigation for Bangumi / season picker for the local library; refresh stays on the right. -->
+        <Grid Grid.Row="1" Margin="30,0,30,12">
+            <Grid x:Name="ScheduleToolbar">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="WeekNavPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="PreviousWeekButton" Style="{StaticResource IconButton}" Content="&#xE76B;" ToolTip="{services:Loc wpf.season.previousWeek}" AutomationProperties.Name="{services:Loc wpf.season.previousWeek}" Click="PreviousWeek_Click" />
+                    <TextBlock x:Name="WeekRangeText" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="NextWeekButton" Style="{StaticResource IconButton}" Content="&#xE76C;" ToolTip="{services:Loc wpf.season.nextWeek}" AutomationProperties.Name="{services:Loc wpf.season.nextWeek}" Click="NextWeek_Click" />
+                    <Button x:Name="ThisWeekButton" Style="{StaticResource SecondaryButton}" Content="{services:Loc tv.schedule.thisWeek}" Margin="10,0,0,0" Padding="12,6" MinHeight="32" Click="ThisWeek_Click" AutomationProperties.Name="{services:Loc tv.schedule.thisWeek}" />
+                </StackPanel>
+                <TextBlock x:Name="ScheduleSourceText" Grid.Column="0" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="Collapsed" />
+                <Button x:Name="RefreshScheduleButton" Grid.Column="2" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="RefreshSchedule_Click" ToolTip="{services:Loc wpf.season.refresh}" AutomationProperties.Name="{services:Loc wpf.season.refresh}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE72C;" Margin="0,0,8,0" />
+                        <TextBlock Text="{services:Loc wpf.season.refresh}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid x:Name="SeasonToolbar" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{services:Loc wpf.season.seasonLabel}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ComboBox x:Name="SeasonSelector" MinWidth="250" SelectionChanged="SeasonSelector_SelectionChanged" AutomationProperties.Name="{services:Loc wpf.season.seasonLabel}" />
+                </StackPanel>
+                <TextBlock x:Name="SeasonCountText" Grid.Column="1" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </Grid>
+
+        <!-- Inline loading bar plus a single InfoBar-style notice used for offline/stale/fallback/not-in-library states. -->
+        <StackPanel Grid.Row="2">
+            <ProgressBar x:Name="LoadingBar" Height="2" Margin="30,0,30,6" IsIndeterminate="True" Foreground="{StaticResource AnimeRed}" Background="Transparent" Visibility="Collapsed" />
+            <Border x:Name="NoticeBar" Margin="30,0,30,12" Padding="12,9" Background="{StaticResource DarkSurface}" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="4" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="NoticeIcon" FontFamily="Segoe Fluent Icons" Text="&#xE946;" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource TextSecondary}" />
+                    <TextBlock x:Name="NoticeText" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="NoticeRetryButton" Grid.Column="2" Content="{services:Loc wpf.season.retry}" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0" Padding="12,5" MinHeight="30" Visibility="Collapsed" Click="NoticeRetryButton_Click" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Bodies are rebuilt in code-behind from the shared schedule services (and the local library for 季番). -->
+        <Grid Grid.Row="3">
+            <ScrollViewer x:Name="ScheduleScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Padding="30,0,20,24">
+                <StackPanel x:Name="ScheduleBody" />
+            </ScrollViewer>
+            <ScrollViewer x:Name="SeasonScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Padding="30,0,20,24">
+                <StackPanel x:Name="SeasonBody" />
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -10,6 +10,13 @@ using MiruPlay.Windows.Services;
 
 namespace MiruPlay.Windows;
 
+internal enum MainPage
+{
+    Library,
+    Settings,
+    Season,
+}
+
 public partial class MainWindow : Window, IAsyncDisposable
 {
     private readonly AppSettingsStore _settingsStore = new();
@@ -70,6 +77,8 @@ public partial class MainWindow : Window, IAsyncDisposable
     private MusicPlaybackQueue? _activeMusicQueue;
     private CancellationTokenSource? _scanCancellation;
     private readonly PlaybackNavigationState _playbackNavigation = new(PlaybackPageMode.Library, false);
+    private MainPage _currentPage = MainPage.Library;
+    private MainPage _detailOrigin = MainPage.Library;
     private LibrarySeries? _activePlaybackSeries;
     private LibraryEpisode? _activePlaybackEpisode;
     private WindowStyle _savedWindowStyle;
@@ -92,6 +101,9 @@ public partial class MainWindow : Window, IAsyncDisposable
         SeriesDetailPageView.PlayRequested += SeriesDetailPage_PlayRequested;
         SeriesDetailPageView.MetadataRequested += SeriesDetailPage_MetadataRequested;
         SeriesDetailPageView.EditMetadataRequested += SeriesDetailPage_EditMetadataRequested;
+        NewSeasonPageView.Configure(() => _settings.ScheduleDataSourceUrl);
+        NewSeasonPageView.SeriesRequested += NewSeasonPage_SeriesRequested;
+        NewSeasonPageView.LibraryRequested += NewSeasonPage_LibraryRequested;
         _settings = _settingsStore.Load();
         _playbackCapabilities = MpvRuntimeCapabilityProbe.Probe(MpvPlayerLauncher.FindLibMpv(_settings.LibMpvPath));
         _bangumiMetadata = new BangumiMetadataClient(OutboundHttpProxy.CreateHandler(() => _cloudDriveConfig.Load()));
@@ -532,7 +544,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         if (_loadedSourceId != source.Id)
         {
             if (_activePlaybackEpisode is not null) await LeavePlaybackAsync();
-            ShowPage(SettingsPage.Visibility == Visibility.Visible);
+            ShowPage(_currentPage);
         }
         var generation = ++_libraryGeneration;
         _posterCacheCancellation?.Cancel();
@@ -552,6 +564,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             }).ToList();
             _catalogSeries = ApplyProgress(series);
             _allSeries = LibraryOrganization.Apply(_catalogSeries, _settings);
+            NewSeasonPageView.SetSeries(_allSeries);
             _loadedSourceId = source.Id;
             UpdateContinueWatching();
             _settings = _settings with
@@ -670,6 +683,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         _catalogSeries = _catalogSeries.Select(series =>
             cached.TryGetValue(series.Uuid, out var posterPath) ? series with { PosterPath = posterPath } : series).ToList();
         _allSeries = LibraryOrganization.Apply(_catalogSeries, _settings);
+        NewSeasonPageView.SetSeries(_allSeries);
         var replacements = _allSeries.ToDictionary(series => series.Uuid, StringComparer.Ordinal);
         _filteredSeries = _filteredSeries.Select(series => replacements.GetValueOrDefault(series.Uuid, series)).ToList();
         if (DetailPanel.DataContext is LibrarySeries detail && replacements.TryGetValue(detail.Uuid, out var replacement))
@@ -699,21 +713,32 @@ public partial class MainWindow : Window, IAsyncDisposable
     private void SeriesCard_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: LibrarySeries series }) return;
+        OpenSeriesDetail(series, MainPage.Library);
+    }
+
+    private void OpenSeriesDetail(LibrarySeries series, MainPage origin)
+    {
+        _detailOrigin = origin;
         DetailPanel.Visibility = Visibility.Collapsed;
         DetailColumn.Width = new GridLength(0);
         PresentSeriesDetails(series);
         SeriesDetailPageView.Visibility = Visibility.Visible;
         LibraryPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Collapsed;
+        NewSeasonPageView.Visibility = Visibility.Collapsed;
         _playbackNavigation.SetMode(PlaybackPageMode.Detail);
     }
+
+    private void NewSeasonPage_SeriesRequested(object? sender, NewSeasonSeriesRequestedEventArgs e) =>
+        OpenSeriesDetail(e.Series, MainPage.Season);
+
+    private void NewSeasonPage_LibraryRequested(object? sender, EventArgs e) => ShowPage(MainPage.Library);
 
     private void SeriesDetailPage_BackRequested(object? sender, EventArgs e)
     {
         SeriesDetailPageView.ClearSeries();
         SeriesDetailPageView.Visibility = Visibility.Collapsed;
-        ShowPage(showSettings: false);
-        _playbackNavigation.SetMode(PlaybackPageMode.Library);
+        ShowPage(_detailOrigin);
     }
 
     private async void SeriesDetailPage_PlayRequested(object? sender, LibraryEpisodeEventArgs e) =>
@@ -751,6 +776,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         SeriesDetailPageView.Visibility = Visibility.Collapsed;
         LibraryPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Collapsed;
+        NewSeasonPageView.Visibility = Visibility.Collapsed;
         PlaybackPageView.SetEpisodeSidebarVisible(!_isFullscreen);
         PlaybackPageView.Prepare(series, queue, episode);
         PlaybackPageView.Visibility = Visibility.Visible;
@@ -769,12 +795,12 @@ public partial class MainWindow : Window, IAsyncDisposable
             SeriesDetailPageView.Visibility = Visibility.Visible;
             LibraryPage.Visibility = Visibility.Collapsed;
             SettingsPage.Visibility = Visibility.Collapsed;
+            NewSeasonPageView.Visibility = Visibility.Collapsed;
             _playbackNavigation.SetMode(PlaybackPageMode.Detail);
         }
         else
         {
-            ShowPage(showSettings: false);
-            _playbackNavigation.SetMode(PlaybackPageMode.Library);
+            ShowPage(MainPage.Library);
         }
         _activePlaybackSeries = null;
         _activePlaybackEpisode = null;
@@ -981,6 +1007,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         var selectedSeriesId = SeriesDetailPageView.CurrentSeries?.Id ?? (DetailPanel.DataContext as LibrarySeries)?.Id;
         _catalogSeries = ApplyProgress(_catalogSeries);
         _allSeries = LibraryOrganization.Apply(_catalogSeries, _settings);
+        NewSeasonPageView.SetSeries(_allSeries);
         if (completedPlaybackSeries is not null)
             completedPlaybackSeries = _allSeries.FirstOrDefault(series => series.Id == completedPlaybackSeries.Id) ?? completedPlaybackSeries;
         UpdateContinueWatching();
@@ -1107,6 +1134,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         _tvMazeMetadata.Dispose();
         _appUpdater.Dispose();
         _mediaSourceRegistry.Dispose();
+        NewSeasonPageView.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -1678,7 +1706,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         await Dispatcher.InvokeAsync(async () =>
         {
             if (_activePlaybackEpisode?.SourceId == sourceId) await LeavePlaybackAsync();
-            ShowPage(SettingsPage.Visibility == Visibility.Visible);
+            ShowPage(_currentPage);
             var active = _settings.ActiveSourceId is long activeId ? _mediaSourceRegistry.Get(activeId) : null;
             if (active is null) ClearLibraryView();
             else await LoadSourceAsync(active);
@@ -1886,7 +1914,7 @@ public partial class MainWindow : Window, IAsyncDisposable
 
     private void ClearLibraryView()
     {
-        ShowPage(SettingsPage.Visibility == Visibility.Visible);
+        ShowPage(_currentPage);
         _libraryGeneration++;
         _posterCacheCancellation?.Cancel();
         _posterCacheCancellation?.Dispose();
@@ -1895,6 +1923,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         _requestedPosterUrls.Clear();
         _catalogSeries = [];
         _allSeries = [];
+        NewSeasonPageView.SetSeries(_allSeries);
         UpdateContinueWatching();
         ShowSeries(_allSeries);
         LibraryRootValue.Text = AppStrings.Get("wpf.main.notSet");
@@ -1965,13 +1994,19 @@ public partial class MainWindow : Window, IAsyncDisposable
     private async void LibraryNav_Click(object sender, RoutedEventArgs e)
     {
         if (_activePlaybackEpisode is not null) await LeavePlaybackAsync();
-        ShowPage(showSettings: false);
+        ShowPage(MainPage.Library);
+    }
+
+    private async void SeasonNav_Click(object sender, RoutedEventArgs e)
+    {
+        if (_activePlaybackEpisode is not null) await LeavePlaybackAsync();
+        ShowPage(MainPage.Season);
     }
 
     private async void SettingsNav_Click(object sender, RoutedEventArgs e)
     {
         if (_activePlaybackEpisode is not null) await LeavePlaybackAsync();
-        ShowPage(showSettings: true);
+        ShowPage(MainPage.Settings);
     }
 
     private void OpenMusicLibrary_Click(object sender, RoutedEventArgs e)
@@ -2022,18 +2057,27 @@ public partial class MainWindow : Window, IAsyncDisposable
         }).Task.Unwrap();
     }
 
-    private void ShowPage(bool showSettings)
+    private void ShowPage(MainPage page)
     {
         if (_isFullscreen) SetFullscreen(false);
         SeriesDetailPageView.ClearSeries();
         SeriesDetailPageView.Visibility = Visibility.Collapsed;
         PlaybackPageView.Visibility = Visibility.Collapsed;
         CloseDetail_Click(this, new RoutedEventArgs());
-        _playbackNavigation.SetMode(showSettings ? PlaybackPageMode.Settings : PlaybackPageMode.Library);
-        LibraryPage.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
-        SettingsPage.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
-        LibraryNavButton.Tag = showSettings ? null : "Selected";
-        SettingsNavButton.Tag = showSettings ? "Selected" : null;
+        _currentPage = page;
+        _playbackNavigation.SetMode(page switch
+        {
+            MainPage.Settings => PlaybackPageMode.Settings,
+            MainPage.Season => PlaybackPageMode.Season,
+            _ => PlaybackPageMode.Library,
+        });
+        LibraryPage.Visibility = page == MainPage.Library ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPage.Visibility = page == MainPage.Settings ? Visibility.Visible : Visibility.Collapsed;
+        NewSeasonPageView.Visibility = page == MainPage.Season ? Visibility.Visible : Visibility.Collapsed;
+        LibraryNavButton.Tag = page == MainPage.Library ? "Selected" : null;
+        SeasonNavButton.Tag = page == MainPage.Season ? "Selected" : null;
+        SettingsNavButton.Tag = page == MainPage.Settings ? "Selected" : null;
+        if (page == MainPage.Season) NewSeasonPageView.OnActivated();
     }
 
     private async void WebControlEnabled_Click(object sender, RoutedEventArgs e)
@@ -2516,6 +2560,7 @@ public partial class MainWindow : Window, IAsyncDisposable
     private void RefreshLibraryOrganization()
     {
         _allSeries = LibraryOrganization.Apply(_catalogSeries, _settings);
+        NewSeasonPageView.SetSeries(_allSeries);
         UpdateContinueWatching();
         ApplySearchFilter();
         LibrarySummaryText.Text = AppStrings.Get("wpf.status.libSummary", _allSeries.Count, _allSeries.Sum(item => item.Episodes.Count));
@@ -3060,5 +3105,6 @@ public partial class MainWindow : Window, IAsyncDisposable
         {
             _loadingSettings = false;
         }
+        NewSeasonPageView.OnSettingsChanged();
     }
 }

@@ -42,6 +42,12 @@
                             <TextBlock Text="{services:Loc nav.library}" FontWeight="SemiBold" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="SeasonNavButton" Style="{StaticResource NavButton}" AutomationProperties.Name="{services:Loc nav.season}" Click="SeasonNav_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE787;" FontSize="17" Width="28" />
+                            <TextBlock Text="{services:Loc nav.season}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="SettingsNavButton" Style="{StaticResource NavButton}" AutomationProperties.Name="{services:Loc wpf.main.settings}" Click="SettingsNav_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="17" Width="28" />
@@ -1025,6 +1031,8 @@
                     <TextBlock Text="{services:Loc wpf.main.dvOutputHint}" Style="{StaticResource SecondaryText}" Margin="0,6,0,0" TextWrapping="Wrap" />
                 </StackPanel>
             </ScrollViewer>
+
+            <controls:NewSeasonPage x:Name="NewSeasonPageView" Visibility="Collapsed" />
 
             <Border x:Name="BusyOverlay" Grid.ColumnSpan="2" Background="#D9202020" Visibility="Collapsed">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
