@@ -322,13 +322,14 @@ internal sealed class LibMpvNativeApi : IDisposable
         public int PlaylistInsertNum;
     }
 
+    // ABI order from mpv/client.h: prefix, level, text, then the log level value.
     [StructLayout(LayoutKind.Sequential)]
-    private struct LibMpvLogMessageNative
+    internal struct LibMpvLogMessageNative
     {
         public IntPtr Prefix;
         public IntPtr Level;
-        public int LogLevel;
         public IntPtr Text;
+        public int LogLevel;
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]

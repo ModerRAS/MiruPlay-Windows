@@ -34,6 +34,23 @@ public sealed class LibMpvNativeTests : IDisposable
     }
 
     [Fact]
+    public void LogMessageLayoutMatchesTheLibMpvAbi()
+    {
+        var type = typeof(LibMpvNativeApi.LibMpvLogMessageNative);
+        var prefix = Marshal.OffsetOf(type, nameof(LibMpvNativeApi.LibMpvLogMessageNative.Prefix)).ToInt32();
+        var level = Marshal.OffsetOf(type, nameof(LibMpvNativeApi.LibMpvLogMessageNative.Level)).ToInt32();
+        var text = Marshal.OffsetOf(type, nameof(LibMpvNativeApi.LibMpvLogMessageNative.Text)).ToInt32();
+        var logLevel = Marshal.OffsetOf(type, nameof(LibMpvNativeApi.LibMpvLogMessageNative.LogLevel)).ToInt32();
+
+        Assert.Equal(0, prefix);
+        Assert.True(level > prefix);
+        Assert.True(text > level);
+        Assert.True(logLevel > text);
+        Assert.Equal(IntPtr.Size, level - prefix);
+        Assert.Equal(IntPtr.Size, text - level);
+    }
+
+    [Fact]
     public void CommandArgumentsPreserveUtf8MediaPathsAndTerminateWithNull()
     {
         using var arguments = new LibMpvArgumentArray(["loadfile", "C:\\媒体\\第01集.mkv", "replace"]);
