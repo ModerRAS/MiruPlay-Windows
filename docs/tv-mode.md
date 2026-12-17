@@ -40,6 +40,16 @@
 5. **OSD 状态机**：任意键呼出，3 秒无操作自动隐藏（暂停/抽屉打开/焦点在 OSD 内时不隐藏）；Back 逐级：关抽屉 → 隐藏 OSD → 退出播放；Menu 打开抽屉（字幕/音轨/倍速/信息）；方向键进入焦点模式后左右选按钮、上下换行；播放结束按设置自动下一集或返回详情。
 6. **从「从头播放」语义**：`LibMpvPlaybackSession.StartAsync(..., forceStartPosition: true)` 显式写 `start=0`，避免 `startPositionMs=0` 被当成「未指定」而续播断点；「继续播放」显式传进度。桌面播放页默认参数不变，零回归。
 
+## 单集多版本（播放源）选择
+
+TV 详情页按季/集号把文件聚合成逻辑集卡片，交互与 Android TV 的 `EpisodeVersionDialog` 对齐：
+
+- 单集有多个版本时，选中该集卡片按 OK 不直接播放默认版本，而是弹出**该集专属**的版本选择层（标题「第 N 集 · 选择播放版本」）。每一项显示文件名、所在目录（区分同文件名不同来源目录）、时长与已看进度；默认聚焦最近观看的版本（无观看记录时聚焦默认版本）。
+- 只有 1 个版本时直接播放；顶部「继续播放」保持 Android TV 行为，直接继续最近观看的版本，不额外弹窗；「从头播放」走默认版本。
+- 选择层为模态：Back 关闭并把焦点还给打开它的剧集卡片，方向键不会从边缘跳到左侧导航栏。
+- 所选版本进入 `TvPlayerScreen` 的 `MpvPlaybackQueue`；自动下一集和手动上一集/下一集按 `nearestTo` 规则优先选同一目录/命名的版本（与 Android `NextPlaybackSourceResolver` 一致），不会在下一集跳回默认版本。
+- 剧集卡片的进度环/当前高亮取该逻辑集最近观看的版本，任一版本看完即显示已看。旧版顶部「版本」聚合入口（列出整部作品所有版本）已移除，改为单集内选择。
+
 ## 样式约定（ControlTemplate 内的 TextBlock）
 
 电视主题字典由 `TvTheme.Apply` 合并到窗口资源，**ControlTemplate 内的元素不会应用窗口级隐式 `TextBlock` 样式**（模板视觉树的隐式样式查找只到 Application/主题资源）。因此模板里的每个 `TextBlock` 都必须显式写 `Foreground`，不能依赖隐式样式，否则会继承 `Button.Foreground` 默认黑色，在深色背景上不可见（媒体库/首页海报标题曾因此全黑）。新增模板时请按此约定检查，并用 `grep '<TextBlock'` 逐条确认。
@@ -87,6 +97,6 @@
 
 ## 验证
 
-- 单元/冒烟测试：`tests/MiruPlay.Windows.Tests/Tv*Tests.cs`（TvNavigator / TvKeyMap / TvInputService / TvZone / TvPresentation / TvSettingsStore / TvShellSmoke），以及 `LibMpvPlaybackSessionTests` 中「从头播放 vs 续播」三条用例。
+- 单元/冒烟测试：`tests/MiruPlay.Windows.Tests/Tv*Tests.cs`（TvNavigator / TvKeyMap / TvInputService / TvZone / TvPresentation / TvSettingsStore / TvShellSmoke / TvDetailVersionChoice / TvEpisodeVersions），以及 `LibMpvPlaybackSessionTests` 中「从头播放 vs 续播」三条用例、`MpvPlaybackCoreTests` 中版本队列与相邻集保持所选版本的用例。
 - 手工/证据：`artifacts/miruplay-tv-mode/demo/` 截图 + `tv-mode-demo.mp4`（72.5s，真实 MLIP 视频 + 大号按键角标）。
 - 全量：`dotnet test`、`dotnet build -c Release`、`node tools/i18n/build.js --check`。

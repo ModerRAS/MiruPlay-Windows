@@ -145,8 +145,6 @@ public abstract class TvScreenBase : UserControl
 
     public void ClearActiveFocus()
     {
-        if (ActiveZone is { } zone && ActiveIndex >= 0 && ActiveIndex < zone.Items.Count)
-            zone.Items[ActiveIndex].ClearValue(UIElement.IsKeyboardFocusWithinProperty);
         ActiveZone = null;
         ActiveIndex = 0;
     }

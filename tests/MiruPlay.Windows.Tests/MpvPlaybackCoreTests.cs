@@ -89,6 +89,30 @@ public sealed class MpvPlaybackCoreTests
         Assert.Null(queue.Next());
     }
 
+    [Fact]
+    public void VersionQueueKeepsThePickedSourceForFollowingEpisodes()
+    {
+        var episodes = new[]
+        {
+            Episode("s1e1-bd", 1, 1, @"bd\01.mkv"),
+            Episode("s1e1-web", 1, 1, @"web\01.mkv"),
+            Episode("s1e2-bd", 1, 2, @"bd\02.mkv"),
+            Episode("s1e2-web", 1, 2, @"web\02.mkv"),
+            Episode("s1e3-web", 1, 3, @"web\03.mkv"),
+            Episode("s2e1-bd", 2, 1, @"bd\01.mkv"),
+            Episode("s2e1-web", 2, 1, @"web\01.mkv"),
+        };
+        var queue = new MpvPlaybackQueue(episodes, "s1e1-web");
+
+        Assert.Equal("s1e1-web", queue.CurrentVersion!.ProgressKey);
+        Assert.Equal("s1e2-web", queue.Next()!.ProgressKey);
+        Assert.Equal("s1e3-web", queue.Next()!.ProgressKey);
+        Assert.Equal("s2e1-web", queue.Next()!.ProgressKey);
+        Assert.Equal("s1e3-web", queue.Previous()!.ProgressKey);
+        Assert.Equal("s1e2-web", queue.Previous()!.ProgressKey);
+        Assert.Equal("s1e1-web", queue.Previous()!.ProgressKey);
+    }
+
     private static LibraryEpisode Episode(string key, int season, double number, string path) => new(
         1,
         key,

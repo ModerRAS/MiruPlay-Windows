@@ -539,4 +539,36 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Detail-page version (source) choice: full-width two-line row with a focus ring. -->
+    <Style x:Key="TvVersionOptionButton" TargetType="Button">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="MinHeight" Value="86" />
+        <Setter Property="Padding" Value="22,13" />
+        <Setter Property="Cursor" Value="None" />
+        <Setter Property="Foreground" Value="{StaticResource TvTextBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Root" Background="{StaticResource TvSurfaceBrush}" CornerRadius="9"
+                                BorderBrush="{StaticResource TvBorderBrush}" BorderThickness="1">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderThickness="3"
+                                BorderBrush="{StaticResource TvAccentBrush}" Opacity="0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource TvSurfaceHoverBrush}" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 using System.Windows.Media;
 using MiruPlay.Windows.Models;
 using MiruPlay.Windows.Services;
@@ -11,8 +12,6 @@ public sealed class TvDetailScreen : TvScreenBase
 {
     private readonly TvAppContext _context;
     private readonly TvShellWindow _shell;
-    private readonly Dictionary<string, VersionRef> _versions = new(StringComparer.Ordinal);
-    private readonly List<LibraryEpisode> _episodes = [];
     private Grid _root = new();
     private StackPanel _infoPanel = new();
     private StackPanel _episodePanel = new();
@@ -21,13 +20,16 @@ public sealed class TvDetailScreen : TvScreenBase
     private TvZone? _actionZone;
     private TvZone? _episodeZone;
     private TvZone? _overlayZone;
-    private Border? _versionOverlay;
+    private FrameworkElement? _versionOverlay;
     private Button? _primaryButton;
     private Button? _rewatchButton;
-    private Button? _versionChip;
     private Button? _favoriteChip;
     private bool _favorite;
     private bool _versionOverlayVisible;
+    private string? _versionOverlayRestoreFocus;
+
+    /// <summary>Test seam; production playback goes through the TV shell.</summary>
+    internal Action<LibrarySeries, LibraryEpisode, bool>? PlaybackLauncher { get; set; }
 
     public TvDetailScreen(TvAppContext context, TvShellWindow shell, LibrarySeries series)
     {
@@ -80,6 +82,10 @@ public sealed class TvDetailScreen : TvScreenBase
     {
         _context.LibraryChanged -= Context_LibraryChanged;
         _context.LibraryChanged += Context_LibraryChanged;
+        _versionOverlayVisible = false;
+        _versionOverlay = null;
+        _overlayZone = null;
+        _versionOverlayRestoreFocus = null;
         _root = new Grid();
         if (_series.PosterPath is { Length: > 0 })
         {
@@ -188,7 +194,7 @@ public sealed class TvDetailScreen : TvScreenBase
         _primaryButton.Click += (_, _) =>
         {
             if (resumeEpisode is null) return;
-            _shell.StartPlayback(_series, resumeEpisode, resume: IsInProgress(resumeEpisode));
+            StartPlayback(resumeEpisode, resume: IsInProgress(resumeEpisode));
         };
         _rewatchButton = new Button
         {
@@ -200,16 +206,8 @@ public sealed class TvDetailScreen : TvScreenBase
         _rewatchButton.Click += (_, _) =>
         {
             var episode = TvAppContext.FirstEpisode(_series);
-            if (episode is not null) _shell.StartPlayback(_series, episode, resume: false);
+            if (episode is not null) StartPlayback(episode, resume: false);
         };
-        _versionChip = new Button
-        {
-            Content = AppStrings.Get("tv.detail.version"),
-            Style = TvTheme.Style(this, "TvChipButton"),
-            FocusVisualStyle = null,
-            Margin = new Thickness(8, 4, 10, 4),
-        };
-        _versionChip.Click += (_, _) => ShowVersionOverlay();
         _favoriteChip = new Button
         {
             Content = AppStrings.Get("tv.detail.favorite"),
@@ -225,7 +223,6 @@ public sealed class TvDetailScreen : TvScreenBase
         };
         actions.Children.Add(_primaryButton);
         actions.Children.Add(_rewatchButton);
-        actions.Children.Add(_versionChip);
         actions.Children.Add(_favoriteChip);
         _infoPanel.Children.Add(actions);
         Grid.SetColumn(_infoPanel, 1);
@@ -265,26 +262,22 @@ public sealed class TvDetailScreen : TvScreenBase
             Margin = new Thickness(0, 14, 0, 4),
         };
         _episodePanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 6, 6, 6) };
-        _episodes.Clear();
-        _versions.Clear();
         foreach (var season in _series.Seasons)
         {
             foreach (var group in season.Groups)
             {
                 var episode = group.DefaultEpisode;
-                _episodes.Add(episode);
-                foreach (var version in group.Versions)
-                    _versions[version.ProgressKey] = new VersionRef(season.Number, group.Number, version);
+                var representative = TvEpisodeVersions.Representative(group);
                 var card = new TvEpisodeCard
                 {
                     Style = TvTheme.Style(this, "TvEpisodeCardStyle"),
                     NumberText = group.DisplayNumber,
-                    TitleText = group.DefaultEpisode.DisplayTitle,
+                    TitleText = episode.DisplayTitle,
                     SubtitleText = BuildEpisodeSubtitle(group),
-                    ProgressPercent = group.DefaultEpisode.ProgressPercent,
-                    ShowProgress = group.DefaultEpisode.IsInProgress,
-                    IsWatched = group.Versions.All(version => version.IsCompleted),
-                    IsCurrent = IsInProgress(group.DefaultEpisode),
+                    ProgressPercent = representative.ProgressPercent,
+                    ShowProgress = representative.IsInProgress,
+                    IsWatched = TvEpisodeVersions.IsWatched(group),
+                    IsCurrent = representative.IsInProgress,
                     Margin = new Thickness(0, 0, 16, 0),
                 };
                 var captured = group;
@@ -309,8 +302,19 @@ public sealed class TvDetailScreen : TvScreenBase
 
     private void PlayGroup(LibraryEpisodeGroup group)
     {
-        var episode = group.DefaultEpisode;
-        _shell.StartPlayback(_series, episode, resume: episode.IsInProgress);
+        if (!group.HasVersions)
+        {
+            var episode = group.DefaultEpisode;
+            StartPlayback(episode, resume: episode.IsInProgress);
+            return;
+        }
+        ShowVersionChooser(group);
+    }
+
+    private void StartPlayback(LibraryEpisode episode, bool resume)
+    {
+        if (PlaybackLauncher is not null) PlaybackLauncher(_series, episode, resume);
+        else _shell.StartPlayback(_series, episode, resume);
     }
 
     private void BuildZones()
@@ -318,7 +322,6 @@ public sealed class TvDetailScreen : TvScreenBase
         var actions = new List<FrameworkElement>();
         if (_primaryButton is not null) actions.Add(_primaryButton);
         if (_rewatchButton is not null) actions.Add(_rewatchButton);
-        if (_versionChip is not null) actions.Add(_versionChip);
         if (_favoriteChip is not null) actions.Add(_favoriteChip);
         _actionZone = new TvZone("actions", TvZoneKind.Horizontal, actions);
         var cards = _episodePanel.Children.Cast<FrameworkElement>().ToList();
@@ -353,86 +356,141 @@ public sealed class TvDetailScreen : TvScreenBase
 
     private static bool IsInProgress(LibraryEpisode? episode) => episode is { IsInProgress: true };
 
-    private void ShowVersionOverlay()
+    private void ShowVersionChooser(LibraryEpisodeGroup group)
     {
-        if (_versions.Count == 0 || _series.Episodes.Count == _series.Seasons.Sum(season => season.Groups.Count)) return;
+        if (_versionOverlayVisible || group.Versions.Count <= 1) return;
+        _versionOverlayRestoreFocus = OnDeactivating();
         _versionOverlayVisible = true;
-        var entries = _versions.Values
-            .OrderBy(reference => reference.Season)
-            .ThenBy(reference => reference.Number)
-            .ThenBy(reference => reference.Episode.MediaPath, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        var panel = new StackPanel { Margin = new Thickness(0) };
+        var panel = new StackPanel { Margin = new Thickness(8) };
         panel.Children.Add(new TextBlock
         {
-            Text = AppStrings.Get("tv.detail.versionTitle"),
-            FontSize = 26,
+            Text = AppStrings.Get("tv.detail.versionPickTitle", group.DisplayNumber),
+            FontSize = 28,
             FontWeight = FontWeights.SemiBold,
-            Margin = new Thickness(0, 0, 0, 14),
+            Margin = new Thickness(0, 0, 0, 6),
         });
-        var buttons = new List<FrameworkElement>();
-        foreach (var reference in entries)
+        var episodeTitle = group.DefaultEpisode.DisplayTitle;
+        if (!string.IsNullOrWhiteSpace(episodeTitle))
         {
+            panel.Children.Add(new TextBlock
+            {
+                Text = episodeTitle,
+                FontSize = 17,
+                Foreground = (Brush)FindResource("TvTextSecondaryBrush"),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = new Thickness(0, 0, 0, 18),
+            });
+        }
+        var buttons = new List<FrameworkElement>();
+        foreach (var version in group.Versions)
+        {
+            var meta = TvEpisodeVersions.ChoiceMeta(version);
+            var content = new StackPanel();
+            content.Children.Add(new TextBlock
+            {
+                Text = version.FileName,
+                FontSize = 20,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource("TvTextBrush"),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+            var location = TvEpisodeVersions.ChoiceLocation(version);
+            if (location.Length > 0)
+            {
+                content.Children.Add(new TextBlock
+                {
+                    Text = location,
+                    FontSize = 14,
+                    Margin = new Thickness(0, 5, 0, 0),
+                    Foreground = (Brush)FindResource("TvTextSecondaryBrush"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+            }
+            if (meta.Length > 0)
+            {
+                content.Children.Add(new TextBlock
+                {
+                    Text = meta,
+                    FontSize = 14,
+                    Margin = new Thickness(0, 3, 0, 0),
+                    Foreground = (Brush)FindResource("TvTextMutedBrush"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+            }
             var button = new Button
             {
-                Content = $"{reference.Season}/{reference.Number:0.##}  ·  {reference.Episode.VersionLabel}",
-                Style = TvTheme.Style(this, "TvSecondaryButton"),
+                Content = content,
+                Style = TvTheme.Style(this, "TvVersionOptionButton"),
                 FocusVisualStyle = null,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 Margin = new Thickness(0, 0, 0, 10),
             };
+            AutomationProperties.SetName(button, TvEpisodeVersions.ChoiceAccessibleName(group, version));
+            var captured = version;
             button.Click += (_, _) =>
             {
-                HideVersionOverlay();
-                _shell.StartPlayback(_series, reference.Episode, resume: reference.Episode.IsInProgress);
+                HideVersionChooser(restoreFocus: false);
+                StartPlayback(captured, resume: captured.IsInProgress);
             };
             panel.Children.Add(button);
             buttons.Add(button);
         }
-        var overlayPanel = new Border
+        var maxHeight = _root.ActualHeight > 0 ? Math.Max(360, _root.ActualHeight - 150) : 640;
+        var width = _root.ActualWidth > 0 ? Math.Min(900, Math.Max(600, _root.ActualWidth - 160)) : 860;
+        var card = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xF5, 0x12, 0x12, 0x17)),
+            Background = new SolidColorBrush(Color.FromArgb(0xF7, 0x12, 0x12, 0x17)),
             BorderBrush = (Brush)FindResource("TvBorderBrush"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14),
-            Padding = new Thickness(32),
-            Width = 760,
+            Padding = new Thickness(30, 26, 30, 18),
+            Width = width,
+            MaxHeight = maxHeight,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Child = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+            Child = new ScrollViewer
+            {
+                Content = panel,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Focusable = false,
+            },
         };
-        _versionOverlay = overlayPanel;
-        _root.Children.Add(overlayPanel);
+        var scrim = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xB0, 0, 0, 0)) };
+        scrim.Children.Add(card);
+        _versionOverlay = scrim;
+        _root.Children.Add(scrim);
         _overlayZone = new TvZone("versions", TvZoneKind.Vertical, buttons);
         RegisterZone(_overlayZone);
-        FocusZone(_overlayZone, 0);
+        FocusZone(_overlayZone, TvEpisodeVersions.InitialChoiceIndex(group));
     }
 
-    private void HideVersionOverlay()
+    private void HideVersionChooser(bool restoreFocus = true)
     {
+        if (!_versionOverlayVisible) return;
         _versionOverlayVisible = false;
         if (_versionOverlay is not null) _root.Children.Remove(_versionOverlay);
         _versionOverlay = null;
         if (_overlayZone is not null) UnregisterZone(_overlayZone);
         _overlayZone = null;
-        RestoreFocus($"{_actionZone!.Id}:{Math.Max(0, _actionZone.Items.Count - 1)}");
+        if (!restoreFocus)
+        {
+            ClearActiveFocus();
+            return;
+        }
+        var restoreKey = _versionOverlayRestoreFocus;
+        _versionOverlayRestoreFocus = null;
+        if (restoreKey is not null && RestoreFocus(restoreKey)) return;
+        if (_actionZone is { Items.Count: > 0 }) FocusZone(_actionZone, 0);
     }
 
     public override bool HandleAction(TvInputAction action)
     {
         if (_versionOverlayVisible)
         {
-            switch (action)
-            {
-                case TvInputAction.Up:
-                case TvInputAction.Down:
-                case TvInputAction.Left:
-                case TvInputAction.Right:
-                case TvInputAction.Select:
-                    return base.HandleAction(action);
-                default:
-                    return false;
-            }
+            if (action == TvInputAction.Back) return false;
+            base.HandleAction(action);
+            return true;
         }
         return base.HandleAction(action);
     }
@@ -440,7 +498,7 @@ public sealed class TvDetailScreen : TvScreenBase
     public override bool HandleBack()
     {
         if (!_versionOverlayVisible) return false;
-        HideVersionOverlay();
+        HideVersionChooser();
         return true;
     }
 
@@ -458,6 +516,4 @@ public sealed class TvDetailScreen : TvScreenBase
         }
         return false;
     }
-
-    private sealed record VersionRef(int Season, double Number, LibraryEpisode Episode);
 }
