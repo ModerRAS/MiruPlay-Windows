@@ -1684,4 +1684,20 @@
   <data name="tv.settings.rifeSelftestPassed" xml:space="preserve"><value>RIFE 自檢通過（{0}）</value></data>
   <data name="tv.settings.rifeSelftestFailed" xml:space="preserve"><value>RIFE 自檢失敗：{0}</value></data>
   <data name="tv.settings.rifeSourceInstalled" xml:space="preserve"><value>已安裝</value></data>
+  <data name="nav.season" xml:space="preserve"><value>新番</value></data>
+  <data name="wpf.season.subtitle" xml:space="preserve"><value>依週檢視新番播出時間，或依播出季瀏覽媒體庫</value></data>
+  <data name="wpf.season.previousWeek" xml:space="preserve"><value>上一週</value></data>
+  <data name="wpf.season.nextWeek" xml:space="preserve"><value>下一週</value></data>
+  <data name="wpf.season.refresh" xml:space="preserve"><value>重新整理時間表</value></data>
+  <data name="wpf.season.seasonLabel" xml:space="preserve"><value>播出季</value></data>
+  <data name="wpf.season.retry" xml:space="preserve"><value>重試</value></data>
+  <data name="wpf.season.weekRange" xml:space="preserve"><value>{0}月{1}日 – {2}月{3}日</value></data>
+  <data name="wpf.season.error" xml:space="preserve"><value>時間表載入失敗：{0}</value></data>
+  <data name="wpf.season.itemsCount" xml:space="preserve"><value>{0} 部</value></data>
+  <data name="wpf.season.emptyDay" xml:space="preserve"><value>這一天沒有新番</value></data>
+  <data name="wpf.season.option" xml:space="preserve"><value>{0} · {1} 部</value></data>
+  <data name="wpf.season.emptyLibraryTitle" xml:space="preserve"><value>媒體庫還沒有內容</value></data>
+  <data name="wpf.season.emptyLibrary" xml:space="preserve"><value>在「片庫」中開啟或新增媒體來源後，這裡會依播出季與更新星期整理你的作品。</value></data>
+  <data name="wpf.season.openLibrary" xml:space="preserve"><value>前往片庫</value></data>
+  <data name="wpf.season.seasonSummary" xml:space="preserve"><value>共 {0} 部 · 依更新星期分組</value></data>
 </root>

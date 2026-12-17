@@ -4,6 +4,7 @@ public enum PlaybackPageMode
 {
     Library,
     Settings,
+    Season,
     Detail,
     Playback,
 }

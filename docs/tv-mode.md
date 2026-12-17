@@ -60,9 +60,11 @@ TV 详情页按季/集号把文件聚合成逻辑集卡片，交互与 Android T
 
 ## 新番（单入口双视图）
 
+> 桌面端同步：`Controls/NewSeasonPage` 复用同一组服务（`TvBangumiCalendarService` / `AirRadarScheduleService` / `TvReleaseSeason`），以桌面 Fluent 布局在侧边栏提供「新番」入口：周切换为上一周/下一周/本周按钮并保留区间文字，季番用「播出季」下拉框选择季节，时间表卡片按星期换行排列；回到桌面详情返回时保留当前页签与所选季节。
+
 侧边栏只有一项「新番」，顶部两个 mode tab（←→ 切换）：
 - **时间表**（默认）：Bangumi 公开日历（`https://api.bgm.tv/calendar`）的上周/本周/下周视图，按周一起算、每天一行海报；未来开播日期晚于当周周末的作品过滤；今天高亮；点击按 Bangumi id 匹配本地库，命中进详情，否则 toast「未在媒体库中」。内存 + `%LOCALAPPDATA%/MiruPlay/cache/bangumi-calendar.json` 缓存 1 小时，离线用过期缓存并提示，OK 重试；网络走现有 `OutboundHttpProxy` 代理配置。
-- **季番**：本地库 `AirDate` 两级分组：季（Android 语义 1/4/7/9 月桶，年降序→季月降序）→ 更新星期（周一…周日，未知最后）。`TvReleaseSeason` 只服务 TV 层，不改桌面 `LibraryOrganization`；同日按标题升序，无日期归「未识别播出日期」。海报解码在后台线程完成，避免 S: 图库阻塞 UI。
+- **季番**：本地库 `AirDate` 两级分组：季（Android 语义 1/4/7/9 月桶，年降序→季月降序）→ 更新星期（周一…周日，未知最后）。`TvReleaseSeason` 只做新番分组、不改桌面 `LibraryOrganization` 的排序（桌面新番页同样复用此分组）；同日按标题升序，无日期归「未识别播出日期」。海报解码在后台线程完成，避免 S: 图库阻塞 UI。
 
 两视图复用 `TvPosterCardStyle`：标题/副标题宽度绑定 PosterWidth（长标题省略号、不压邻卡）、卡片固定宽度、日期与标题留 5px 间距；时间表小卡标题字号 15、单/双行固定高度；缺图显示底色占位；横向行末尾留 padding。
 

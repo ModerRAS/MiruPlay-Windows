@@ -11759,5 +11759,117 @@
     "zh-HK": "已安裝",
     "en-US": "Installed",
     "en-GB": "Installed"
+  },
+  "nav.season": {
+    "zh-CN": "新番",
+    "zh-TW": "新番",
+    "zh-HK": "新番",
+    "en-US": "New Seasons",
+    "en-GB": "New Seasons"
+  },
+  "wpf.season.subtitle": {
+    "zh-CN": "按周查看新番播出时间，或按播出季浏览媒体库",
+    "zh-TW": "依週檢視新番播出時間，或依播出季瀏覽媒體庫",
+    "zh-HK": "依週檢視新番播出時間，或依播出季瀏覽媒體庫",
+    "en-US": "Browse what airs each week, or explore your library by broadcast season",
+    "en-GB": "Browse what airs each week, or explore your library by broadcast season"
+  },
+  "wpf.season.previousWeek": {
+    "zh-CN": "上一周",
+    "zh-TW": "上一週",
+    "zh-HK": "上一週",
+    "en-US": "Previous week",
+    "en-GB": "Previous week"
+  },
+  "wpf.season.nextWeek": {
+    "zh-CN": "下一周",
+    "zh-TW": "下一週",
+    "zh-HK": "下一週",
+    "en-US": "Next week",
+    "en-GB": "Next week"
+  },
+  "wpf.season.refresh": {
+    "zh-CN": "刷新时间表",
+    "zh-TW": "重新整理時間表",
+    "zh-HK": "重新整理時間表",
+    "en-US": "Refresh schedule",
+    "en-GB": "Refresh schedule"
+  },
+  "wpf.season.seasonLabel": {
+    "zh-CN": "播出季",
+    "zh-TW": "播出季",
+    "zh-HK": "播出季",
+    "en-US": "Season",
+    "en-GB": "Season"
+  },
+  "wpf.season.retry": {
+    "zh-CN": "重试",
+    "zh-TW": "重試",
+    "zh-HK": "重試",
+    "en-US": "Retry",
+    "en-GB": "Retry"
+  },
+  "wpf.season.weekRange": {
+    "zh-CN": "{0}月{1}日 – {2}月{3}日",
+    "zh-TW": "{0}月{1}日 – {2}月{3}日",
+    "zh-HK": "{0}月{1}日 – {2}月{3}日",
+    "en-US": "{0}/{1} – {2}/{3}",
+    "en-GB": "{1}/{0} – {3}/{2}"
+  },
+  "wpf.season.error": {
+    "zh-CN": "时间表加载失败：{0}",
+    "zh-TW": "時間表載入失敗：{0}",
+    "zh-HK": "時間表載入失敗：{0}",
+    "en-US": "Schedule failed to load: {0}",
+    "en-GB": "Schedule failed to load: {0}"
+  },
+  "wpf.season.itemsCount": {
+    "zh-CN": "{0} 部",
+    "zh-TW": "{0} 部",
+    "zh-HK": "{0} 部",
+    "en-US": "{0} titles",
+    "en-GB": "{0} titles"
+  },
+  "wpf.season.emptyDay": {
+    "zh-CN": "这一天没有新番",
+    "zh-TW": "這一天沒有新番",
+    "zh-HK": "這一天沒有新番",
+    "en-US": "No titles airing on this day",
+    "en-GB": "No titles airing on this day"
+  },
+  "wpf.season.option": {
+    "zh-CN": "{0} · {1} 部",
+    "zh-TW": "{0} · {1} 部",
+    "zh-HK": "{0} · {1} 部",
+    "en-US": "{0} · {1} titles",
+    "en-GB": "{0} · {1} titles"
+  },
+  "wpf.season.emptyLibraryTitle": {
+    "zh-CN": "媒体库还没有内容",
+    "zh-TW": "媒體庫還沒有內容",
+    "zh-HK": "媒體庫還沒有內容",
+    "en-US": "Your library is empty",
+    "en-GB": "Your library is empty"
+  },
+  "wpf.season.emptyLibrary": {
+    "zh-CN": "在「片库」中打开或添加媒体源后，这里会按播出季与更新星期整理你的作品。",
+    "zh-TW": "在「片庫」中開啟或新增媒體來源後，這裡會依播出季與更新星期整理你的作品。",
+    "zh-HK": "在「片庫」中開啟或新增媒體來源後，這裡會依播出季與更新星期整理你的作品。",
+    "en-US": "Open or add a media source from Library, and your titles will be grouped here by broadcast season and air weekday.",
+    "en-GB": "Open or add a media source from Library, and your titles will be grouped here by broadcast season and air weekday."
+  },
+  "wpf.season.openLibrary": {
+    "zh-CN": "前往片库",
+    "zh-TW": "前往片庫",
+    "zh-HK": "前往片庫",
+    "en-US": "Go to Library",
+    "en-GB": "Go to Library"
+  },
+  "wpf.season.seasonSummary": {
+    "zh-CN": "共 {0} 部 · 按更新星期分组",
+    "zh-TW": "共 {0} 部 · 依更新星期分組",
+    "zh-HK": "共 {0} 部 · 依更新星期分組",
+    "en-US": "{0} titles · grouped by air weekday",
+    "en-GB": "{0} titles · grouped by air weekday"
   }
 }

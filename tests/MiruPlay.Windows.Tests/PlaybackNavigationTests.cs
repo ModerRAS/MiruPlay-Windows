@@ -29,5 +29,9 @@ public sealed class PlaybackNavigationTests
         state.SetMode(PlaybackPageMode.Settings);
 
         Assert.Equal(PlaybackPageMode.Settings, state.Mode);
+
+        state.SetMode(PlaybackPageMode.Season);
+
+        Assert.Equal(PlaybackPageMode.Season, state.Mode);
     }
 }
