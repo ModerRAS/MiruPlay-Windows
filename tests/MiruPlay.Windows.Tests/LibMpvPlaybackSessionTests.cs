@@ -20,6 +20,31 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
     }
 
     [Fact]
+    public void RifeDependencyDirectoryIsPrependedToDllSearchPathOnce()
+    {
+        var directory = Path.Combine(_directory, "runtime", "enhance", "rife");
+        var original = string.Join(Path.PathSeparator, Path.GetTempPath(), Path.Combine(_directory, "other"));
+
+        var updated = LibMpvPlaybackSession.PrependDependencyDirectory(original, directory);
+
+        var entries = updated.Split(Path.PathSeparator);
+        Assert.Equal(Path.GetFullPath(directory), entries[0]);
+        Assert.Equal(original, string.Join(Path.PathSeparator, entries.Skip(1)));
+        Assert.Equal(updated, LibMpvPlaybackSession.PrependDependencyDirectory(updated, directory + Path.DirectorySeparatorChar));
+        Assert.Equal(updated, LibMpvPlaybackSession.PrependDependencyDirectory(updated, directory.ToUpperInvariant()));
+        Assert.Equal(original, LibMpvPlaybackSession.PrependDependencyDirectory(original, null));
+    }
+
+    [Fact]
+    public void RifeDependencyDirectoryMatchesQuotedPathEntries()
+    {
+        var directory = Path.Combine(_directory, "runtime", "enhance", "rife");
+        var original = "\"" + directory + "\\\"" + Path.PathSeparator + Path.GetTempPath();
+
+        Assert.Equal(original, LibMpvPlaybackSession.PrependDependencyDirectory(original, directory));
+    }
+
+    [Fact]
     public async Task ApplyingAudioDspUsesTheExistingLavfiPropertyContract()
     {
         var client = new FakeLibMpvClient();

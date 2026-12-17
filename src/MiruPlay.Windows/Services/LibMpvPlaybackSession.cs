@@ -635,10 +635,11 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
                 try
                 {
                     Environment.SetEnvironmentVariable("VSSCRIPT_PATH", rifePlan.VSScriptPath);
+                    EnsureRifeDependencyDirectory(Path.GetDirectoryName(rifePlan.VSScriptPath));
                 }
                 catch (Exception error) when (error is ArgumentException or SecurityException or InvalidOperationException)
                 {
-                    RecordQualityLog(2, $"Could not configure VSSCRIPT_PATH for the RIFE enhancement pack: {error.Message}");
+                    RecordQualityLog(2, $"Could not configure the RIFE enhancement pack runtime: {error.Message}");
                 }
             }
             foreach (var argument in MpvQualityEnhancementPlanner.BuildInitialArguments(_qualityOptions))
@@ -781,6 +782,32 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         var value = separator < 0 ? "yes" : option[(separator + 1)..];
         if (_client.SetOptionString(name, value) < 0)
             RecordQualityLog(2, $"Optional quality option '--{name}' is not supported by this libmpv build; skipped.");
+    }
+
+    /// <summary>VSScript.dll imports the portable Python and support DLLs that sit beside it.
+    /// libmpv loads it by absolute path while the host executable lives in another directory;
+    /// adding the pack directory to the process DLL search path makes those imports resolvable.</summary>
+    private static void EnsureRifeDependencyDirectory(string? directory)
+    {
+        var current = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        var updated = PrependDependencyDirectory(current, directory);
+        if (!string.Equals(updated, current, StringComparison.Ordinal))
+            Environment.SetEnvironmentVariable("PATH", updated);
+    }
+
+    /// <summary>Prepends a native dependency directory to a PATH-style search value,
+    /// ignoring an existing entry regardless of quotes, trailing separators or case.</summary>
+    internal static string PrependDependencyDirectory(string searchPath, string? directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory)) return searchPath;
+        var normalized = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        foreach (var entry in searchPath.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var candidate = entry.Trim('"').TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (!string.IsNullOrEmpty(candidate) && string.Equals(candidate, normalized, StringComparison.OrdinalIgnoreCase))
+                return searchPath;
+        }
+        return normalized + Path.PathSeparator + searchPath;
     }
 
     private void ConfigureQualityShaderCache()

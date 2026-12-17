@@ -45,7 +45,7 @@
   - `core.std.LoadPlugin(path="<rife dll>")`；
   - 读 `video_in` 的 `_Matrix` 选择 601/709/2020 矩阵；
   - 按 ProcessingHeight 预缩放 → RGBS → `core.rife.RIFE(model, factor_num, gpu_thread, sc=True)` → 回源格式；
-  - libmpv 初始化后执行 `vf add @rife:vapoursynth=file=<vpy>`，并把 `VSSCRIPT_PATH` 指向包内 `VSScript.dll`。
+  - libmpv 初始化前把 `VSSCRIPT_PATH` 指向包内 `VSScript.dll`，并把增强包目录前置到进程 PATH，供它加载同目录的便携 Python 等依赖；libmpv 初始化后执行 `vf add @rife:vapoursynth=file=<vpy>`。
 - 运行期回退：监控 mpv 日志（`could not init VS`、`Script evaluation failed`、`Disabling filter vapoursynth` 等）与运行状态（frame-drop-count 增量 ≥8/2s 或 |avsync|>0.2s，或检测到 HDR 内容）→ 执行 `vf remove @rife` 并按需设置 mpv 内置插帧选项，状态 `RifeState=failed` + 原因，播放不中断。
 - 路径限制：RIFE 插件/模型加载不支持非 ASCII 路径；若用户目录不是纯 ASCII，服务会把 `rife/` 镜像到 ASCII 缓存（`%LOCALAPPDATA%/MiruPlay/enhance/rife-ascii/<version>`，不可用时依次尝试 ProgramData/Public/TEMP）并在 vpy 中加载镜像路径。
 
@@ -74,11 +74,13 @@
 - 24fps×3/×4 在 60Hz 显示器上会被显示刷新率限制，建议只用于高刷/低帧率源。
 - 首帧会多 1–2s 初始化（Python/模型/Vulkan），属于预期。
 
-## 6. 验证状态（2026-11-18，运行时 v0.42.0-38-gbcde6b93c）
+## 6. 验证状态（运行时 v0.42.0-38-gbcde6b93c）
 
 - 单元/接口测试：设置归一化、清单结构、vpy 生成、服务安装/校验/回滚/卸载、缺包与 HDR 降级、Web 设置 PUT/GET、i18n 五语言。
-- 实机：真实增强包归档安装 → VSPipe 自检（480p 67–72 fps）→ libmpv 播放 480p RIFE 2×（估计 48fps、0 掉帧）→ 卸载；坏归档/缺文件拒绝；HDR 直通/内容回退普通播放。证据见交付目录 `artifacts/miruplay-video-fx/rife-spike/evidence-enhance/`。
-- 未实测：NVIDIA/Intel 独显、vs-mlrt DirectML 后端、真实 HDR 显示链路、4K/高刷性能、真实片源主观画质。
+- AMD 780M（2026-11-18）：真实增强包归档安装 → VSPipe 自检（480p 67–72 fps）→ libmpv 播放 480p RIFE 2×（估计 48fps、0 掉帧）→ 卸载；坏归档/缺文件拒绝；HDR 直通/内容回退普通播放。证据见交付目录 `artifacts/miruplay-video-fx/rife-spike/evidence-enhance/`。
+- NVIDIA GeForce RTX 5070 Ti / Windows 11（2026-12-17，FLP01，v0.1.9 时的内置增强包；与当前安装包同布局）：VSPipe 自检 480p 309.03 fps、识别 GPU、推荐 1080。桌面内嵌 libmpv 与电视模式均实际出画：默认 2× / 4.6 / gpuThread=2 / auto（1080）时 `estimated-vf-fps=47.999616`、`frame-drop-count=0`、状态 `applied`；3× / gpuThread=4 / 1080 时 `estimated-vf-fps=71.999424`、全程 20s `frame-drop-count=0` 且未降级；暂停在非源帧时刻可见真实的中间插值帧。测试片为 720p24 合成 H.264、无音轨。
+- 修复（2026-12-17）：干净机器上 VSPipe 自检能通过，但应用内 libmpv 加载 VapourSynth 失败（`Failed to load VapourSynth VSScript library ... (0x7e)`，最终内嵌播放不可用并回退系统播放器，电视模式则显示降级错误）。原因是 VSScript.dll 同目录的便携 Python 依赖不在宿主进程的 DLL 搜索路径；现在有 RIFE 播放计划时会先把增强包目录加入进程 PATH。另修正了 libmpv 原生日志事件结构体字段顺序，出错时能显示真实的 mpv 错误文本。
+- 未实测：Intel 显卡、vs-mlrt DirectML 后端、真实 HDR 显示链路、4K/高刷/长时间播放、真实片源主观画质。
 
 ## 7. 许可证
 
