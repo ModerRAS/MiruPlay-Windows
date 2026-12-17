@@ -1,6 +1,6 @@
 # RIFE 真插帧增强包
 
-本文说明 MiruPlay Windows 的 RIFE（Real-Time Intermediate Flow Estimation）真帧插帧增强包：可选、可由应用内安装器下载或随 full 版内置、失败自动回退。用户文档见设置页；本文面向维护与发布。
+本文说明 MiruPlay Windows 的 RIFE（Real-Time Intermediate Flow Estimation）真帧插帧增强包：可选、由应用内安装器下载或导入本地归档安装、失败自动回退。用户文档见设置页；本文面向维护与发布。
 
 ## 1. 范围与开关
 
@@ -21,28 +21,25 @@
 
 ## 2. 运行时组成
 
-增强包根目录两种来源，内容格式完全相同：
-
-1. **随 full 版内置**：`<install>/runtime/enhance`（tvmode 的双版本发布把该目录打进 full 包，lite 包不含）；
-2. **下载安装**：`%LOCALAPPDATA%/MiruPlay/enhance/rife`（设置页“下载并安装”；服务优先使用已下载版本）。
+增强包只有一种运行目录：`%LOCALAPPDATA%/MiruPlay/enhance/rife`。主安装包与便携包不内置增强包；在桌面端设置页点击「下载并安装」从 pinned GitHub Release 归档安装，或点击「导入扩展包…」选择本地下载的归档（`.7z`/`.zip`）。两条路径使用同一套校验、原子安装与自检流程。
 
 ```text
-runtime/enhance/rife/     或   %LOCALAPPDATA%/MiruPlay/enhance/rife/
-  manifest.json                清单：version + files[]（+ Publish 用的 sourceArchive）
+%LOCALAPPDATA%/MiruPlay/enhance/rife/
+  manifest.json                清单：version + files[]（path/sha256）
   VSScript.dll, VSPipe.exe     VapourSynth R73 + Python 3.14（Python DLL/zip、Lib/site-packages、vs-coreplugins 等）
   vs-plugins/
     librife_windows_x86-64.dll RIFE ncnn Vulkan 插件（MIT，r9_mod_v33）
     models/rife-v4.6_ensembleFalse/
     models/rife-v4.25-lite_ensembleFalse/
-  selftest/selftest_480p.vpy    VSPipe 自检脚本（#11 full 版发布校验也使用）
+  selftest/selftest_480p.vpy    VSPipe 自检脚本
   licenses/                     VS LGPL-2.1、Python PSF-2.0、librife MIT、ncnn BSD-3、RIFE MIT
 ```
 
-下载器使用仓库内固定清单 `tools/enhance/rife-enhance-manifest.json`（嵌入 app）：包含 GitHub Release asset URL（`enhance-rife-2026.11` / `rife-2026.11.7z`）、归档 SHA-256/大小、逐文件 SHA-256、模型/许可证元数据；7z 归档由 Windows 自带 tar/bsdtar 解包并逐文件校验。当前示例版本 `2026.11`（asset `rife-2026.11.7z`，7z 归档）。发布流水线按 `tools/enhance/README.md` 重建/上传该 asset；tvmode 的 `tools/Get-EnhancementPack.ps1` 用它生成 `runtime/enhance/manifest.json` 并校验文件。
+下载器与本地导入都使用仓库内固定清单 `tools/enhance/rife-enhance-manifest.json`（嵌入 app）：包含 GitHub Release asset URL（`enhance-rife-2026.11` / `rife-2026.11.7z`）、归档 SHA-256/大小、逐文件 SHA-256、模型/许可证元数据；7z 归档由 Windows 自带 tar/bsdtar 解包并逐文件校验。当前示例版本 `2026.11`（asset `rife-2026.11.7z`，7z 归档）。发布流水线按 `tools/enhance/README.md` 重建/上传该 asset，Release 说明同时给出设置页导入方式；应用不随包分发增强包。
 
 ## 3. 安装、自检与回退
 
-- 安装：SHA-256 + 大小校验 → zip 解包到 staging（拒绝绝对路径/..）→ 逐文件 SHA-256 校验（拒绝清单外文件）→ 原子替换（失败回滚）→ 磁盘余量检查（解包大小 ×1.2 + 128 MB）。
+- 安装（下载或本地导入）：按嵌入清单校验归档 SHA-256 + 大小（只接受 pinned 归档，拒绝任意/损坏文件）→ 解包到 staging（拒绝绝对路径/..）→ 逐文件 SHA-256 校验（拒绝清单外或缺失文件）→ 原子替换（失败回滚且不破坏已有安装）→ 磁盘余量检查（解包大小 ×1.2 + 128 MB）。桌面端本地导入使用标准文件选择对话框，不接受与嵌入清单不匹配的版本。
 - 自检：子进程运行 `VSPipe.exe -p -c y4m selftest-480p.vpy NUL`（合成 480p 24fps 24 帧，RIFE 2×）。解析 `Output 48 frames in X seconds (Y fps)` 与 GPU 名；要求 Y ≥ 30 fps（保守；780M 实测 67–72）。推荐处理高度：取满足 `Y × (480/h)² × 0.9 ≥ 48×1.1` 的最大高度。结果缓存在 `%LOCALAPPDATA%/MiruPlay/enhance/rife-state.json`，按包版本 + 自检结果失效。
 - 播放计划：`ResolvePlaybackRequest(settings, pipeline)` 决定是否启用；不可用时返回原因（未安装 / 未自检 / HDR 直通 / 路径不支持……）。可用时生成 `state/active-<hash>.vpy`：
   - `core.std.LoadPlugin(path="<rife dll>")`；
@@ -60,7 +57,9 @@ runtime/enhance/rife/     或   %LOCALAPPDATA%/MiruPlay/enhance/rife/
 - `GET /api/enhance/rife/status`：安装/自检/可用性/原因；
 - `POST /api/enhance/rife/install`：下载并安装（阻塞直到完成，前端按钮加载态）；
 - `POST /api/enhance/rife/selftest`：重跑自检并返回结果；
-- `POST /api/enhance/rife/uninstall`：卸载已下载版本（内置 full 包不受影响）。
+- `POST /api/enhance/rife/uninstall`：卸载已安装的增强包。
+
+本机归档导入目前只在桌面端设置页提供（桌面 UI 文件选择器直接调用 `InstallFromArchiveAsync`，使用与下载相同的校验、自检与状态通知）；Web API 的 `install` 仍从 pinned GitHub Release 下载。
 
 ## 5. 性能与建议（实测 AMD Radeon 780M / Ryzen 7 7840HS / 60Hz）
 

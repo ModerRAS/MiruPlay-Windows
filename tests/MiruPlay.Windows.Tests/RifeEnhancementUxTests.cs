@@ -1,5 +1,6 @@
 using MiruPlay.Windows.Models;
 using MiruPlay.Windows.Services;
+using System.IO;
 
 namespace MiruPlay.Windows.Tests;
 
@@ -9,9 +10,8 @@ public sealed class RifeEnhancementUxTests
         bool installed = true,
         bool ready = false,
         string? reason = RifeEnhancementReasons.SelftestRequired,
-        string source = "bundled",
         RifeSelfTestResult? selftest = null) =>
-        new(installed, ready, installed ? "2026.11" : null, source, installed ? @"C:\pack" : null, 1, reason, selftest, []);
+        new(installed, ready, installed ? "2026.11" : null, installed ? @"C:\pack" : null, 1, reason, selftest, []);
 
     private static RifeSelfTestResult Result(bool ok, string? errorKey = null, string? gpu = "RTX 5070 Ti") =>
         new(ok, ok ? 60 : null, gpu, errorKey, null, 0, "2026.11", "480");
@@ -25,11 +25,11 @@ public sealed class RifeEnhancementUxTests
     }
 
     [Fact]
-    public void NotInstalledUsesLiteEditionMessage()
+    public void NotInstalledUsesInstallHintMessage()
     {
         var decision = RifeEnhancementUx.Decide(Status(installed: false, reason: RifeEnhancementReasons.NotInstalled));
         Assert.Equal(RifeEnableAction.RejectNotInstalled, decision.Action);
-        Assert.Equal("tv.settings.rifeLiteHint", decision.MessageKey);
+        Assert.Equal("tv.settings.rifeInstallHint", decision.MessageKey);
         Assert.Equal("tv.settings.rifeStatusNotInstalled", RifeEnhancementUx.StateKey(Status(installed: false)));
     }
 
@@ -53,11 +53,19 @@ public sealed class RifeEnhancementUxTests
     }
 
     [Fact]
-    public void SourceAndReadyStateKeysMatchPackSource()
+    public void InstalledStatusUsesInstalledLabelAndReadyState()
     {
-        Assert.Equal("tv.settings.rifeSourceBundled", RifeEnhancementUx.SourceKey(Status(source: "bundled")));
-        Assert.Equal("tv.settings.rifeSourceInstalled", RifeEnhancementUx.SourceKey(Status(source: "installed")));
         Assert.Equal("tv.settings.rifeStatusPassed", RifeEnhancementUx.StateKey(Status(ready: true, reason: null)));
+        Assert.Equal("tv.settings.rifeStatusNotTested", RifeEnhancementUx.StateKey(Status()));
+    }
+
+    [Fact]
+    public void ErrorTextLocalizesOnlyRifeReasonKeys()
+    {
+        Assert.Equal(
+            AppStrings.Get("rife.reason.downloadFailed"),
+            RifeEnhancementUx.ErrorText(new InvalidDataException("rife.reason.downloadFailed")));
+        Assert.Equal("disk exploded", RifeEnhancementUx.ErrorText(new IOException("disk exploded")));
     }
 
     [Fact]

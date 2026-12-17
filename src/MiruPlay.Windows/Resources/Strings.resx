@@ -1594,18 +1594,19 @@
   <data name="tv.settings.interpolation.off" xml:space="preserve"><value>关闭</value></data>
   <data name="tv.settings.interpolation.mpv" xml:space="preserve"><value>内置</value></data>
   <data name="api.errFrameInterpolationMode" xml:space="preserve"><value>插帧方式取值无效。</value></data>
-  <data name="upd.wrongEdition" xml:space="preserve"><value>更新清单的版本类型（{0}）与当前应用（{1}）不匹配。</value></data>
   <data name="playback.interpolationRife" xml:space="preserve"><value>RIFE 真插帧（增强包）</value></data>
   <data name="quality.rifeHeading" xml:space="preserve"><value>RIFE 真插帧（实验性增强包）</value></data>
-  <data name="quality.rifeNote" xml:space="preserve"><value>需要下载约 35 MB 的增强包；仅在进程内 libmpv、SDR 内容下生效。安装后由 VSPipe 自检选择处理高度，运行失败会自动回退普通播放。</value></data>
+  <data name="quality.rifeNote" xml:space="preserve"><value>增强包约 35 MB：可在桌面设置中下载安装，或选择「导入扩展包…」加载本地 7z/zip 文件。仅在进程内 libmpv、SDR 内容下生效；安装后由 VSPipe 自检选择处理高度，运行失败会自动回退普通播放。</value></data>
   <data name="quality.rifeStatusUnknown" xml:space="preserve"><value>正在读取 RIFE 增强包状态…</value></data>
   <data name="quality.rifeStatusNotInstalled" xml:space="preserve"><value>RIFE 增强包未安装。</value></data>
   <data name="quality.rifeStatusInstalled" xml:space="preserve"><value>RIFE 增强包（{0}）· 版本 {1}</value></data>
   <data name="quality.rifeSourceInstalled" xml:space="preserve"><value>已安装</value></data>
-  <data name="quality.rifeSourceBundled" xml:space="preserve"><value>随安装包提供</value></data>
   <data name="quality.rifeStatusSelftest" xml:space="preserve"><value>自检 {0} fps（{1}，推荐 {2}p）</value></data>
   <data name="quality.rifeStatusSelftestFailed" xml:space="preserve"><value>自检未通过：{0}</value></data>
   <data name="quality.rifeInstall" xml:space="preserve"><value>下载并安装</value></data>
+  <data name="quality.rifeImport" xml:space="preserve"><value>导入扩展包…</value></data>
+  <data name="quality.rifeImportTitle" xml:space="preserve"><value>选择 RIFE 增强包</value></data>
+  <data name="quality.rifeImporting" xml:space="preserve"><value>正在导入并校验 RIFE 增强包…</value></data>
   <data name="quality.rifeUninstall" xml:space="preserve"><value>卸载</value></data>
   <data name="quality.rifeSelftest" xml:space="preserve"><value>重新自检</value></data>
   <data name="quality.rifeFactor" xml:space="preserve"><value>RIFE 帧率倍数</value></data>
@@ -1635,7 +1636,7 @@
   <data name="rife.reason.pathUnsupported" xml:space="preserve"><value>用户目录包含非 ASCII 路径且无法建立兼容缓存</value></data>
   <data name="rife.reason.mirrorFailed" xml:space="preserve"><value>无法建立 RIFE 兼容缓存路径</value></data>
   <data name="rife.reason.archiveUnsupported" xml:space="preserve"><value>增强包格式不受支持</value></data>
-  <data name="rife.reason.downloadFailed" xml:space="preserve"><value>增强包下载或校验失败</value></data>
+  <data name="rife.reason.downloadFailed" xml:space="preserve"><value>增强包校验失败或下载失败</value></data>
   <data name="rife.reason.insufficientDisk" xml:space="preserve"><value>磁盘空间不足</value></data>
   <data name="api.errRifeSettings" xml:space="preserve"><value>RIFE 设置值无效。</value></data>
   <data name="api.errRifeUnavailable" xml:space="preserve"><value>RIFE 增强包服务不可用。</value></data>
@@ -1677,10 +1678,9 @@
   <data name="tv.settings.rifeStatusPassed" xml:space="preserve"><value>自检通过</value></data>
   <data name="tv.settings.rifeStatusFailed" xml:space="preserve"><value>自检失败</value></data>
   <data name="tv.settings.rifeStatusTesting" xml:space="preserve"><value>自检中…</value></data>
-  <data name="tv.settings.rifeLiteHint" xml:space="preserve"><value>当前为 lite 版，不含 RIFE；请使用 full 版或在桌面端下载增强包</value></data>
+  <data name="tv.settings.rifeInstallHint" xml:space="preserve"><value>尚未安装 RIFE 增强包；请在桌面端设置页下载或导入增强包</value></data>
   <data name="tv.settings.rifeSelftestRunning" xml:space="preserve"><value>正在检测 RIFE…</value></data>
   <data name="tv.settings.rifeSelftestPassed" xml:space="preserve"><value>RIFE 自检通过（{0}）</value></data>
   <data name="tv.settings.rifeSelftestFailed" xml:space="preserve"><value>RIFE 自检失败：{0}</value></data>
-  <data name="tv.settings.rifeSourceBundled" xml:space="preserve"><value>已内置</value></data>
-  <data name="tv.settings.rifeSourceInstalled" xml:space="preserve"><value>已下载</value></data>
+  <data name="tv.settings.rifeSourceInstalled" xml:space="preserve"><value>已安装</value></data>
 </root>

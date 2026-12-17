@@ -12,7 +12,6 @@ public sealed record RifeEnhancementStatus(
     bool Installed,
     bool Ready,
     string? Version,
-    string? Source,
     string? PackPath,
     long? PackBytes,
     string? ReasonKey,
@@ -49,7 +48,7 @@ public static class RifeEnhancementStates
 }
 
 /// <summary>
-/// Owns the optional RIFE enhancement pack: installed/bundled detection, download + SHA-256 +
+/// Owns the optional RIFE enhancement pack: installed detection, download or local archive import + SHA-256 +
 /// per-file verification, atomic install/rollback, VSPipe self-test and vpy generation for
 /// libmpv playback. Network and filesystem dependencies are injectable for tests.
 /// </summary>
@@ -70,7 +69,6 @@ public sealed class RifeEnhancementService : IDisposable
         RegexOptions.Compiled | RegexOptions.Multiline);
 
     private readonly string _installedRoot;
-    private readonly string _bundledRoot;
     private readonly string _scriptDirectory;
     private readonly string _mirrorRoot;
     private readonly RifeEnhancementStateStore _stateStore;
@@ -86,7 +84,6 @@ public sealed class RifeEnhancementService : IDisposable
 
     public RifeEnhancementService(
         string? installedRoot = null,
-        string? bundledRoot = null,
         RifeEnhancementStateStore? stateStore = null,
         HttpClient? httpClient = null,
         string? scriptDirectory = null,
@@ -94,7 +91,6 @@ public sealed class RifeEnhancementService : IDisposable
         RifeEnhancementManifest? manifest = null)
     {
         _installedRoot = installedRoot ?? RifeEnhancementPaths.InstalledRoot;
-        _bundledRoot = bundledRoot ?? RifeEnhancementPaths.BundledRoot;
         _stateStore = stateStore ?? new RifeEnhancementStateStore();
         _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         _ownsHttpClient = httpClient is null;
@@ -147,12 +143,12 @@ public sealed class RifeEnhancementService : IDisposable
 
     private RifeEnhancementStatus ComputeStatus()
     {
-        var root = ResolvePackRoot(out var source);
+        var root = IsUsablePack(_installedRoot) ? _installedRoot : null;
         if (root is null)
         {
             var downloadedManifest = File.Exists(RifeEnhancementPaths.ManifestPath(_installedRoot));
             return new RifeEnhancementStatus(
-                false, false, null, null, null, null,
+                false, false, null, null, null,
                 downloadedManifest ? RifeEnhancementReasons.InvalidPack : RifeEnhancementReasons.NotInstalled,
                 null, []);
         }
@@ -176,23 +172,7 @@ public sealed class RifeEnhancementService : IDisposable
         long? bytes = _manifest is not null && string.Equals(_manifest.Version, version, StringComparison.Ordinal)
             ? _manifest.SourceArchive.UnpackedSize
             : null;
-        return new RifeEnhancementStatus(installed, ready, version, source, root, bytes, reason, selftest, missing);
-    }
-
-    private string? ResolvePackRoot(out string? source)
-    {
-        source = null;
-        if (IsUsablePack(_installedRoot))
-        {
-            source = "installed";
-            return _installedRoot;
-        }
-        if (IsUsablePack(_bundledRoot))
-        {
-            source = "bundled";
-            return _bundledRoot;
-        }
-        return null;
+        return new RifeEnhancementStatus(installed, ready, version, root, bytes, reason, selftest, missing);
     }
 
     private static bool IsUsablePack(string root) =>

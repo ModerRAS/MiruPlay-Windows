@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using MiruPlay.Windows.Controls;
 using MiruPlay.Windows.Models;
 using MiruPlay.Windows.Services;
@@ -215,7 +216,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             return;
         }
         var version = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0";
-        AutoUpdateCurrentVersionText.Text = AppStrings.Get("wpf.update.currentVersion", version) + "  ·  " + EditionInfo.Current;
+        AutoUpdateCurrentVersionText.Text = AppStrings.Get("wpf.update.currentVersion", version);
         AutoUpdateStatusText.Text = AppStrings.Get(state.Kind switch
         {
             AutoUpdateStateKind.Checking => "wpf.update.checking",
@@ -2701,6 +2702,23 @@ public partial class MainWindow : Window, IAsyncDisposable
             if (status.Ready) StatusText.Text = AppStrings.Get("quality.rifeReadyToast");
         });
 
+    private async void RifeImport_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = AppStrings.Get("quality.rifeImportTitle"),
+            Filter = "RIFE (*.7z;*.zip)|*.7z;*.zip|" + AppStrings.Get("wpf.common.allFiles") + " (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        await RunRifeOperationAsync("quality.rifeImporting", async cancellationToken =>
+        {
+            var status = await _rifeEnhancement.InstallFromArchiveAsync(dialog.FileName, cancellationToken);
+            if (status.Ready) StatusText.Text = AppStrings.Get("quality.rifeReadyToast");
+        });
+    }
+
     private async void RifeSelftest_Click(object sender, RoutedEventArgs e) =>
         await RunRifeOperationAsync("quality.rifeSelftesting", async cancellationToken =>
         {
@@ -2726,9 +2744,9 @@ public partial class MainWindow : Window, IAsyncDisposable
         {
             await operation(CancellationToken.None);
         }
-        catch (Exception error) when (error is InvalidOperationException or IOException or UnauthorizedAccessException or HttpRequestException)
+        catch (Exception error) when (error is InvalidDataException or InvalidOperationException or IOException or UnauthorizedAccessException or HttpRequestException or ArgumentException)
         {
-            StatusText.Text = AppStrings.Get("quality.rifeOperationFailed", error.Message);
+            StatusText.Text = AppStrings.Get("quality.rifeOperationFailed", RifeEnhancementUx.ErrorText(error));
         }
         finally
         {
@@ -2774,6 +2792,7 @@ public partial class MainWindow : Window, IAsyncDisposable
 
         var installed = status.Installed;
         RifeInstallButton.IsEnabled = !installed;
+        RifeImportButton.IsEnabled = !installed;
         RifeUninstallButton.IsEnabled = installed;
         RifeSelftestButton.IsEnabled = installed;
         RifeFactorBox.IsEnabled = installed;
@@ -2787,10 +2806,10 @@ public partial class MainWindow : Window, IAsyncDisposable
         }
         else
         {
-            var source = string.Equals(status.Source, "bundled", StringComparison.Ordinal)
-                ? AppStrings.Get("quality.rifeSourceBundled")
-                : AppStrings.Get("quality.rifeSourceInstalled");
-            var text = AppStrings.Get("quality.rifeStatusInstalled", source, status.Version ?? "?");
+            var text = AppStrings.Get(
+                "quality.rifeStatusInstalled",
+                AppStrings.Get("quality.rifeSourceInstalled"),
+                status.Version ?? "?");
             if (status.SelfTest is { Ok: true } passed)
             {
                 text += " · " + AppStrings.Get(

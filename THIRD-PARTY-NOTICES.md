@@ -18,10 +18,12 @@ The matching development archive also supplies the in-process library:
 
 The pinned build includes FFmpeg and other libraries. Their exact configuration and corresponding source revisions are published by the Windows build project above. MiruPlay loads the matching `libmpv-2.dll` in-process. The package's `licenses` directory includes the matching mpv copyright statement and GPL/LGPL texts plus FFmpeg's license summary and GPL/LGPL texts.
 
-## RIFE frame interpolation enhancement pack (optional, full edition / user install)
+## RIFE frame interpolation enhancement pack (optional, separately distributed)
 
-The optional RIFE enhancement pack is not part of the lite edition; the full edition bundles it or the
-Windows client downloads it from the project's GitHub Release asset.
+The optional RIFE enhancement pack is not bundled into the Windows application installer or portable
+package. Users download it from the project's GitHub Release asset in the desktop settings page or
+import the downloaded archive there; it is installed separately under
+`%LOCALAPPDATA%\MiruPlay\enhance\rife`.
 
 - Pack version: `2026.11`; archive `rife-2026.11.7z`
 - Archive SHA-256: `6d7b73986787273402db1ebc5d946cef63bcc209e28112cdd0c40499f79e609f` (31,240,946 B)

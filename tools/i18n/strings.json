@@ -11130,13 +11130,6 @@
     "en-US": "Invalid frame interpolation mode.",
     "en-GB": "Invalid frame interpolation mode."
   },
-  "upd.wrongEdition": {
-    "zh-CN": "更新清单的版本类型（{0}）与当前应用（{1}）不匹配。",
-    "zh-TW": "更新清單的版本類型（{0}）與當前應用（{1}）不匹配。",
-    "zh-HK": "更新清單的版本類型（{0}）與當前應用（{1}）不匹配。",
-    "en-US": "Update manifest edition ({0}) does not match this app ({1}).",
-    "en-GB": "Update manifest edition ({0}) does not match this app ({1})."
-  },
   "playback.interpolationRife": {
     "zh-CN": "RIFE 真插帧（增强包）",
     "zh-TW": "RIFE 真插幀（增強包）",
@@ -11152,11 +11145,11 @@
     "en-GB": "RIFE frame interpolation (experimental pack)"
   },
   "quality.rifeNote": {
-    "zh-CN": "需要下载约 35 MB 的增强包；仅在进程内 libmpv、SDR 内容下生效。安装后由 VSPipe 自检选择处理高度，运行失败会自动回退普通播放。",
-    "zh-TW": "需要下載約 35 MB 的增強包；僅在行程內 libmpv、SDR 內容下生效。安裝後由 VSPipe 自檢選擇處理高度，執行失敗會自動回退一般播放。",
-    "zh-HK": "需要下載約 35 MB 的增強包；僅在行程內 libmpv、SDR 內容下生效。安裝後由 VSPipe 自檢選擇處理高度，執行失敗會自動回退一般播放。",
-    "en-US": "Downloads a ~35 MB enhancement pack. Only works with in-process libmpv on SDR content; VSPipe self-test picks the processing height and failures fall back to normal playback.",
-    "en-GB": "Downloads a ~35 MB enhancement pack. Only works with in-process libmpv on SDR content; VSPipe self-test picks the processing height and failures fall back to normal playback."
+    "zh-CN": "增强包约 35 MB：可在桌面设置中下载安装，或选择「导入扩展包…」加载本地 7z/zip 文件。仅在进程内 libmpv、SDR 内容下生效；安装后由 VSPipe 自检选择处理高度，运行失败会自动回退普通播放。",
+    "zh-TW": "增強包約 35 MB：可在桌面設定中下載安裝，或選擇「匯入增強包…」載入本機 7z/zip 檔案。僅在行程內 libmpv、SDR 內容下生效；安裝後由 VSPipe 自檢選擇處理高度，執行失敗會自動回退一般播放。",
+    "zh-HK": "增強包約 35 MB：可在桌面設定中下載安裝，或選擇「匯入增強包…」載入本機 7z/zip 檔案。僅在行程內 libmpv、SDR 內容下生效；安裝後由 VSPipe 自檢選擇處理高度，執行失敗會自動回退一般播放。",
+    "en-US": "The ~35 MB enhancement pack can be downloaded here or imported from a local 7z/zip file in the desktop settings. Only works with in-process libmpv on SDR content; VSPipe self-test picks the processing height and failures fall back to normal playback.",
+    "en-GB": "The ~35 MB enhancement pack can be downloaded here or imported from a local 7z/zip file in the desktop settings. Only works with in-process libmpv on SDR content; VSPipe self-test picks the processing height and failures fall back to normal playback."
   },
   "quality.rifeStatusUnknown": {
     "zh-CN": "正在读取 RIFE 增强包状态…",
@@ -11186,13 +11179,6 @@
     "en-US": "installed",
     "en-GB": "installed"
   },
-  "quality.rifeSourceBundled": {
-    "zh-CN": "随安装包提供",
-    "zh-TW": "隨安裝包提供",
-    "zh-HK": "隨安裝包提供",
-    "en-US": "bundled",
-    "en-GB": "bundled"
-  },
   "quality.rifeStatusSelftest": {
     "zh-CN": "自检 {0} fps（{1}，推荐 {2}p）",
     "zh-TW": "自檢 {0} fps（{1}，推薦 {2}p）",
@@ -11213,6 +11199,27 @@
     "zh-HK": "下載並安裝",
     "en-US": "Download and install",
     "en-GB": "Download and install"
+  },
+  "quality.rifeImport": {
+    "zh-CN": "导入扩展包…",
+    "zh-TW": "匯入增強包…",
+    "zh-HK": "匯入增強包…",
+    "en-US": "Import enhancement pack…",
+    "en-GB": "Import enhancement pack…"
+  },
+  "quality.rifeImportTitle": {
+    "zh-CN": "选择 RIFE 增强包",
+    "zh-TW": "選擇 RIFE 增強包",
+    "zh-HK": "選擇 RIFE 增強包",
+    "en-US": "Select RIFE enhancement pack",
+    "en-GB": "Select RIFE enhancement pack"
+  },
+  "quality.rifeImporting": {
+    "zh-CN": "正在导入并校验 RIFE 增强包…",
+    "zh-TW": "正在匯入並校驗 RIFE 增強包…",
+    "zh-HK": "正在匯入並校驗 RIFE 增強包…",
+    "en-US": "Importing and verifying the RIFE enhancement pack…",
+    "en-GB": "Importing and verifying the RIFE enhancement pack…"
   },
   "quality.rifeUninstall": {
     "zh-CN": "卸载",
@@ -11418,11 +11425,11 @@
     "en-GB": "unsupported enhancement pack format"
   },
   "rife.reason.downloadFailed": {
-    "zh-CN": "增强包下载或校验失败",
-    "zh-TW": "增強包下載或校驗失敗",
-    "zh-HK": "增強包下載或校驗失敗",
-    "en-US": "enhancement pack download or verification failed",
-    "en-GB": "enhancement pack download or verification failed"
+    "zh-CN": "增强包校验失败或下载失败",
+    "zh-TW": "增強包校驗失敗或下載失敗",
+    "zh-HK": "增強包校驗失敗或下載失敗",
+    "en-US": "enhancement pack verification or download failed",
+    "en-GB": "enhancement pack verification or download failed"
   },
   "rife.reason.insufficientDisk": {
     "zh-CN": "磁盘空间不足",
@@ -11711,12 +11718,12 @@
     "en-US": "Self-testing…",
     "en-GB": "Self-testing…"
   },
-  "tv.settings.rifeLiteHint": {
-    "zh-CN": "当前为 lite 版，不含 RIFE；请使用 full 版或在桌面端下载增强包",
-    "zh-TW": "目前為 lite 版，不含 RIFE；請使用 full 版或在桌面端下載增強包",
-    "zh-HK": "目前為 lite 版，不含 RIFE；請使用 full 版或在桌面端下載增強包",
-    "en-US": "This is the lite edition without RIFE. Use the full edition or download the pack on desktop.",
-    "en-GB": "This is the lite edition without RIFE. Use the full edition or download the pack on desktop."
+  "tv.settings.rifeInstallHint": {
+    "zh-CN": "尚未安装 RIFE 增强包；请在桌面端设置页下载或导入增强包",
+    "zh-TW": "尚未安裝 RIFE 增強包；請在桌面端設定頁下載或匯入增強包",
+    "zh-HK": "尚未安裝 RIFE 增強包；請在桌面端設定頁下載或匯入增強包",
+    "en-US": "The RIFE enhancement pack is not installed. Download or import it from the desktop settings page.",
+    "en-GB": "The RIFE enhancement pack is not installed. Download or import it from the desktop settings page."
   },
   "tv.settings.rifeSelftestRunning": {
     "zh-CN": "正在检测 RIFE…",
@@ -11739,18 +11746,11 @@
     "en-US": "RIFE self-test failed: {0}",
     "en-GB": "RIFE self-test failed: {0}"
   },
-  "tv.settings.rifeSourceBundled": {
-    "zh-CN": "已内置",
-    "zh-TW": "已內建",
-    "zh-HK": "已內建",
-    "en-US": "Bundled",
-    "en-GB": "Bundled"
-  },
   "tv.settings.rifeSourceInstalled": {
-    "zh-CN": "已下载",
-    "zh-TW": "已下載",
-    "zh-HK": "已下載",
-    "en-US": "Downloaded",
-    "en-GB": "Downloaded"
+    "zh-CN": "已安装",
+    "zh-TW": "已安裝",
+    "zh-HK": "已安裝",
+    "en-US": "Installed",
+    "en-GB": "Installed"
   }
 }

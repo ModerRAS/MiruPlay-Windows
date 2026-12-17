@@ -20,7 +20,7 @@ public sealed record RifeEnhancementLicense(string Component, string License, st
 
 /// <summary>Pinned source manifest for the optional RIFE enhancement pack. It is embedded in
 /// the application from tools/enhance/rife-enhance-manifest.json; the same file is the release
-/// pin consumed by tools/Get-EnhancementPack.ps1 (tvmode's full-edition packaging).</summary>
+/// pin verified when the user downloads or imports the pack.</summary>
 public sealed record RifeEnhancementManifest(
     int SchemaVersion,
     string Id,

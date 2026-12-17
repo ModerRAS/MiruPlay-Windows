@@ -33,7 +33,6 @@ public sealed class RifeEnhancementIntegrationTests : IDisposable
 
         using var service = new RifeEnhancementService(
             installedRoot: Path.Combine(_directory, "installed"),
-            bundledRoot: Path.Combine(_directory, "bundled"),
             stateStore: new RifeEnhancementStateStore(Path.Combine(_directory, "state.json")),
             scriptDirectory: Path.Combine(_directory, "scripts"),
             mirrorRoot: Path.Combine(_directory, "mirror"));
@@ -78,8 +77,7 @@ public sealed class RifeEnhancementIntegrationTests : IDisposable
             SelfTest: new RifeSelfTestResult(
                 true, 70, "integration", null, null, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), packVersion, "480")));
         using var service = new RifeEnhancementService(
-            installedRoot: Path.Combine(_directory, "unused-installed"),
-            bundledRoot: packRoot,
+            installedRoot: packRoot,
             stateStore: state,
             scriptDirectory: Path.Combine(_directory, "scripts"),
             mirrorRoot: Path.Combine(_directory, "mirror"));

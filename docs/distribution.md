@@ -1,35 +1,65 @@
 # Windows distribution
 
-MiruPlay publishes Windows x64 artifacts in two editions from one self-contained `.NET 10` publish directory:
+MiruPlay Windows publishes one desktop application and an optional, separately distributed RIFE
+enhancement pack:
 
-- **lite** (default): application + pinned in-process libmpv + SDL3 + base Anime4K Fast assets.
-- **full**: lite + RIFE/VapourSynth enhancement pack at `runtime/enhance/rife/` (portable VapourSynth R73 + MVTools + RIFE ncnn + models; ~42.3 MiB unpacked / ~21.3 MiB 7z). The pack is not in git; `tools/enhance/rife-enhance-manifest.json` + `tools/Get-EnhancementPack.ps1` pin its version, GitHub Release archive URL/SHA-256/size and per-file hashes. `Publish-Release.ps1 -Edition full` runs the pack verifier and fails if missing/tampered; the CI release job downloads the pinned pack before packaging and never silently degrades to a lite-only release.
+- **Application** (default and only installer): .NET 10 WPF app + pinned in-process libmpv + SDL3
+  + pinned Anime4K Fast shaders. The installer and portable ZIP do **not** contain the RIFE pack;
+  quality enhancement is off by default.
+- **RIFE enhancement pack (optional)**: portable VapourSynth R73 + RIFE ncnn plugin/models +
+  licenses. It is pinned by `tools/enhance/rife-enhance-manifest.json` (version, GitHub Release
+  archive URL/SHA-256/size and per-file hashes). The pack is not in git and not bundled into the
+  app package. Users can either download/install it from the desktop settings page or download
+  the release archive themselves and import it from the same settings section:
+  `%LOCALAPPDATA%\Programs\MiruPlay` is the single installation directory; the pack is installed to
+  `%LOCALAPPDATA%\MiruPlay\enhance\rife`.
 
-**User-facing editions.** lite and full are the only two editions users download. The
-`enhance-rife-<version>` GitHub Release is a **CI build input** (and the fixed download
-source used by the in-app installer), not a third user-facing edition: it is marked
-pre-release and its notes point users to the full edition. Users who want RIFE install
-**full**; lite users can add it from the settings page, where the app downloads and
-per-file-verifies the pack itself. Do not document manual extraction/installation of the
-7z archive.
+## Artifacts
 
-Artifacts are edition-scoped:
+Artifact names have no edition suffix:
 
-- `MiruPlay-<version>-win-x64-<edition>-portable.zip`: portable application with the .NET runtime, pinned in-process libmpv runtime, and the optional pinned SDL3 runtime for the TV-mode gamepad backend.
-- `MiruPlay-<version>-win-x64-<edition>-setup.exe`: per-user Inno Setup installer. lite uses `%LOCALAPPDATA%\Programs\MiruPlay`; full uses `%LOCALAPPDATA%\Programs\MiruPlay Full` and a distinct AppId, so both editions can coexist. `edition.txt` is written into the install directory.
-- `MiruPlay-<version>-win-x64-<edition>-symbols.zip`: first-party portable PDB files.
-- `release-manifest-<edition>.json`: build/runtime metadata, `edition`, Anime4K shader provenance, signing state, mpv provenance, SDL3 provenance, and (full only) an `enhancement` object: `{id:"rife-vulkan", version, edition:"full", path:"runtime/enhance/rife", manifestSha256, archiveSha256, archiveBytes, unpackedBytes, fileCount}`. lite has no `enhancement` field.
-- `windows-update-<edition>.json`: edition-scoped update manifest; lite installs only lite updates and full only full updates.
-- `windows-update.json`: updater-compatible GitHub Release metadata and SHA-256/size for the `*-setup.exe` asset (generated when `-SkipInstaller` is not used).
+- `MiruPlay-<version>-win-x64-portable.zip`: portable application with the .NET runtime, pinned
+  in-process libmpv runtime, and the optional pinned SDL3 runtime for the TV-mode gamepad backend.
+- `MiruPlay-<version>-win-x64-setup.exe`: per-user Inno Setup installer. It uses AppId
+  `{9A0FC862-354F-4D39-958B-26DCAB4B2235}` (the former lite identity), installs to
+  `%LOCALAPPDATA%\Programs\MiruPlay`, and preserves user configuration, DPAPI secrets, caches and
+  `state.db` under `%LOCALAPPDATA%\MiruPlay` when uninstalled. There is no separate Full
+  installer, AppId, or install directory.
+- `MiruPlay-<version>-win-x64-symbols.zip`: first-party portable PDB files.
+- `release-manifest.json`: build/runtime metadata, Anime4K shader provenance, signing state, mpv
+  provenance and SDL3 provenance. It carries no `edition` or bundled `enhancement` object.
+- `windows-update.json` (only when `-SkipInstaller` is not used): updater manifest pointing at the
+  tag's `*-setup.exe` asset with size and SHA-256. Updater manifests without an `edition` field are
+  accepted; legacy manifests containing an `edition` field are tolerated and ignored.
 - `SHA256SUMS.txt`: SHA-256 for every release artifact and manifest.
 
-Both application formats contain `THIRD-PARTY-NOTICES.md` and a `licenses` directory. Packaging derives `licenses/NuGet-Packages.json` from the restored assets file, copies exact .NET/runtime package notices, and includes the required mpv, FFmpeg, Protobuf, Apache, and MIT license texts.
+Both application formats contain `THIRD-PARTY-NOTICES.md` and a `licenses` directory. Packaging
+derives `licenses/NuGet-Packages.json` from the restored assets file, copies exact .NET/runtime
+package notices, and includes the required mpv, FFmpeg, Protobuf, Apache, and MIT license texts.
 
-The installer removes application files but intentionally preserves user configuration, DPAPI secrets, caches, and `state.db` under `%LOCALAPPDATA%\MiruPlay`.
+### Optional RIFE enhancement pack
+
+- Release tag: `enhance-rife-<packVersion>`; asset: `rife-<packVersion>.7z` (currently
+  `enhance-rife-2026.11` / `rife-2026.11.7z`; pinned size 31,240,946 bytes, 54,260,553 bytes unpacked,
+  69 files). Exact values live in `tools/enhance/rife-enhance-manifest.json`.
+- Built and uploaded only by `.github/workflows/enhancement-pack.yml` from pinned upstream inputs
+  using a deterministic 7z. The workflow release notes explain both the in-app download and the
+  settings import flow.
+- Users import the archive from the desktop settings page ("Import enhancement pack…") or click
+  "Download and install" in the same section. The app verifies the pinned archive SHA-256/size, then
+  extracts to a staging directory, rejects unsafe paths/unexpected/missing files, verifies every
+  file hash against the embedded manifest, atomically replaces the installed copy, and runs the
+  VSPipe self-test. Import errors leave any existing installation intact. Do not document manual
+  extraction into the app directory.
+- Legacy `MiruPlay Full` installations are not updated in place because they had a different AppId
+  and directory; users can uninstall the old Full app manually. Settings, credentials, progress and
+  the separately installed RIFE pack under `%LOCALAPPDATA%\MiruPlay` are unaffected.
 
 ## Build locally
 
-Requirements: Windows 10/11, .NET 10 SDK, 7-Zip, and Inno Setup 6. The SDL3 runtime is downloaded on demand by `tools/Get-Sdl3Runtime.ps1` (or already present under `runtime/sdl3`).
+Requirements: Windows 10/11, .NET 10 SDK, 7-Zip (enhancement pack builds), and Inno Setup 6. The
+SDL3 runtime is downloaded on demand by `tools/Get-Sdl3Runtime.ps1` (or already present under
+`runtime/sdl3`).
 
 ```powershell
 winget install --id JRSoftware.InnoSetup --exact --scope user
@@ -37,77 +67,85 @@ winget install --id JRSoftware.InnoSetup --exact --scope user
 .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release
 ```
 
-`Publish-Release.ps1` emits `windows-update.json` beside the downloadable assets. Its `downloadUrl` points to the tag asset for `-GitHubRepository` (default `ModerRAS/MiruPlay-Windows`); host that JSON at a stable URL and configure the same URL in WebControl. `-SkipInstaller` creates a portable-only build and therefore does not emit an update manifest.
+`Publish-Release.ps1` emits `windows-update.json` beside the downloadable assets when the installer
+is built. Its `downloadUrl` points to the tag asset for `-GitHubRepository` (default
+`ModerRAS/MiruPlay-Windows`); host that JSON at a stable URL and configure the same URL in
+WebControl. `-SkipInstaller` creates a portable-only build and therefore does not emit an update
+manifest. The release script does not download or bundle the RIFE enhancement pack.
 
-`Publish-Release.ps1` downloads the pinned libmpv archive only when the local runtime is missing and verifies its hard-coded SHA-256 value before extraction. The same pattern applies to SDL3:
+`Publish-Release.ps1` downloads the pinned libmpv archive only when the local runtime is missing and
+verifies its hard-coded SHA-256 value before extraction. The same pattern applies to SDL3:
 
-- Pinned runtime: **SDL 3.4.20** (2026-11-03) from `libsdl-org/SDL`, asset `SDL3-3.4.20-win32-x64.zip`.
+- Pinned runtime: **SDL 3.4.20** (2026-11-03) from `libsdl-org/SDL`, asset
+  `SDL3-3.4.20-win32-x64.zip`.
 - Archive SHA-256: `368bed8b24e44ad9ea372990814f2343fcfb9e468abb7f8f4a3bc146c7304752`
-- Packaged file: `runtime/sdl3/SDL3.dll` (SHA-256 `66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40`)
-- When the DLL is missing, `Publish-Release.ps1` runs `tools/Get-Sdl3Runtime.ps1` and re-verifies the digest before publishing. Use `-SkipSdl3Download` to require a pre-existing runtime; a missing file then fails the build instead of silently shipping without SDL3.
-- `test-ReleaseArtifacts.ps1` requires `runtime\sdl3\SDL3.dll` in the portable ZIP, after silent installation, and verifies the portable digest against the `sdl3` section of `release-manifest.json`.
+- Packaged file: `runtime/sdl3/SDL3.dll` (SHA-256
+  `66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40`)
+- When the DLL is missing, `Publish-Release.ps1` runs `tools/Get-Sdl3Runtime.ps1` and re-verifies the
+  digest before publishing. Use `-SkipSdl3Download` to require a pre-existing runtime; a missing file
+  then fails the build instead of silently shipping without SDL3.
+- `Test-ReleaseArtifacts.ps1` requires `runtime\sdl3\SDL3.dll` in the portable ZIP, after silent
+  installation, and verifies the portable digest against the `sdl3` section of
+  `release-manifest.json`. It also asserts `runtime\enhance` is absent from both the portable build
+  and the installed copy.
 
-Use `-SkipLibMpvDownload` to require a pre-existing libmpv runtime, or `-SkipInstaller` for a portable-only developer build.
+Use `-SkipLibMpvDownload` to require a pre-existing libmpv runtime, or `-SkipInstaller` for a
+portable-only developer build.
 
 ## Signing policy
 
-Unsigned local and CI artifacts are explicit: `release-manifest.json` contains `"signing": "unsigned"`. A release is Authenticode-signed only when both GitHub Actions secrets are configured:
+Unsigned local and CI artifacts are explicit: `release-manifest.json` contains
+`"signing": "unsigned"`. A release is Authenticode-signed only when both GitHub Actions secrets are
+configured:
 
 - `WINDOWS_SIGNING_CERT_BASE64`: base64-encoded PFX certificate.
 - `WINDOWS_SIGNING_CERT_PASSWORD`: PFX password.
 
-The release script signs `MiruPlay.exe`, `MiruPlay.dll`, and the final installer with SHA-256 and a trusted timestamp, then verifies each signature with `signtool /pa`. It never signs the third-party mpv binary. Certificate material is written only to the runner temporary directory and deleted after packaging.
+The release script signs `MiruPlay.exe`, `MiruPlay.dll`, and the final installer with SHA-256 and
+a trusted timestamp, then verifies each signature with `signtool /pa`. It never signs the
+third-party mpv binary. Certificate material is written only to the runner temporary directory and
+deleted after packaging.
 
-A public production release should be treated as unsigned unless the manifest says `authenticode`. The portable ZIP and installer always remain independently verifiable through `SHA256SUMS.txt`.
+A public production release should be treated as unsigned unless the manifest says `authenticode`.
+The portable ZIP and installer always remain independently verifiable through `SHA256SUMS.txt`.
 
 ## CI and GitHub Releases
 
-Pull requests and branch pushes run restore, warning-as-error Release build, tests, dependency audit, and a mandatory real-mpv integration job using the pinned runtime and tracked smoke fixture. A `v<major>.<minor>.<patch>` tag or manual workflow dispatch also builds and validates release artifacts. Tag builds upload the verified files to the matching GitHub Release; manual runs keep them as Actions artifacts without creating a tag or release.
+Pull requests and branch pushes run restore, warning-as-error Release build, tests, dependency
+audit, and a mandatory real-mpv integration job using the pinned runtime and tracked smoke fixture.
+A `v<major>.<minor>.<patch>` tag or manual workflow dispatch also builds and validates release
+artifacts as a single package. Tag builds upload the verified files to the matching GitHub Release;
+manual runs keep them as Actions artifacts without creating a tag or release.
 
-## Release history
+`tools/Test-ReleaseArtifacts.ps1` verifies every checksum, expands and launches the portable package,
+silently installs and launches the installer, closes the application through its normal WPF
+lifecycle, and silently uninstalls it. GitHub-hosted Windows runners provide the clean-user
+validation lane. The release job builds and validates exactly one package and never downloads the
+RIFE enhancement pack.
 
-- **v0.1.5** (2026-10-20, `Latest`): portable-only release, built locally from `2c715a6` via `Publish-Release.ps1 -Version 0.1.5 -SkipInstaller` and verified with `Test-ReleaseArtifacts.ps1 -SkipInstaller` (3 hashes, portable launch test). Assets: portable ZIP, symbols ZIP, `SHA256SUMS.txt`, `release-manifest.json`; unsigned. No installer/`windows-update.json` in this release (installer deferred: no Inno Setup on the build machine, no code-signing certificate).
+## Release pipeline
 
-`tools/Test-ReleaseArtifacts.ps1` verifies every checksum, expands and launches the portable package, silently installs and launches the installer, closes the application through its normal WPF lifecycle, and silently uninstalls it. GitHub-hosted Windows runners provide the clean-user validation lane. The release job always downloads the pinned pack and builds both editions; `Test-ReleaseArtifacts.ps1 -Edition <edition>` asserts lite has no enhancement assets and full contains the VapourSynth/RIFE components plus license files and hashes.
-
-## Release pipeline (CI, two editions)
-
-The release job (`.github/workflows/ci.yml`, tag `v<major>.<minor>.<patch>` or
-`workflow_dispatch`) always builds and validates **both** editions; manual asset
-upload is not part of the process.
-
-1. **Enhancement pack release first.** The RIFE pack is built/published by the
-   `enhancement-pack.yml` workflow as GitHub Release asset `rife-<manifest.version>.7z`
-   under tag `enhance-rife-<manifest.version>`. The pinned SHA-256/size live in
-   `tools/enhance/rife-enhance-manifest.json`. This release is a build input, **not an
-   end-user package**: it is marked pre-release and its notes point users to the full
-   edition; do not document it as something users extract or install by hand.
-2. **Release job consumes it.** `tools/Fetch-ReleaseEnhancement.ps1` downloads the
-   asset with `gh`, verifies size + SHA-256, and installs it to
-   `runtime/enhance/rife` via `tools/Get-EnhancementPack.ps1 -ArchivePath`.
-   If the asset or its hash is missing, the release job fails with an explicit
-   message telling the operator to run the enhancement-pack workflow; it never
-   silently downgrades to a lite-only release.
-3. **Build both editions unconditionally.** `Publish-Release.ps1 -Edition lite` then
-   `-Edition full`; both manifests (`release-manifest-lite/full.json`),
-   `windows-update-lite/full.json` and all archives are produced; the full manifest
-   carries the real `enhancement` hashes from the installed pack.
-4. **Validate both.** `Test-ReleaseArtifacts.ps1 -Edition lite -SkipInstaller=false`
-   and `-Edition full` both run; lite asserts no `runtime/enhance`, full asserts the
-   pack manifest/VSScript/librife/model/licenses and cross-checks hashes.
-5. **Upload via CI only.** The workflow uploads `artifacts/release/*` as CI artifacts
-   and the tag workflow creates/updates the GitHub Release from that exact directory
-   (stale assets removed, no manual upload).
-
-Runner requirement: `windows-latest` (or Ubuntu + `p7zip-full`, not used today).
-The workflow probes `7z.exe` including the standard `C:\Program Files\7-Zip`
-location before downloading the pack.
+1. **Enhancement pack release first.** `.github/workflows/enhancement-pack.yml` (tag
+   `enhance-rife-<manifest.version>` or manual dispatch) rebuilds the deterministic archive from
+   pinned upstream inputs, verifies it against `tools/enhance/rife-enhance-manifest.json`, and
+   uploads `rife-<version>.7z` to the `enhance-rife-<version>` GitHub Release with import/download
+   notes. It is a user-facing optional download, not bundled into the application release.
+2. **Build the application.** On a `vX.Y.Z` tag or workflow dispatch, `.github/workflows/ci.yml`
+   runs `Publish-Release.ps1 -Version <version>` once. It produces the portable ZIP, symbols ZIP,
+   setup EXE, `release-manifest.json`, `windows-update.json` (tag builds include the installer) and
+   `SHA256SUMS.txt` for the single unified application.
+3. **Validate.** `Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release` checks hashes,
+   manifests, portable launch, silent install/launch/uninstall, and verifies that no enhancement pack
+   is bundled.
+4. **Upload via CI only.** The workflow uploads `artifacts/release/*` as CI artifacts and the tag
+   workflow creates/updates the GitHub Release from that exact directory (stale assets removed; no
+   manual upload).
 
 ### Tag conventions
 
-- Application release: `vX.Y.Z` (both `MiruPlay-<ver>-win-x64-lite-*` and
-  `MiruPlay-<ver>-win-x64-full-*` assets).
+- Application release: `vX.Y.Z` (assets `MiruPlay-<ver>-win-x64-portable.zip`,
+  `MiruPlay-<ver>-win-x64-setup.exe`, `MiruPlay-<ver>-win-x64-symbols.zip`,
+  `release-manifest.json`, `windows-update.json`, `SHA256SUMS.txt`).
 - Enhancement pack release: `enhance-rife-<manifest.version>` with asset
-  `rife-<manifest.version>.7z`; publish it before the matching application tag. It is an
-  internal build input, not a user-facing edition: keep it marked pre-release and never
-  link it as a user download.
+  `rife-<manifest.version>.7z`; it is the archive users import in Settings or that the in-app
+  download button fetches.

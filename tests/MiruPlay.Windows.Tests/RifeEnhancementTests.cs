@@ -181,13 +181,41 @@ public sealed class RifeEnhancementTests : IDisposable
         Assert.False(Directory.Exists(service.InstalledRoot));
     }
 
+    [Fact]
+    public async Task ImportRejectsUnpinnedArchiveAndKeepsExistingInstall()
+    {
+        var files = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["VSScript.dll"] = "fake-vsscript",
+            ["VSPipe.exe"] = "fake-vspipe",
+            ["vs-plugins/librife_windows_x86-64.dll"] = "fake-rife",
+            ["vs-plugins/models/rife-v4.6_ensembleFalse/flownet.bin"] = "fake-model",
+            ["vs-plugins/models/rife-v4.6_ensembleFalse/flownet.param"] = "fake-param",
+        };
+        var manifest = BuildTestManifest(files, "import-pack", out var archivePath);
+        using var service = CreateService(Path.Combine(_directory, "import-installed"), manifest,
+            new RifeEnhancementStateStore(Path.Combine(_directory, "import-state.json")));
+        var installed = await service.InstallFromArchiveAsync(archivePath);
+        Assert.True(installed.Installed);
+        Assert.Equal("import-pack", installed.Version);
+
+        var bogus = Path.Combine(_directory, "bogus.7z");
+        File.WriteAllText(bogus, "not an enhancement pack");
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => service.InstallFromArchiveAsync(bogus));
+        Assert.Equal(RifeEnhancementReasons.DownloadFailed, error.Message);
+
+        var status = service.GetStatus(refresh: true);
+        Assert.True(status.Installed);
+        Assert.Equal("import-pack", status.Version);
+        Assert.True(File.Exists(Path.Combine(service.InstalledRoot, "VSScript.dll")));
+    }
+
     private RifeEnhancementService CreateService(
         string? installedRoot = null,
         RifeEnhancementManifest? manifest = null,
         RifeEnhancementStateStore? state = null) =>
         new(
             installedRoot: installedRoot ?? Path.Combine(_directory, "installed"),
-            bundledRoot: Path.Combine(_directory, "bundled"),
             stateStore: state ?? new RifeEnhancementStateStore(Path.Combine(_directory, "state.json")),
             httpClient: new HttpClient(),
             scriptDirectory: Path.Combine(_directory, "scripts"),

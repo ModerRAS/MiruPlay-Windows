@@ -3,8 +3,7 @@ using System.Globalization;
 namespace MiruPlay.Windows.Services;
 
 /// <summary>Filesystem and mpv path conventions for the RIFE enhancement pack.
-/// Installed (downloaded) pack lives under %LOCALAPPDATA%/MiruPlay/enhance/rife;
-/// the full edition bundles the identical layout under &lt;app&gt;/runtime/enhance.</summary>
+/// Installed (downloaded or imported) pack lives under %LOCALAPPDATA%/MiruPlay/enhance/rife.</summary>
 public static class RifeEnhancementPaths
 {
     public const string PackDirectoryName = "rife";
@@ -21,8 +20,6 @@ public static class RifeEnhancementPaths
     public static string ScriptDirectory => Path.Combine(LocalEnhanceRoot, "scripts");
 
     public static string MirrorRoot => Path.Combine(LocalEnhanceRoot, "rife-ascii");
-
-    public static string BundledRoot => Path.Combine(AppContext.BaseDirectory, "runtime", "enhance", "rife");
 
     public static string ManifestPath(string packRoot) => Path.Combine(packRoot, ManifestFileName);
 

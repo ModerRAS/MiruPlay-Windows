@@ -4,45 +4,34 @@ using MiruPlay.Windows.Services;
 
 namespace MiruPlay.Windows.Tests;
 
-public sealed class EditionReleaseTests
+public sealed class UpdateManifestTests
 {
     private const string Sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-    [Theory]
-    [InlineData("full", "full")]
-    [InlineData("FULL", "full")]
-    [InlineData("lite", "lite")]
-    [InlineData("", "lite")]
-    [InlineData(null, "lite")]
-    [InlineData("bogus", "lite")]
-    public void EditionNormalization(string? value, string expected) =>
-        Assert.Equal(expected, EditionInfo.Normalize(value));
-
     [Fact]
-    public void CurrentEditionIsKnown() => Assert.Contains(EditionInfo.Current, EditionInfo.Editions);
-
-    [Fact]
-    public async Task UpdateManifestForAnotherEditionIsRejected()
+    public async Task UpdateManifestWithoutEditionIsAccepted()
     {
-        var updater = UpdaterWith(Manifest("full", "2.0.0"));
-        var status = await updater.CheckAsync();
-        Assert.False(status.UpdateAvailable);
-        Assert.Null(status.Latest);
-        Assert.NotNull(status.LastError);
-    }
-
-    [Fact]
-    public async Task UpdateManifestWithoutEditionIsTreatedAsLite()
-    {
-        var updater = UpdaterWith(Manifest(null, "2.0.0"));
+        using var updater = UpdaterWith(Manifest(null, "2.0.0"));
         var status = await updater.CheckAsync();
         Assert.True(status.UpdateAvailable);
+        Assert.Null(status.LastError);
+    }
+
+    [Theory]
+    [InlineData("lite")]
+    [InlineData("full")]
+    public async Task UpdateManifestWithLegacyEditionFieldIsAccepted(string legacyEdition)
+    {
+        using var updater = UpdaterWith(Manifest(legacyEdition, "2.0.0"));
+        var status = await updater.CheckAsync();
+        Assert.True(status.UpdateAvailable);
+        Assert.Null(status.LastError);
     }
 
     private static WindowsAppUpdater UpdaterWith(string manifestJson) => new(
         manifestUrl: "https://example.test/windows-update.json",
         httpClient: new HttpClient(new JsonHandler(manifestJson)),
-        downloadDirectory: Path.Combine(Path.GetTempPath(), "miruplay-edition-tests-" + Guid.NewGuid().ToString("N")),
+        downloadDirectory: Path.Combine(Path.GetTempPath(), "miruplay-update-tests-" + Guid.NewGuid().ToString("N")),
         currentVersionName: "0.1.0",
         currentVersionCode: 1);
 

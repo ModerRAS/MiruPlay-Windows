@@ -1774,7 +1774,7 @@ public sealed class WebControlServer : IAsyncDisposable
         frameInterpolationModeOptions = MpvFrameInterpolationModes.SupportedValues,
         rifeEnhancement = RifeEnhancementSettings.Normalize(settings.RifeEnhancement),
         rifeEnhancementStatus = _rifeEnhancement?.GetStatus() ?? new RifeEnhancementStatus(
-            false, false, null, null, null, null, RifeEnhancementReasons.NotInstalled, null, []),
+            false, false, null, null, null, RifeEnhancementReasons.NotInstalled, null, []),
         rifeFactorOptions = RifeEnhancementSettings.FactorValues,
         rifeModelOptions = RifeEnhancementSettings.ModelValues,
         rifeGpuThreadOptions = RifeEnhancementSettings.GpuThreadValues,
