@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace MiruPlay.Windows.Tests;
 
 public sealed class ReleasePackagingTests
@@ -46,17 +48,28 @@ public sealed class ReleasePackagingTests
     }
 
     [Fact]
-    public void CiExposesGuardedManualReleaseAfterValidation()
+    public void CiExposesAutomaticManualReleaseAfterValidation()
     {
         var workflow = File.ReadAllText(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "ci.yml"))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("  workflow_dispatch:\n", workflow, StringComparison.Ordinal);
+        var dispatchStart = workflow.IndexOf("  workflow_dispatch:\n", StringComparison.Ordinal);
+        var dispatchEnd = workflow.IndexOf("\npermissions:", dispatchStart, StringComparison.Ordinal);
+        Assert.True(dispatchStart >= 0 && dispatchEnd > dispatchStart, "CI must expose a workflow_dispatch input block.");
+        var dispatchInputs = workflow[dispatchStart..dispatchEnd];
         Assert.Contains("      publish_release:\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("      publish_release:\n", dispatchInputs, StringComparison.Ordinal);
         Assert.Contains("        type: boolean\n", workflow, StringComparison.Ordinal);
         Assert.Contains("        default: false\n", workflow, StringComparison.Ordinal);
-        Assert.Contains("if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true", workflow, StringComparison.Ordinal);
+        Assert.DoesNotContain("      version:\n", dispatchInputs, StringComparison.Ordinal);
+        Assert.DoesNotContain("inputs.version", workflow, StringComparison.Ordinal);
+        Assert.Contains("      release_version: ${{ steps.release_version.outputs.version }}\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("RELEASE_VERSION: ${{ needs.build-test.outputs.release_version }}", workflow, StringComparison.Ordinal);
+        Assert.Contains(@"tools\Resolve-ReleaseVersion.ps1 -ProjectVersion $projectVersion -LatestTag $latestTag", workflow, StringComparison.Ordinal);
+        Assert.Contains("if ($env:PUBLISH_RELEASE -ne 'true')", workflow, StringComparison.Ordinal);
+        Assert.Contains("        if: github.event_name == 'workflow_dispatch'\n", workflow, StringComparison.Ordinal);
         Assert.Contains("if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)", workflow, StringComparison.Ordinal);
-        Assert.Contains("if ($requested -le $latest)", workflow, StringComparison.Ordinal);
+        Assert.Contains("if ($null -eq $latest -or $candidate -gt $latest)", workflow, StringComparison.Ordinal);
         Assert.Contains("Project.PropertyGroup.VersionPrefix", workflow, StringComparison.Ordinal);
         Assert.Contains("MiruPlay-Windows/$version (Windows)", workflow, StringComparison.Ordinal);
         Assert.Contains("if ($existingTag.Count -gt 0)", workflow, StringComparison.Ordinal);
@@ -67,6 +80,52 @@ public sealed class ReleasePackagingTests
         var publishRelease = workflow.IndexOf("      - name: Publish GitHub Release", StringComparison.Ordinal);
         Assert.True(validateArtifacts > 0 && publishRelease > validateArtifacts,
             "The manual release path must validate the built artifacts before publication.");
+    }
+
+    [Theory]
+    [InlineData("0.1.9", "v0.1.9", "0.1.10")]
+    [InlineData("0.1.8", "v0.1.9", "0.1.10")]
+    [InlineData("0.1.9", "v0.1.99", "0.1.100")]
+    [InlineData("0.2.0", "v0.1.9", "0.2.0")]
+    [InlineData("0.2.0", "v0.2.0", "0.2.1")]
+    [InlineData("0.1.9", "", "0.1.9")]
+    [InlineData("0.1.9", "refs/tags/v0.1.9", "0.1.10")]
+    public void ReleaseVersionResolverAdvancesPastTheNewestReleasedVersion(string projectVersion, string latestTag, string expected)
+    {
+        var result = RunReleaseVersionResolver(projectVersion, latestTag);
+        Assert.True(result.ExitCode == 0, result.StandardError);
+        Assert.Equal(expected, result.StandardOutput.Trim());
+    }
+
+    [Theory]
+    [InlineData("v0.1.9", "v0.1.8")]
+    [InlineData("0.1.09", "v0.1.8")]
+    [InlineData("0.1.9", "v0.2.0-rc.1")]
+    public void ReleaseVersionResolverRejectsNonStableSemVer(string projectVersion, string latestTag)
+    {
+        var result = RunReleaseVersionResolver(projectVersion, latestTag);
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Contains("is not stable SemVer", result.StandardError, StringComparison.Ordinal);
+    }
+
+    private static (int ExitCode, string StandardOutput, string StandardError) RunReleaseVersionResolver(string projectVersion, string latestTag)
+    {
+        var script = Path.Combine(FindRepositoryRoot(), "tools", "Resolve-ReleaseVersion.ps1");
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, "-ProjectVersion", projectVersion, "-LatestTag", latestTag })
+            startInfo.ArgumentList.Add(argument);
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start PowerShell to test the release version resolver.");
+        var standardOutput = process.StandardOutput.ReadToEnd();
+        var standardError = process.StandardError.ReadToEnd();
+        Assert.True(process.WaitForExit(15_000), "The release version resolver test timed out.");
+        return (process.ExitCode, standardOutput, standardError);
     }
 
     private static string FindRepositoryRoot()
