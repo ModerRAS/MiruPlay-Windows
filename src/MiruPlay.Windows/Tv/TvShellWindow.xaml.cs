@@ -958,7 +958,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
 
     internal TvOsdWindow EnsureOsd()
     {
-        _osd ??= new TvOsdWindow();
+        _osd ??= new TvOsdWindow(this);
         if (!_osd.IsVisible)
         {
             _osd.Show();

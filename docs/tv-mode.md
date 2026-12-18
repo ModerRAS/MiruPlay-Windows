@@ -34,7 +34,7 @@
 原桌面播放页把 chrome 塞进 `Popup`，因为 mpv 是原生 `HwndHost` 子窗口，WPF 无法直接叠加（airspace）。电视模式的实现：
 
 1. **视频层不变**：`MpvPlayerLauncher` → `LibMpvPlaybackSession`，`--wid=<TvMpvHost.NativeHandle>`，`osc=no`、`input-default-bindings=no`、`input-vo-keyboard=no`。
-2. **OSD 层**：`TvOsdWindow` 为 `AllowsTransparency + WindowStyle=None + Topmost + ShowActivated=false` 的无边框透明窗口，在 `SourceInitialized` 追加 `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_LAYERED`，因此**不抢焦点、鼠标穿透**，只负责绘制。
+2. **OSD 层**：`TvOsdWindow` 为 `AllowsTransparency + WindowStyle=None + Topmost + ShowActivated=false` 的无边框透明窗口，在 `SourceInitialized` 追加 `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_LAYERED`，因此**不抢焦点、鼠标穿透**，只负责绘制。构造函数必须传入 `TvShellWindow` 作为 `Owner`：无主的分层窗口不会加入虚拟桌面管理，切换桌面后仍会留在新桌面；成为壳窗口的从属窗口后，Windows 会随壳窗口一起 cloak / 恢复 OSD（`SyncGeometry` 的 `SWP_SHOWWINDOW` 也不会把它重新唤到别的桌面）。
 3. **几何同步**：`SyncGeometry(host)` 读电视壳窗口的 `GetWindowRect`，按 DPI 换算成 DIP 后设置 OSD 窗口的 Left/Top/Width/Height，并用 `SetWindowPos(HWND_TOPMOST, SWP_NOACTIVATE)` 保证置顶；壳窗口 Resize/DPI 变化时重同步。
 4. **输入仍在壳窗口**：遥控器按键由 `TvShellWindow.PreviewKeyDown` / `PreviewKeyUp` 接收；若焦点意外落到 mpv 子窗口，`TvMpvHost.WndProc` 会把 WM_KEYDOWN/WM_KEYUP 转给 `TvInputService`，保证全屏播放时按键不丢。
 5. **OSD 状态机**：任意键呼出，3 秒无操作自动隐藏（暂停/抽屉打开/焦点在 OSD 内时不隐藏）；Back 逐级：关抽屉 → 隐藏 OSD → 退出播放；Menu 打开抽屉（字幕/音轨/倍速/信息）；方向键进入焦点模式后左右选按钮、上下换行；播放结束按设置自动下一集或返回详情。
