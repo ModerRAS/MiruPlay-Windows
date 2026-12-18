@@ -7,12 +7,8 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      version:
-        description: Stable SemVer without a leading v (for example 0.1.10) used for a validation build or manual release
-        required: true
-        default: '0.1.0'
       publish_release:
-        description: Publish this validated build as a GitHub Release (master only; version must be newer than all existing v* tags)
+        description: Publish this validated build as a GitHub Release with an automatically selected version (master only)
         type: boolean
         required: false
         default: false
@@ -23,45 +19,67 @@ permissions:
 jobs:
   build-test:
     runs-on: windows-latest
+    outputs:
+      release_version: ${{ steps.release_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate manual release request
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+      - name: Resolve release version
+        id: release_version
+        if: github.event_name == 'workflow_dispatch'
         shell: powershell
         env:
-          REQUESTED_VERSION: ${{ inputs.version }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
+          $ErrorActionPreference = 'Stop'
+          $stableSemVer = '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'
+          $projectPath = Join-Path $env:GITHUB_WORKSPACE 'src\MiruPlay.Windows\MiruPlay.Windows.csproj'
+          $projectVersion = ([xml](Get-Content -Raw -LiteralPath $projectPath)).Project.PropertyGroup.VersionPrefix
+          if ($projectVersion -notmatch $stableSemVer) {
+            throw "Project version $projectVersion is not stable SemVer."
+          }
+          if ($env:PUBLISH_RELEASE -ne 'true') {
+            "version=$projectVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            Write-Output "Manual validation build uses project version $projectVersion."
+            exit 0
+          }
           if ($env:GITHUB_REF -ne 'refs/heads/master') {
             throw 'Manual releases must be dispatched from the master branch.'
           }
-          $version = $env:REQUESTED_VERSION.Trim()
-          if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
-            throw 'Manual release version must be stable SemVer without a leading v (for example 0.1.10).'
-          }
-          $projectPath = Join-Path $env:GITHUB_WORKSPACE 'src\MiruPlay.Windows\MiruPlay.Windows.csproj'
-          $projectVersion = ([xml](Get-Content -Raw -LiteralPath $projectPath)).Project.PropertyGroup.VersionPrefix
-          if ($projectVersion -ne $version) {
-            throw "Requested version $version does not match the project version $projectVersion on master. Merge the release-prep version bump first."
-          }
-          $oauthPath = Join-Path $env:GITHUB_WORKSPACE 'src\MiruPlay.Windows\Services\BangumiOAuthClient.cs'
-          if (-not (Get-Content -Raw -LiteralPath $oauthPath).Contains("MiruPlay-Windows/$version (Windows)")) {
-            throw "The public client UserAgent on master does not declare version $version. Merge the release-prep version bump first."
-          }
           $tagLines = @(git ls-remote --tags origin 'refs/tags/v*')
           if ($LASTEXITCODE -ne 0) { throw 'Could not read application tags from origin.' }
-          $latest = [version]'0.0.0'
+          $latest = $null
           foreach ($line in $tagLines) {
             $tagName = ($line.Trim() -split '\s+')[1] -replace '^refs/tags/v', ''
-            if ($tagName -match '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
+            if ($tagName -match $stableSemVer) {
               $candidate = [version]$tagName
-              if ($candidate -gt $latest) { $latest = $candidate }
+              if ($null -eq $latest -or $candidate -gt $latest) { $latest = $candidate }
             }
           }
-          $requested = [version]$version
-          if ($requested -le $latest) {
-            throw "Manual release version $version must be newer than the highest existing application tag v$latest."
+          $latestTag = if ($null -eq $latest) { '' } else { "v$($latest.Major).$($latest.Minor).$($latest.Build)" }
+          $version = (& .\tools\Resolve-ReleaseVersion.ps1 -ProjectVersion $projectVersion -LatestTag $latestTag | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch $stableSemVer) {
+            throw 'Could not resolve the next release version.'
           }
-          Write-Output "Manual release preflight passed for v$version (latest tag: v$latest)."
+          if ($null -ne $latest -and [version]$projectVersion -gt $latest) {
+            $installer = Get-Content -Raw -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'installer\MiruPlay.iss')
+            $installerVersion = [regex]::Match($installer, '(?m)^\s*#define AppVersion "([^"]+)"\s*$')
+            $installerNumeric = [regex]::Match($installer, '(?m)^\s*#define VersionNumeric "([^"]+)"\s*$')
+            if (-not $installerVersion.Success -or $installerVersion.Groups[1].Value -ne $version -or
+                -not $installerNumeric.Success -or $installerNumeric.Groups[1].Value -ne "$version.0") {
+              throw "Prepared version $version must be declared consistently in installer\MiruPlay.iss."
+            }
+            $oauthPath = Join-Path $env:GITHUB_WORKSPACE 'src\MiruPlay.Windows\Services\BangumiOAuthClient.cs'
+            if (-not (Get-Content -Raw -LiteralPath $oauthPath).Contains("MiruPlay-Windows/$version (Windows)")) {
+              throw "Prepared version $version must be declared consistently in the public client UserAgent."
+            }
+            $publishScript = Get-Content -Raw -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'tools\Publish-Release.ps1')
+            $defaultDeclaration = "[string]`$Version = '$version',"
+            if (-not $publishScript.Contains($defaultDeclaration)) {
+              throw "Prepared version $version must be declared consistently in tools\Publish-Release.ps1."
+            }
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Output "Resolved release version $version (project declares $projectVersion; highest application tag: $latestTag)."
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -115,7 +133,7 @@ jobs:
         env:
           WINDOWS_SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
           WINDOWS_SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
-          REQUESTED_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.build-test.outputs.release_version }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           $isManualRelease = $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:PUBLISH_RELEASE -eq 'true'
@@ -129,10 +147,10 @@ jobs:
             }
             $tagVersion
           } else {
-            $env:REQUESTED_VERSION.Trim()
+            $env:RELEASE_VERSION.Trim()
           }
           if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
-            throw 'Release version must be stable SemVer without a leading v (for example 0.1.10).'
+            throw 'Resolved release version must be stable SemVer without a leading v.'
           }
           $parameters = @{ Version = $version }
           $certificatePath = Join-Path $env:RUNNER_TEMP 'miruplay-signing.pfx'
@@ -164,7 +182,7 @@ jobs:
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.build-test.outputs.release_version }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           $isTagRelease = $env:GITHUB_REF -like 'refs/tags/v*'
@@ -192,9 +210,9 @@ jobs:
             if ($env:GITHUB_REF -ne 'refs/heads/master') {
               throw 'Manual releases must be dispatched from the master branch.'
             }
-            $version = $env:REQUESTED_VERSION.Trim()
+            $version = $env:RELEASE_VERSION.Trim()
             if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
-              throw 'Release version must be stable SemVer without a leading v (for example 0.1.10).'
+              throw 'Resolved release version must be stable SemVer without a leading v.'
             }
             $tag = "v$version"
             $existingTag = @(git ls-remote --tags origin "refs/tags/$tag")

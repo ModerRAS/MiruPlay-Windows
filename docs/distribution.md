@@ -119,27 +119,34 @@ validation-only manual runs keep them as Actions artifacts without creating a ta
 
 ### Publish from the Actions UI
 
-`CI` exposes a manual **Publish GitHub Release** option, so publishing does not require creating or
-pushing a local tag. It does not replace the release-prep PR: bump the public version files first,
-merge the version bump to `master`, and wait for that commit's normal CI to pass.
+`CI` exposes a manual **Publish GitHub Release** option that selects the version automatically, so
+publishing needs neither a version input nor a locally created tag. It runs the same build, tests,
+artifact validation and signing policy as a tag push.
 
-1. On GitHub open **Actions → CI → Run workflow**. Choose the `master` branch, enter `version`
-   without a leading `v` (for example `0.1.10`), enable `publish_release`, and click **Run workflow**.
-   Leave `publish_release` off to build validation artifacts only.
-2. The preflight runs before restore/build and requires a strict stable `X.Y.Z` version that is
-   higher than every existing `v*` tag, a dispatch made from `master`, and a source version that
-   matches it (`VersionPrefix` and the public client UserAgent). It never reuses or overwrites
-   an existing version; merge the release-prep PR first if `master` still declares the previous
-   version.
+1. On GitHub open **Actions → CI → Run workflow**. Choose `master`, enable `publish_release`, and
+   click **Run workflow**. Leave `publish_release` off to build validation artifacts only using the
+   project's currently declared version.
+2. Before restore/build, `tools/Resolve-ReleaseVersion.ps1` reads `VersionPrefix` from the project
+   and the newest stable `vMAJOR.MINOR.PATCH` tag from `origin`. A project version newer than that
+   tag is treated as a prepared release bump and used as-is after confirming that the installer's
+   `AppVersion`/`VersionNumeric`, the public client UserAgent, and the `Publish-Release.ps1` default
+   all agree. Otherwise it advances the newest tag's patch (`v0.1.9` → `0.1.10`) and never reuses
+   or overwrites an existing version. Only `master` can publish; validation builds from other
+   refs are allowed but cannot create a Release.
 3. `build-test`, the mandatory `libmpv-integration` job, then `package` build the installer, portable
-   and symbols archives, manifests and checksums from that exact commit using the entered version.
+   and symbols archives, manifests and checksums from that commit using the resolved `-Version`.
    `Test-ReleaseArtifacts.ps1` must pass before the `contents: write` publish step can run.
 4. `Publish GitHub Release` creates the GitHub tag `vX.Y.Z` at the validated commit and publishes
    `MiruPlay vX.Y.Z` with generated release notes and the validated files. A failure in an earlier
    job leaves no tag or release; the manual path refuses to overwrite a tag that already exists.
-5. After it succeeds, verify the release page and confirm the printed `headSha` of the CI run matches
+5. A plain next-patch release passes the resolved version explicitly to packaging and does not
+   create a version-bump commit on the protected `master` branch, so tracked version declarations
+   remain at the previous values. For a higher minor/major version or to synchronize those tracked
+   declarations, merge a release-prep PR first; the next trigger picks up its higher project version
+   automatically without any manual version input.
+6. After it succeeds, verify the release page and confirm the printed `headSha` of the CI run matches
    `master`. The workflow uses the repository's normal signing-secret policy described below.
-6. For a locally created annotated tag instead, `git push origin vX.Y.Z` triggers the same build and
+7. For a locally created annotated tag instead, `git push origin vX.Y.Z` triggers the same build and
    validation and updates the matching release, including refreshing its assets on a rerun.
 
 `tools/Test-ReleaseArtifacts.ps1` verifies every checksum, expands and launches the portable package,
@@ -156,7 +163,8 @@ RIFE enhancement pack.
    uploads `rife-<version>.7z` to the `enhance-rife-<version>` GitHub Release with import/download
    notes. It is a user-facing optional download, not bundled into the application release.
 2. **Build the application.** On a `vX.Y.Z` tag or workflow dispatch, `.github/workflows/ci.yml`
-   runs `Publish-Release.ps1 -Version <version>` once. It produces the portable ZIP, symbols ZIP,
+   runs `Publish-Release.ps1 -Version <tag or automatically resolved version>` once. It produces the
+   portable ZIP, symbols ZIP,
    setup EXE, `release-manifest.json`, `windows-update.json` (tag builds include the installer) and
    `SHA256SUMS.txt` for the single unified application.
 3. **Validate.** `Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release` checks hashes,
