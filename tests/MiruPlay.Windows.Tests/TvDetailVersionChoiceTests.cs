@@ -88,6 +88,41 @@ public sealed class TvDetailVersionChoiceTests
     }
 
     [Fact]
+    public void RemoteVersionChooserShowsDecodedNamesAndFolders()
+    {
+        RunInSta(() =>
+        {
+            const string folder = "https://dav.example.com/dav/%E5%8A%A8%E6%BC%AB/Show/Season%201";
+            var series = new LibrarySeries(9, "series-9", "Remote Show", null, "", 2026, null, [], null,
+            [
+                Episode(1, $"{folder}/Show%20-%2001%20BD.mkv", 1, 1, "bd-1") with { Title = "" },
+                Episode(2, $"{folder}/Show%20-%2001%20WEB.mkv", 1, 1, "web-1") with { Title = "" },
+            ], []);
+            using var fixture = new Fixture(series);
+
+            Assert.True(fixture.Screen.FocusInitial());
+            Assert.True(fixture.Screen.HandleAction(TvInputAction.Down));
+            Assert.True(fixture.Screen.HandleAction(TvInputAction.Select));
+            Assert.Equal("versions", fixture.Screen.ActiveZone?.Id);
+
+            var first = Assert.IsType<Button>(fixture.Screen.ActiveZone!.Items[0]);
+            var content = Assert.IsType<StackPanel>(first.Content);
+            var texts = content.Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+            Assert.Contains("Show - 01 BD.mkv", texts);
+            Assert.Contains("https://dav.example.com/dav/动漫/Show/Season 1", texts);
+            Assert.All(texts, text =>
+            {
+                Assert.DoesNotContain("%E5", text, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("%20", text, StringComparison.OrdinalIgnoreCase);
+            });
+            var accessible = AutomationProperties.GetName(first);
+            Assert.Contains("Show - 01 BD.mkv", accessible);
+            Assert.Contains("动漫", accessible);
+            Assert.DoesNotContain("%E5", accessible, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    [Fact]
     public void SingleVersionEpisodeAndContinueActionSkipTheChooser()
     {
         RunInSta(() =>

@@ -285,6 +285,10 @@ public static class TvPresentation
                 ? AppStrings.Get("tv.detail.progress", episode.ProgressPercent.ToString("0", System.Globalization.CultureInfo.CurrentCulture))
                 : string.Empty;
 
+    /// <summary>Second OSD line: decoded episode number and title (remote URLs never leak raw percent escapes).</summary>
+    public static string EpisodeLine(LibraryEpisode episode) =>
+        $"{episode.DisplayNumber}  ·  {episode.DisplayTitle}";
+
     public static string FormatTime(long milliseconds)
     {
         var span = TimeSpan.FromMilliseconds(Math.Max(0, milliseconds));

@@ -62,4 +62,27 @@ public sealed class TvPresentationTests
         Assert.Contains("Action", line);
         Assert.Contains("1", line);
     }
+
+    [Fact]
+    public void OsdEpisodeLineDecodesRemoteNameOrEncodedTitle()
+    {
+        const string folder = "https://dav.example.com/dav/%E5%8A%A8%E6%BC%AB/Season%201";
+        var url = $"{folder}/%E7%AC%AC%2001%20%E9%9B%86%20WEB.mkv?token=x";
+        var remote = Episode(1, 1, 1, 0, 1_440_000) with
+        {
+            Title = "",
+            MediaPath = url,
+        };
+
+        var fromPath = TvPresentation.EpisodeLine(remote);
+        Assert.Equal("第 1 集  ·  第 01 集 WEB", fromPath);
+        Assert.DoesNotContain("%E7", fromPath, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("token=", fromPath, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(url, remote.MediaPath);
+
+        var fromTitle = remote with { Title = "%E7%AC%AC%2001%20%E9%9B%86%20%E6%A0%87%E9%A2%98" };
+        var titledLine = TvPresentation.EpisodeLine(fromTitle);
+        Assert.Equal("第 1 集  ·  第 01 集 标题", titledLine);
+        Assert.DoesNotContain("%E7", titledLine, StringComparison.OrdinalIgnoreCase);
+    }
 }

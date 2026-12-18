@@ -35,12 +35,7 @@ public static class TvEpisodeVersions
     }
 
     /// <summary>Parent folder of the media file; distinguishes same-named versions from different sources.</summary>
-    public static string ChoiceLocation(LibraryEpisode episode)
-    {
-        var path = episode.MediaPath.Replace('/', '\\');
-        var separator = path.LastIndexOf('\\');
-        return separator > 0 ? path[..separator] : string.Empty;
-    }
+    public static string ChoiceLocation(LibraryEpisode episode) => MediaDisplayText.Location(episode.MediaPath);
 
     public static string ChoiceMeta(LibraryEpisode episode)
     {

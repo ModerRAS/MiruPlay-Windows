@@ -82,6 +82,26 @@ public sealed class SeriesDetailPresentationTests
         Assert.Empty(state.Seasons);
     }
 
+    [Fact]
+    public void RemoteEpisodeSelectionLabelsAreDecodedForDisplay()
+    {
+        const string url = "https://dav.example.com/dav/%E5%8A%A8%E6%BC%AB/Season%201/%E7%AC%AC%2001%20%E9%9B%86%20BD.mkv?token=x";
+        var episode = Episode("remote", 1, 1, url) with { Title = "" };
+        var series = TestSeriesWithEpisodes(episode);
+
+        var state = SeriesDetailPresentation.BuildViewState(series);
+        var episodeState = Assert.Single(Assert.Single(state.Seasons).Episodes);
+        var versionState = Assert.Single(episodeState.Versions);
+        Assert.Equal("第 01 集 BD", episodeState.DisplayTitle);
+        Assert.Equal("第 01 集 BD", versionState.DisplayLabel);
+        Assert.Contains("第 01 集 BD", versionState.AccessibleName);
+        Assert.DoesNotContain("%E7", versionState.AccessibleName, StringComparison.OrdinalIgnoreCase);
+
+        var option = Assert.Single(SeriesDetailPresentation.BuildEpisodeOptions(series));
+        Assert.Equal("第 1 集 · 第 01 集 BD", option.DisplayLabel);
+        Assert.Equal(url, option.Episode.MediaPath);
+    }
+
     private static LibrarySeries TestSeriesWithEpisodes(params LibraryEpisode[] episodes) => new(
         1,
         "series",

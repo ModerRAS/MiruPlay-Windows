@@ -730,7 +730,7 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
         {
             Visible = _osdVisible && _error is null,
             Title = _series?.Title ?? string.Empty,
-            Subtitle = _episode is null ? string.Empty : $"{_episode.DisplayNumber}  ·  {_episode.DisplayTitle}",
+            Subtitle = _episode is null ? string.Empty : TvPresentation.EpisodeLine(_episode),
             MetaLine = meta,
             PositionMs = session?.PositionMs ?? 0,
             DurationMs = session?.DurationMs ?? 0,
