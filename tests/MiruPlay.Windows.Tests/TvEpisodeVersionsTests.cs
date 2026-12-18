@@ -55,6 +55,21 @@ public sealed class TvEpisodeVersionsTests
         Assert.Contains("WEB", accessible);
     }
 
+    [Fact]
+    public void RemoteChoiceTextDecodesFolderAndFileNameWithoutLeakingQuery()
+    {
+        const string url = "https://dav.example.com:8443/dav/%E5%8A%A8%E6%BC%AB/Show/Season%201/Show%20-%2001.mkv?token=a%2Bb";
+        var episode = Episode("remote", url, number: 1);
+
+        Assert.Equal("https://dav.example.com:8443/dav/动漫/Show/Season 1", TvEpisodeVersions.ChoiceLocation(episode));
+        var accessible = TvEpisodeVersions.ChoiceAccessibleName(Group(episode), episode);
+        Assert.Contains("Show - 01.mkv", accessible);
+        Assert.Contains("动漫", accessible);
+        Assert.DoesNotContain("%E5", accessible, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("%20", accessible, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("token", accessible, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static LibraryEpisodeGroup Group(params LibraryEpisode[] versions) => new(1, versions);
 
     private static LibraryEpisode Episode(string key, string path, int number, long watchedMs = 0, long durationMs = 1_440_000, int playCount = 0, long lastWatched = 0) =>

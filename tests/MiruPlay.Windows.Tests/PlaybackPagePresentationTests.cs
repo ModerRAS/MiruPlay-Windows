@@ -52,6 +52,25 @@ public sealed class PlaybackPagePresentationTests
         Assert.Contains(options, option => option.IsCurrent && option.Episode.ProgressKey == web.ProgressKey);
     }
 
+    [Fact]
+    public void RemotePlaybackChooserLabelsUseDecodedNamesButKeepEncodedPath()
+    {
+        const string url = "https://dav.example.com/dav/%E5%8A%A8%E6%BC%AB/Season%201/%E7%AC%AC%2001%20%E9%9B%86%20WEB.mkv?token=x";
+        var remote = Episode("remote", 1, url) with { Title = "" };
+        var queue = new MpvPlaybackQueue([remote], remote.ProgressKey);
+
+        var state = PlaybackPagePresentation.BuildViewState(null, queue, remote, null, null, 1200, false, true);
+        Assert.Contains("第 01 集 WEB", state.Header.Title);
+        Assert.Equal("第 01 集 WEB.mkv", state.Header.FileName);
+        Assert.DoesNotContain("%E7", state.Header.Title, StringComparison.OrdinalIgnoreCase);
+
+        var option = Assert.Single(PlaybackPagePresentation.BuildEpisodeOptions(queue, remote));
+        Assert.Equal("第 01 集 WEB", option.VersionLabel);
+        Assert.Contains("第 01 集 WEB", option.AccessibleName);
+        Assert.DoesNotContain("%E7", option.AccessibleName, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(url, option.Episode.MediaPath);
+    }
+
     [Theory]
     [InlineData(839, false, PlaybackLayoutMode.Compact, false)]
     [InlineData(840, false, PlaybackLayoutMode.Standard, false)]

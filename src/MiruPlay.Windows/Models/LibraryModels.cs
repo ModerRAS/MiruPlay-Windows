@@ -162,10 +162,10 @@ public sealed record LibraryEpisode(
     public int PlayCount { get; init; }
 
     public string ApiId => ProgressKey;
-    public string FileName => Path.GetFileName(MediaPath);
+    public string FileName => MediaDisplayText.FileName(MediaPath);
     public string DisplayNumber => Number % 1 == 0 ? AppStrings.Get("lib.displayEpInt", Number) : AppStrings.Get("lib.displayEpFloat", Number);
-    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Path.GetFileNameWithoutExtension(MediaPath) : Title;
-    public string VersionLabel => Path.GetFileNameWithoutExtension(MediaPath);
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? MediaDisplayText.FileStem(MediaPath) : MediaDisplayText.DecodeText(Title);
+    public string VersionLabel => MediaDisplayText.FileStem(MediaPath);
     public string DurationText => Duration <= TimeSpan.Zero ? string.Empty : AppStrings.Get("lib.minutes", (int)Duration.TotalMinutes);
     public bool IsCompleted => WatchedDurationMs > 0 && WatchedPositionMs >= WatchedDurationMs * 0.9 || WatchedDurationMs == 0 && PlayCount > 0;
     public bool IsInProgress => WatchedPositionMs > 0 && !IsCompleted;
@@ -185,6 +185,6 @@ public sealed record LibraryExtra(
     string MediaPath,
     TimeSpan Duration)
 {
-    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Path.GetFileNameWithoutExtension(MediaPath) : Title;
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? MediaDisplayText.FileStem(MediaPath) : MediaDisplayText.DecodeText(Title);
     public string DurationText => Duration <= TimeSpan.Zero ? string.Empty : AppStrings.Get("lib.minutes", (int)Duration.TotalMinutes);
 }

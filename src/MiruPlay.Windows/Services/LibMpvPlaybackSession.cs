@@ -743,7 +743,7 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         {
             if (!File.Exists(path) && !IsRemotePath(path)) continue;
             var result = _client.Command(["audio-add", path, "auto"]);
-            if (result < 0) LastError = AppStrings.Get("mpv.sidecarFailed", Path.GetFileName(path));
+            if (result < 0) LastError = AppStrings.Get("mpv.sidecarFailed", MediaDisplayText.FileName(path));
         }
     }
 
