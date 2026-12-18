@@ -27,6 +27,24 @@ public sealed class ReleasePackagingTests
         Assert.DoesNotContain("Fetch-ReleaseEnhancement", ci, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void EnhancementPackWorkflowKeepsReleaseNotesHereStringInsideTheRunBlock()
+    {
+        var workflow = File.ReadAllLines(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "enhancement-pack.yml"));
+        var opening = Array.FindIndex(workflow, line => line.Trim() == "$notes = @\"");
+        Assert.True(opening >= 0, "The enhancement pack publish step must define its release notes here-string.");
+        var indent = workflow[opening].Length - workflow[opening].TrimStart().Length;
+        var closing = Array.FindIndex(workflow, opening + 1, line => line == new string(' ', indent) + "\"@");
+        Assert.True(closing > opening, "The release notes here-string must close at the YAML block content indentation.");
+        for (var index = opening + 1; index <= closing; index++)
+        {
+            if (workflow[index].Length == 0)
+                continue;
+            Assert.True(workflow[index].Length - workflow[index].TrimStart().Length >= indent,
+                $"Release notes line {index + 1} must stay inside the workflow run block scalar.");
+        }
+    }
+
     private static string FindRepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
