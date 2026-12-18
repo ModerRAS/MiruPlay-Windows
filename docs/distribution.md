@@ -115,7 +115,32 @@ Pull requests and branch pushes run restore, warning-as-error Release build, tes
 audit, and a mandatory real-mpv integration job using the pinned runtime and tracked smoke fixture.
 A `v<major>.<minor>.<patch>` tag or manual workflow dispatch also builds and validates release
 artifacts as a single package. Tag builds upload the verified files to the matching GitHub Release;
-manual runs keep them as Actions artifacts without creating a tag or release.
+validation-only manual runs keep them as Actions artifacts without creating a tag or release.
+
+### Publish from the Actions UI
+
+`CI` exposes a manual **Publish GitHub Release** option, so publishing does not require creating or
+pushing a local tag. It does not replace the release-prep PR: bump the public version files first,
+merge the version bump to `master`, and wait for that commit's normal CI to pass.
+
+1. On GitHub open **Actions → CI → Run workflow**. Choose the `master` branch, enter `version`
+   without a leading `v` (for example `0.1.10`), enable `publish_release`, and click **Run workflow**.
+   Leave `publish_release` off to build validation artifacts only.
+2. The preflight runs before restore/build and requires a strict stable `X.Y.Z` version that is
+   higher than every existing `v*` tag, a dispatch made from `master`, and a source version that
+   matches it (`VersionPrefix` and the public client UserAgent). It never reuses or overwrites
+   an existing version; merge the release-prep PR first if `master` still declares the previous
+   version.
+3. `build-test`, the mandatory `libmpv-integration` job, then `package` build the installer, portable
+   and symbols archives, manifests and checksums from that exact commit using the entered version.
+   `Test-ReleaseArtifacts.ps1` must pass before the `contents: write` publish step can run.
+4. `Publish GitHub Release` creates the GitHub tag `vX.Y.Z` at the validated commit and publishes
+   `MiruPlay vX.Y.Z` with generated release notes and the validated files. A failure in an earlier
+   job leaves no tag or release; the manual path refuses to overwrite a tag that already exists.
+5. After it succeeds, verify the release page and confirm the printed `headSha` of the CI run matches
+   `master`. The workflow uses the repository's normal signing-secret policy described below.
+6. For a locally created annotated tag instead, `git push origin vX.Y.Z` triggers the same build and
+   validation and updates the matching release, including refreshing its assets on a rerun.
 
 `tools/Test-ReleaseArtifacts.ps1` verifies every checksum, expands and launches the portable package,
 silently installs and launches the installer, closes the application through its normal WPF
