@@ -45,6 +45,30 @@ public sealed class ReleasePackagingTests
         }
     }
 
+    [Fact]
+    public void CiExposesGuardedManualReleaseAfterValidation()
+    {
+        var workflow = File.ReadAllText(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "ci.yml"))
+            .Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("  workflow_dispatch:\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("      publish_release:\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("        type: boolean\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("        default: false\n", workflow, StringComparison.Ordinal);
+        Assert.Contains("if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true", workflow, StringComparison.Ordinal);
+        Assert.Contains("if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)", workflow, StringComparison.Ordinal);
+        Assert.Contains("if ($requested -le $latest)", workflow, StringComparison.Ordinal);
+        Assert.Contains("Project.PropertyGroup.VersionPrefix", workflow, StringComparison.Ordinal);
+        Assert.Contains("MiruPlay-Windows/$version (Windows)", workflow, StringComparison.Ordinal);
+        Assert.Contains("if ($existingTag.Count -gt 0)", workflow, StringComparison.Ordinal);
+        Assert.Contains("if ($env:GITHUB_REF -ne 'refs/heads/master')", workflow, StringComparison.Ordinal);
+        Assert.Contains("gh release create $tag @files --target $env:GITHUB_SHA --title \"MiruPlay $tag\" --generate-notes", workflow, StringComparison.Ordinal);
+        Assert.Contains("    needs: [build-test, libmpv-integration]\n", workflow, StringComparison.Ordinal);
+        var validateArtifacts = workflow.IndexOf("      - name: Validate portable and installer artifacts", StringComparison.Ordinal);
+        var publishRelease = workflow.IndexOf("      - name: Publish GitHub Release", StringComparison.Ordinal);
+        Assert.True(validateArtifacts > 0 && publishRelease > validateArtifacts,
+            "The manual release path must validate the built artifacts before publication.");
+    }
+
     private static string FindRepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
