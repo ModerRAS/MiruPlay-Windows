@@ -39,8 +39,12 @@ public sealed partial class TvOsdWindow : Window
     private string _drawerSignature = string.Empty;
     private TvOsdState? _lastState;
 
-    public TvOsdWindow()
+    public TvOsdWindow(Window owner)
     {
+        // A layered WPF window without a real owner is not tracked by virtual
+        // desktops and stays visible after Ctrl+Win+Left/Right. Owning the OSD to
+        // the TV shell makes Windows cloak and restore it together with the host.
+        Owner = owner;
         InitializeComponent();
         Cursor = System.Windows.Input.Cursors.None;
         Mouse.OverrideCursor = System.Windows.Input.Cursors.None;
