@@ -20,6 +20,12 @@ MiruPlay 的原生 Windows 客户端，使用 .NET 10 和 WPF。目标是与 And
 - 提供默认端口 `9978` 的原生 WebUI 与 WebControl API，支持媒体库/详情/播放/字幕、来源 CRUD/测试/扫描、Anime/Drama 模式、CloudDrive2/RSS、Bangumi/TMDB、播放设置和令牌轮换，并使用 DPAPI 保护 WebControl、媒体源、Bangumi、TMDB 与 CloudDrive 凭据
 - 将客户端设置保存在 `%LOCALAPPDATA%\MiruPlay\settings.json`
 
+## 近期更新（0.2.0）
+
+- **跟随 Windows Xbox 模式自动切换电视模式**：常规桌面模式下运行 MiruPlay 时，切入 Xbox 模式（Win+F11）会自动隐藏桌面窗口并进入电视大屏模式；退出 Xbox 模式时，仅当此次电视模式由 Xbox 模式自动拉起才自动回到桌面。启动时已处于 Xbox 模式则直接以电视模式启动。显式 `--tv`、设置中的「启动时进入电视模式」或手动进入电视模式保持原有退出行为。
+- 检测仅使用 `gamingexperience.h` 的只读查询与状态变化通知（调用前检查 API 集可用性），不需要 MSIX 清单、扩展或 LAF；旧系统或 API 不可用时保持原有桌面启动行为。状态通知在系统线程触发，经 WPF Dispatcher 切回 UI 线程后在同一进程内切换窗口，不新建进程。
+- 在 Xbox PC 应用的 My Library 中可手动添加 `MiruPlay.exe`（无需注册 API；未打包 Win32 应用没有自助入库接口），详见 `docs/tv-mode.md`。
+
 ## 近期修复（0.1.9）
 
 (本条为 0.1.9 历史记录；安装包现已统一为单一目录，RIFE 改为可选扩展包，见下方「发布版本与 RIFE 增强包」。)
@@ -84,7 +90,7 @@ WebControl 默认监听 `9978`。在浏览器打开设置页显示的地址，�
 Windows x64 发布由同一个自包含目录生成便携 ZIP、每用户 Inno Setup 安装包、符号包、发布清单和 `SHA256SUMS.txt`。本地生成并验证：
 
 ```powershell
-.\tools\Publish-Release.ps1 -Version 0.1.9
+.\tools\Publish-Release.ps1 -Version 0.2.0
 .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release
 ```
 

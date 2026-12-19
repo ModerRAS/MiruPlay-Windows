@@ -2,10 +2,10 @@
   #error SourceDir must point to the self-contained publish directory.
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.1.9"
+  #define AppVersion "0.2.0"
 #endif
 #ifndef VersionNumeric
-  #define VersionNumeric "0.1.9.0"
+  #define VersionNumeric "0.2.0.0"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\artifacts\release"
