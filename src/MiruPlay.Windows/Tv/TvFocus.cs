@@ -54,8 +54,18 @@ public sealed class TvZone
         switch (Kind)
         {
             case TvZoneKind.Horizontal:
-                if (direction == TvInputAction.Left && currentIndex > 0) { next = currentIndex - 1; return true; }
-                if (direction == TvInputAction.Right && currentIndex < Items.Count - 1) { next = currentIndex + 1; return true; }
+                // Music playback controls can be temporarily unavailable at queue boundaries.
+                // Remote navigation skips them instead of consuming a press on an unfocusable item.
+                if (direction == TvInputAction.Left)
+                {
+                    for (var index = currentIndex - 1; index >= 0; index--)
+                        if (Items[index].IsEnabled) { next = index; return true; }
+                }
+                if (direction == TvInputAction.Right)
+                {
+                    for (var index = currentIndex + 1; index < Items.Count; index++)
+                        if (Items[index].IsEnabled) { next = index; return true; }
+                }
                 return false;
             case TvZoneKind.Vertical:
                 if (direction == TvInputAction.Up && currentIndex > 0) { next = currentIndex - 1; return true; }

@@ -1704,4 +1704,147 @@
   <data name="wpf.season.emptyLibrary" xml:space="preserve"><value>Open or add a media source from Library, and your titles will be grouped here by broadcast season and air weekday.</value></data>
   <data name="wpf.season.openLibrary" xml:space="preserve"><value>Go to Library</value></data>
   <data name="wpf.season.seasonSummary" xml:space="preserve"><value>{0} titles · grouped by air weekday</value></data>
+  <data name="tv.nav.music" xml:space="preserve"><value>Music</value></data>
+  <data name="tv.hint.music.hub" xml:space="preserve"><value>Arrows to browse · OK to choose · Media keys control playback anywhere</value></data>
+  <data name="tv.hint.music.nowPlaying" xml:space="preserve"><value>OK to choose · Back to return · Down opens the queue</value></data>
+  <data name="tv.hint.music.search" xml:space="preserve"><value>Use the remote or keyboard to type · Back to return</value></data>
+  <data name="tv.hint.music.back" xml:space="preserve"><value>Please wait · Back cancels and returns</value></data>
+  <data name="tv.hint.music.list" xml:space="preserve"><value>Up/Down to browse · OK to play · Back to return</value></data>
+  <data name="tv.music.nav" xml:space="preserve"><value>Music</value></data>
+  <data name="tv.music.nav.subtitle" xml:space="preserve"><value>From NetEase Cloud Music</value></data>
+  <data name="tv.music.error.generic" xml:space="preserve"><value>That did not work. Please try again.</value></data>
+  <data name="tv.music.loading.hint" xml:space="preserve"><value>Press Back to cancel and go back</value></data>
+  <data name="tv.music.action.retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="tv.music.action.back" xml:space="preserve"><value>Go back</value></data>
+  <data name="tv.music.action.refresh" xml:space="preserve"><value>Check again</value></data>
+  <data name="tv.music.action.loadMore" xml:space="preserve"><value>Load more songs</value></data>
+  <data name="tv.music.action.loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="tv.music.actionFailed" xml:space="preserve"><value>The action did not complete. Please try again.</value></data>
+  <data name="tv.music.notConnected" xml:space="preserve"><value>Not connected to NetEase. Keep NetEase Cloud Music and the BetterNCM plugin running.</value></data>
+  <data name="tv.music.noCurrent" xml:space="preserve"><value>NetEase has no song to control right now.</value></data>
+  <data name="tv.music.actionFailedHint" xml:space="preserve"><value>Check the current NetEase state and try again.</value></data>
+  <data name="tv.music.offline.title" xml:space="preserve"><value>NetEase is not connected yet</value></data>
+  <data name="tv.music.offline.detail" xml:space="preserve"><value>Keep NetEase Cloud Music running and signed in. MiruPlay connects only over this PC’s loopback interface, with no pairing code.</value></data>
+  <data name="tv.music.offline.step1" xml:space="preserve"><value>1. Confirm BetterNCM and the MiruPlay Bridge plugin are installed and enabled.</value></data>
+  <data name="tv.music.offline.step2" xml:space="preserve"><value>2. If you just restarted NetEase, wait a moment while the plugin reconnects.</value></data>
+  <data name="tv.music.offline.step3" xml:space="preserve"><value>3. If it is still offline, enable the plugin in BetterNCM, then start MiruPlay TV.</value></data>
+  <data name="tv.music.offline.order" xml:space="preserve"><value>Start MiruPlay TV first, then open or restart NetEase. The plugin reconnects automatically; no QR scan, extra sign-in, or token is needed.</value></data>
+  <data name="tv.music.hub.privacy" xml:space="preserve"><value>Loopback only: intent controls and a read-only catalog. MiruPlay never receives credentials, tokens, real track URLs, or audio. NetEase keeps decoding and sound output. Like toggles the current account favourite; playlist editing is not offered here.</value></data>
+  <data name="tv.music.bridge.startFailed" xml:space="preserve"><value>Could not start the local NetEase bridge. Check whether port 9979 is already in use.</value></data>
+  <data name="tv.music.hub.connected" xml:space="preserve"><value>Connected · NetEase is the playback engine</value></data>
+  <data name="tv.music.hub.handshake" xml:space="preserve"><value>Handshaking…</value></data>
+  <data name="tv.music.hub.faulted" xml:space="preserve"><value>The bridge host did not start. Go back and try again.</value></data>
+  <data name="tv.music.hub.waiting" xml:space="preserve"><value>Waiting for the BetterNCM plugin…</value></data>
+  <data name="tv.music.offline.orderShort" xml:space="preserve"><value>Check plugin and connection</value></data>
+  <data name="tv.music.daily.eyebrow" xml:space="preserve"><value>NETEASE · DAILY MIX</value></data>
+  <data name="tv.music.daily.title" xml:space="preserve"><value>Daily recommendations</value></data>
+  <data name="tv.music.daily.subtitle" xml:space="preserve"><value>From your NetEase account · Pick a song and NetEase queues the whole mix</value></data>
+  <data name="tv.music.daily.count" xml:space="preserve"><value>{0} songs · NetEase’s live queue is authoritative</value></data>
+  <data name="tv.music.daily.loading" xml:space="preserve"><value>Loading your daily mix…</value></data>
+  <data name="tv.music.empty" xml:space="preserve"><value>There are no songs to show here.</value></data>
+  <data name="tv.music.track.accessible" xml:space="preserve"><value>Track {0}, {1}, by {2}</value></data>
+  <data name="tv.music.playlists.title" xml:space="preserve"><value>My playlists</value></data>
+  <data name="tv.music.playlists.subtitle" xml:space="preserve"><value>From your NetEase account · filter by created or saved</value></data>
+  <data name="tv.music.playlists.loading" xml:space="preserve"><value>Loading playlists…</value></data>
+  <data name="tv.music.playlists.count" xml:space="preserve"><value>{0} playlists · Created by you and saved to your account</value></data>
+  <data name="tv.music.playlists.empty" xml:space="preserve"><value>No playlists to show yet.</value></data>
+  <data name="tv.music.playlist.meta" xml:space="preserve"><value>{0} songs · {1}</value></data>
+  <data name="tv.music.playlist.created" xml:space="preserve"><value>Created by me</value></data>
+  <data name="tv.music.playlist.subscribed" xml:space="preserve"><value>Saved</value></data>
+  <data name="tv.music.playlist.accessible" xml:space="preserve"><value>{0}, {1} songs</value></data>
+  <data name="tv.music.playlist.fallback" xml:space="preserve"><value>Playlist</value></data>
+  <data name="tv.music.playlist.loading" xml:space="preserve"><value>Loading {0}…</value></data>
+  <data name="tv.music.playlist.empty" xml:space="preserve"><value>This playlist has no songs to show right now.</value></data>
+  <data name="tv.music.detail.subtitle" xml:space="preserve"><value>By {0} · {1} of {2} songs loaded</value></data>
+  <data name="tv.music.playlist.creatorUnknown" xml:space="preserve"><value>NetEase user</value></data>
+  <data name="tv.music.search.title" xml:space="preserve"><value>Search songs</value></data>
+  <data name="tv.music.search.subtitle" xml:space="preserve"><value>Read-only NetEase catalog search · letters, digits and spaces</value></data>
+  <data name="tv.music.search.placeholder" xml:space="preserve"><value>Type a song, artist, or keyword</value></data>
+  <data name="tv.music.search.key" xml:space="preserve"><value>Type {0}</value></data>
+  <data name="tv.music.search.space" xml:space="preserve"><value>Space</value></data>
+  <data name="tv.music.search.backspace" xml:space="preserve"><value>Backspace</value></data>
+  <data name="tv.music.search.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="tv.music.search.submit" xml:space="preserve"><value>Search</value></data>
+  <data name="tv.music.search.help" xml:space="preserve"><value>Use the remote or a keyboard. Start with 30 results and load more if needed; choosing a song queues the results loaded so far.</value></data>
+  <data name="tv.music.search.loading" xml:space="preserve"><value>Searching for “{0}”…</value></data>
+  <data name="tv.music.search.needQuery" xml:space="preserve"><value>Type a keyword to search first.</value></data>
+  <data name="tv.music.search.noResults" xml:space="preserve"><value>No matching songs · Try a shorter keyword</value></data>
+  <data name="tv.music.search.results" xml:space="preserve"><value>“{0}” · {1} songs found</value></data>
+  <data name="tv.music.search.resultsTitle" xml:space="preserve"><value>Search: {0}</value></data>
+  <data name="tv.music.now.open" xml:space="preserve"><value>Open Now Playing ›</value></data>
+  <data name="tv.music.now.accessible" xml:space="preserve"><value>Now playing: {0}. Open Now Playing</value></data>
+  <data name="tv.music.now.paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="tv.music.now.playing" xml:space="preserve"><value>Now playing</value></data>
+  <data name="tv.music.now.buffering" xml:space="preserve"><value>Buffering…</value></data>
+  <data name="tv.music.now.idle" xml:space="preserve"><value>Not playing</value></data>
+  <data name="tv.music.now.unknown" xml:space="preserve"><value>Syncing state…</value></data>
+  <data name="tv.music.now.disconnected" xml:space="preserve"><value>Disconnected from NetEase · This state may be out of date</value></data>
+  <data name="tv.music.now.noTrack" xml:space="preserve"><value>NetEase has no song to control</value></data>
+  <data name="tv.music.now.none" xml:space="preserve"><value>Nothing playing yet</value></data>
+  <data name="tv.music.now.source" xml:space="preserve"><value>Source: {0}</value></data>
+  <data name="tv.music.now.hint" xml:space="preserve"><value>Up: seek bar (Left / Right to adjust, OK to confirm) · Down opens queue · Back returns · Media keys always work</value></data>
+  <data name="tv.music.control.previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="tv.music.control.pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="tv.music.control.play" xml:space="preserve"><value>Play</value></data>
+  <data name="tv.music.control.next" xml:space="preserve"><value>Next</value></data>
+  <data name="tv.music.control.queue" xml:space="preserve"><value>Queue</value></data>
+  <data name="tv.music.control.playPause" xml:space="preserve"><value>Play or pause</value></data>
+  <data name="tv.music.queue.title" xml:space="preserve"><value>Play queue</value></data>
+  <data name="tv.music.queue.titleWithCount" xml:space="preserve"><value>Play queue · {0} songs</value></data>
+  <data name="tv.music.queue.counter" xml:space="preserve"><value>Queue {0} of {1}</value></data>
+  <data name="tv.music.queue.item" xml:space="preserve"><value>{0}, by {1}</value></data>
+  <data name="tv.music.playingTarget" xml:space="preserve"><value>Asking NetEase to play {0}…</value></data>
+  <data name="tv.music.play.failed" xml:space="preserve"><value>{0} could not start playing</value></data>
+  <data name="tv.music.mini.accessible" xml:space="preserve"><value>Playback: {0}, {1}, {2}. Click to open Now Playing</value></data>
+  <data name="tv.music.mini.openHint" xml:space="preserve"><value>Click to open Now Playing</value></data>
+  <data name="tv.music.mini.playing" xml:space="preserve"><value>Playing</value></data>
+  <data name="tv.music.mini.buffering" xml:space="preserve"><value>Switching…</value></data>
+  <data name="tv.music.mini.paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="tv.music.mini.pausedForVideo" xml:space="preserve"><value>Paused for local video · Press Play to resume</value></data>
+  <data name="tv.music.mini.disconnected" xml:space="preserve"><value>Disconnected · State may be stale</value></data>
+  <data name="tv.music.mini.syncing" xml:space="preserve"><value>Syncing…</value></data>
+  <data name="tv.music.coordinator.unavailable" xml:space="preserve"><value>Cannot check NetEase state. Local video will still play; check for overlapping audio.</value></data>
+  <data name="tv.music.coordinator.failed" xml:space="preserve"><value>Could not pause NetEase. Local video will still play; check for overlapping audio.</value></data>
+  <data name="tv.music.action.playAll" xml:space="preserve"><value>Play all</value></data>
+  <data name="tv.music.action.playLoaded" xml:space="preserve"><value>Play loaded results</value></data>
+  <data name="tv.music.action.loadEarlier" xml:space="preserve"><value>Load earlier songs</value></data>
+  <data name="tv.music.track.playing" xml:space="preserve"><value>Now playing</value></data>
+  <data name="tv.music.playlist.filter.all" xml:space="preserve"><value>All {0}</value></data>
+  <data name="tv.music.playlist.filter.created" xml:space="preserve"><value>Created {0}</value></data>
+  <data name="tv.music.playlist.filter.subscribed" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="tv.music.playlist.filterLabel" xml:space="preserve"><value>Filter playlists</value></data>
+  <data name="tv.music.playlist.filter.empty" xml:space="preserve"><value>No playlists in this filter</value></data>
+  <data name="tv.music.control.mode" xml:space="preserve"><value>Play mode</value></data>
+  <data name="tv.music.control.like" xml:space="preserve"><value>Like</value></data>
+  <data name="tv.music.control.liked" xml:space="preserve"><value>Liked</value></data>
+  <data name="tv.music.like.accessible" xml:space="preserve"><value>Like {0}, currently {1}</value></data>
+  <data name="tv.music.like.yes" xml:space="preserve"><value>liked</value></data>
+  <data name="tv.music.like.no" xml:space="preserve"><value>not liked</value></data>
+  <data name="tv.music.control.lyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="tv.music.mode.accessible" xml:space="preserve"><value>Play mode: {0}</value></data>
+  <data name="tv.music.control.volumeDown" xml:space="preserve"><value>Volume −</value></data>
+  <data name="tv.music.control.volumeUp" xml:space="preserve"><value>Volume +</value></data>
+  <data name="tv.music.control.seek" xml:space="preserve"><value>Playback progress</value></data>
+  <data name="tv.music.seek.hint" xml:space="preserve"><value>Left / Right adjusts by 5 seconds · OK to seek</value></data>
+  <data name="tv.music.seek.idle" xml:space="preserve"><value>Current position</value></data>
+  <data name="tv.music.seek.accessible" xml:space="preserve"><value>Playback {0} of {1}; Left or Right to adjust, OK to seek</value></data>
+  <data name="tv.music.mode.playCycle" xml:space="preserve"><value>Repeat queue</value></data>
+  <data name="tv.music.mode.playOneCycle" xml:space="preserve"><value>Repeat one</value></data>
+  <data name="tv.music.mode.playRandom" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="tv.music.mode.playOrder" xml:space="preserve"><value>Play in order</value></data>
+  <data name="tv.music.mode.unsupported" xml:space="preserve"><value>Unsupported mode</value></data>
+  <data name="tv.music.volume.readout" xml:space="preserve"><value>Volume {0}%</value></data>
+  <data name="tv.music.volume.unknown" xml:space="preserve"><value>Volume —</value></data>
+  <data name="tv.music.volume.accessible" xml:space="preserve"><value>NetEase app volume {0}%</value></data>
+  <data name="tv.music.volume.hint" xml:space="preserve"><value>Adjusts NetEase app volume only, not Windows system volume</value></data>
+  <data name="tv.music.lyrics.label" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="tv.music.lyrics.loading" xml:space="preserve"><value>Fetching lyrics from NetEase…</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>Lyrics unavailable · open Lyrics to retry</value></data>
+  <data name="tv.music.lyrics.empty" xml:space="preserve"><value>No lyrics to display for this song</value></data>
+  <data name="tv.music.lyrics.retry" xml:space="preserve"><value>Retrying lyrics…</value></data>
+  <data name="tv.music.lyrics.footer" xml:space="preserve"><value>Lyrics follow playback · OK retries · Back closes</value></data>
+  <data name="tv.music.lyrics.panelMeta" xml:space="preserve"><value>{0} · {1} · Lyrics by NetEase</value></data>
+  <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>Now playing lyric · By NetEase</value></data>
+  <data name="tv.music.queue.subtitle" xml:space="preserve"><value>Playing track {0} of {1} · Up / Down to browse · Back closes</value></data>
+  <data name="tv.music.now.contextQueue" xml:space="preserve"><value>Queue {0} / {1}</value></data>
 </root>

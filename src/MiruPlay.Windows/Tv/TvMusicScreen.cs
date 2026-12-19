@@ -1,0 +1,951 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Threading;
+using MiruPlay.Windows.Services;
+
+namespace MiruPlay.Windows.Tv;
+
+/// <summary>Ten-foot music experience. NetEase remains the playback engine; this screen only presents its authoritative state and sends user intent.</summary>
+public sealed class TvMusicScreen : TvScreenBase, IDisposable
+{
+    internal enum MusicView { Hub, Daily, Playlists, PlaylistDetail, Search, SearchResults, NowPlaying, Loading, Error }
+    private static readonly string[] KeyboardRows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+    private int _playlistColumns = 4;
+    private string _hubSignature = string.Empty;
+    private string _listPlaybackSignature = string.Empty;
+    private readonly NeteaseMusicBridge _bridge;
+    private readonly TvShellWindow _shell;
+    private readonly NeteaseArtworkCache _artwork = new();
+    private readonly DispatcherTimer _progressTimer;
+    private readonly DispatcherTimer _ambientTimer;
+    private readonly List<Button> _searchKeys = [];
+    private bool _disposed;
+    private int _generation;
+    private int _playlistFilter;
+    private MusicView _view = MusicView.Hub;
+    private MusicView _returnView = MusicView.Hub;
+    private string? _returnFocusKey;
+    private int _hubIndex;
+    private int _playlistsIndex;
+    private string _loadingText = string.Empty;
+    private string _errorTitle = string.Empty;
+    private string _errorMessage = string.Empty;
+    private Action? _retry;
+    private NeteaseBridgeConnectionState _lastBridgeState = NeteaseBridgeConnectionState.Stopped;
+
+    private NeteaseDailyMusic? _daily;
+    private List<NeteasePlaylist> _playlists = [];
+    private NeteasePlaylist? _selectedPlaylist;
+    private List<NeteaseTrack> _playlistTracks = [];
+    private int _playlistTotal;
+    private int _playlistNextOffset;
+    private bool _playlistHasMore;
+    private bool _playlistLoadingMore;
+    private StackPanel? _playlistListPanel;
+    private Button? _playlistMoreButton;
+    private string _searchText = string.Empty;
+    private TextBlock? _searchQueryText;
+    private TvZone? _searchKeyZone;
+    private TvZone? _searchActionZone;
+    private string _lastQuery = string.Empty;
+    private List<NeteaseTrack> _searchResults = [];
+    private string _searchHandle = string.Empty;
+    private int _searchTotal;
+    private int _searchNextOffset;
+    private bool _searchHasMore;
+    private bool _searchLoadingMore;
+    private Button? _searchMoreButton;
+    private StackPanel? _searchResultPanel;
+
+    private readonly Grid _nowPlayingRoot = new();
+    private readonly Grid _npChrome = new();
+    private Image _npArtwork = null!;
+    private Image _npBackdrop = null!;
+    private TextBlock _npArtGlyph = null!;
+    private TextBlock _npTitle = null!;
+    private TextBlock _npArtist = null!;
+    private TextBlock _npAlbum = null!;
+    private TextBlock _npStatus = null!;
+    private TextBlock _npPosition = null!;
+    private TextBlock _npDuration = null!;
+    private ProgressBar _npProgress = null!;
+    private Button _npPrevious = null!;
+    private Button _npPlayPause = null!;
+    private Button _npNext = null!;
+    private Button _npQueue = null!;
+    private Border _npDrawer = null!;
+    private TextBlock _npDrawerTitle = null!;
+    private bool _drawerOpen;
+    private bool _queueBusy;
+    private string? _artTrackId;
+    private int _artTicket;
+    private bool _ambient;
+    private int _npControlIndex = 1;
+    private readonly StackPanel _npDrawerList = new();
+    private ScrollViewer _npDrawerScroll = null!;
+    private TextBlock _npDrawerSubtitle = null!;
+    private readonly List<NeteaseQueueTrack> _queueTracks = [];
+    private int _queueOffset;
+    private int _queueNextOffset;
+    private int _queueTotal;
+    private int _queueCurrentIndex;
+
+    private TextBlock _npContext = null!;
+    private TextBlock _npHint = null!;
+    private Button _npSeek = null!;
+    private Button _npMode = null!;
+    private Button _npLike = null!;
+    private Button _npLyrics = null!;
+    private Button _npVolumeDown = null!;
+    private Button _npVolumeUp = null!;
+    private TextBlock _npVolumeReadout = null!;
+    private long? _seekPreviewMs;
+    private bool _seekBusy;
+    private bool _controlBusy;
+
+    private TextBlock _npLyricLabel = null!;
+    private TextBlock _npLyricCurrent = null!;
+    private TextBlock _npLyricNext = null!;
+    private Border _npLyricsPanel = null!;
+    private TextBlock _npLyricsMeta = null!;
+    private TextBlock _npLyricsFooter = null!;
+    private StackPanel _npLyricsList = null!;
+    private ScrollViewer _npLyricsScroll = null!;
+    private readonly List<(NeteaseLyricLine Line, TextBlock Main, TextBlock? Translation)> _lyricViews = [];
+    private readonly Dictionary<string, NeteaseLyrics> _lyricCache = [];
+    private readonly HashSet<string> _lyricFailed = [];
+    private bool _lyricsOpen;
+    private bool _lyricLoading;
+    private bool _lyricError;
+    private string? _lyricTrackId;
+    private int _lyricTicket;
+    private int _activeLyricIndex = -1;
+    private NeteaseLyrics? _lyrics;
+    private string _activeLyricTrack = string.Empty;
+
+    public TvMusicScreen(NeteaseMusicBridge bridge, TvShellWindow shell)
+    {
+        _bridge = bridge; _shell = shell; _lastBridgeState = bridge.State;
+        TvTheme.Apply(this);
+        Background = (Brush)FindResource("TvBackgroundBrush");
+        _progressTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(250) };
+        _progressTimer.Tick += (_, _) => UpdateNowPlayingDisplay();
+        _ambientTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(14) };
+        _ambientTimer.Tick += (_, _) => EnterAmbient();
+        BuildNowPlayingUi();
+        _bridge.ConnectionChanged += Bridge_ConnectionChanged;
+        _bridge.PlaybackChanged += Bridge_PlaybackChanged;
+        ShowView(MusicView.Hub);
+    }
+
+    public event Action? PresentationChanged;
+    internal bool IsNowPlaying => _view == MusicView.NowPlaying;
+    internal void NotifyMediaControl() { if (_view == MusicView.NowPlaying) WakeAmbient(); }
+    internal void OpenNowPlaying() => OpenNowPlayingFrom(MusicView.Hub, $"hub:{_hubIndex}");
+
+    public override TvScreenId Id => TvScreenId.Music;
+    public override string HintText => _view switch
+    {
+        MusicView.Hub => AppStrings.Get("tv.hint.music.hub"),
+        MusicView.NowPlaying => AppStrings.Get("tv.hint.music.nowPlaying"),
+        MusicView.Search => AppStrings.Get("tv.hint.music.search"),
+        MusicView.Loading or MusicView.Error => AppStrings.Get("tv.hint.music.back"),
+        _ => AppStrings.Get("tv.hint.music.list"),
+    };
+    internal MusicView ViewForTest => _view;
+    internal bool IsEditingText => _view == MusicView.Search && _searchQueryText is not null;
+
+    private Brush Res(string key) => (Brush)FindResource(key);
+    private static TextBlock Label(string text, double size, Brush foreground, FontWeight? weight = null, bool wrap = false) => new()
+    {
+        Text = text, FontSize = size, Foreground = foreground, FontWeight = weight ?? FontWeights.Normal,
+        TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis, TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
+    };
+    private static string FormatTime(long ms)
+    {
+        var span = TimeSpan.FromMilliseconds(Math.Max(0, ms));
+        return ((int)span.TotalMinutes).ToString("00", CultureInfo.InvariantCulture) + ":" + span.Seconds.ToString("00", CultureInfo.InvariantCulture);
+    }
+    private static string UserMessage(Exception error) => error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.error.generic");
+    private static void SetName(UIElement element, string name) => AutomationProperties.SetName(element, name);
+
+    private void Bridge_ConnectionChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(new Action(() =>
+    {
+        if (_disposed) return; var now = _bridge.State; if (now == _lastBridgeState) return; _lastBridgeState = now;
+        if (_view == MusicView.Hub) ShowView(MusicView.Hub, $"hub:{_hubIndex}");
+        if (_view == MusicView.NowPlaying) UpdateNowPlayingDisplay();
+    }));
+    private void Bridge_PlaybackChanged(object? sender, NeteasePlaybackSnapshot snapshot) => Dispatcher.BeginInvoke(new Action(() =>
+    {
+        if (_disposed) return;
+        if (_view == MusicView.NowPlaying) UpdateNowPlayingDisplay();
+        else if (_view == MusicView.Hub && HubSignature(snapshot) != _hubSignature) ShowView(MusicView.Hub, $"hub:{_hubIndex}");
+        else if (_view is MusicView.Daily or MusicView.PlaylistDetail or MusicView.SearchResults && ListPlaybackSignature(snapshot) != _listPlaybackSignature)
+        {
+            var remembered = OnDeactivating();
+            if (remembered is not null && RestoreFocus(remembered)) return;
+            FocusInitial();
+        }
+    }));
+    private static string HubSignature(NeteasePlaybackSnapshot? snapshot) => snapshot is null ? string.Empty : string.Join("|", snapshot.Track?.Id, snapshot.Track?.Name, snapshot.Track?.ArtistLine, snapshot.Track?.Album.Name, snapshot.Phase);
+    private static string ListPlaybackSignature(NeteasePlaybackSnapshot? snapshot) => snapshot is null ? string.Empty : string.Join("|", snapshot.Track?.Id, snapshot.Phase, snapshot.Mode, snapshot.Context?.Title, snapshot.Queue?.Index, snapshot.Queue?.Total);
+
+
+    private void ShowView(MusicView view, string? restoreFocus = null)
+    {
+        _view = view; ClearZones(); StopNowPlayingTimers(); _drawerOpen = false; _lyricsOpen = false; _seekPreviewMs = null; _ambient = false; _npChrome.BeginAnimation(OpacityProperty, null); _npChrome.Opacity = 1;
+        if (_npDrawer is not null) _npDrawer.Visibility = Visibility.Collapsed;
+        if (_npLyricsPanel is not null) _npLyricsPanel.Visibility = Visibility.Collapsed;
+        Content = view switch
+        {
+            MusicView.Hub => BuildHub(),
+            MusicView.Daily => BuildTrackListView("daily", AppStrings.Get("tv.music.daily.title"), _daily is null ? string.Empty : AppStrings.Get("tv.music.daily.count", _daily.Total), _daily?.Tracks ?? [], HandleDailyClicked),
+            MusicView.Playlists => BuildPlaylistsView(),
+            MusicView.PlaylistDetail => BuildPlaylistDetailView(),
+            MusicView.Search => BuildSearchView(),
+            MusicView.SearchResults => BuildSearchResultsView(),
+            MusicView.NowPlaying => BuildNowPlayingView(),
+            MusicView.Loading => BuildLoadingView(),
+            MusicView.Error => BuildErrorView(),
+            _ => BuildHub(),
+        };
+        if (view == MusicView.NowPlaying) { StartNowPlayingTimers(); UpdateNowPlayingDisplay(); }
+        if (!string.IsNullOrEmpty(restoreFocus) && RestoreFocus(restoreFocus)) { PresentationChanged?.Invoke(); return; }
+        FocusInitial();
+        PresentationChanged?.Invoke();
+    }
+    public override bool FocusInitial()
+    {
+        if (_view == MusicView.NowPlaying && ActiveZone is null && Zones.FirstOrDefault(zone => zone.Id == "npControls") is { } controls) { FocusZone(controls, Math.Clamp(_npControlIndex, 0, controls.Items.Count - 1)); return true; }
+        return base.FocusInitial();
+    }
+    public override void OnActivated(string? focusKey)
+    {
+        base.OnActivated(focusKey);
+        if (_view == MusicView.NowPlaying) { StartNowPlayingTimers(); UpdateNowPlayingDisplay(); }
+        else if (_view == MusicView.Hub && _lastBridgeState != _bridge.State) { _lastBridgeState = _bridge.State; ShowView(MusicView.Hub, $"hub:{_hubIndex}"); }
+    }
+    public override string? OnDeactivating() { StopNowPlayingTimers(); return base.OnDeactivating(); }
+    private void StopNowPlayingTimers() { _progressTimer.Stop(); _ambientTimer.Stop(); }
+    private void StartNowPlayingTimers() { _progressTimer.Start(); ResetAmbientTimer(); }
+
+    private Grid CreateFrame(string title, string subtitle, UIElement body, out TextBlock subtitleText)
+    {
+        var root = new Grid { Background = Res("TvBackgroundBrush") };
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var head = new StackPanel { Margin = new Thickness(64, 28, 64, 14) };
+        head.Children.Add(Label(title, 38, Res("TvTextBrush"), FontWeights.SemiBold));
+        subtitleText = Label(subtitle, 18, Res("TvTextSecondaryBrush")); subtitleText.Margin = new Thickness(0, 6, 0, 0); head.Children.Add(subtitleText);
+        root.Children.Add(head); Grid.SetRow(body, 1); root.Children.Add(body); return root;
+    }
+    private Grid CreateFrame(string title, string subtitle, UIElement body) => CreateFrame(title, subtitle, body, out _);
+    private Button RowButton(UIElement content, string accessibleName, Action onClick, double height = 82)
+    {
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = height, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = content, FocusVisualStyle = null };
+        button.Click += (_, _) => onClick(); SetName(button, accessibleName); return button;
+    }
+    private StackPanel TextCell(string title, string artist, string? album = null, double titleSize = 21)
+    {
+        var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        panel.Children.Add(new TextBlock { Text = title, FontSize = titleSize, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
+        var second = string.IsNullOrWhiteSpace(album) ? artist : artist + "  ·  " + album;
+        var sub = new TextBlock { Text = second, FontSize = 15, Foreground = Res("TvTextSecondaryBrush"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 4, 0, 0) };
+        panel.Children.Add(sub); return panel;
+    }
+    private async Task LoadArtworkAsync(Image image, TextBlock? placeholder, string? url)
+    {
+        if (placeholder is not null) placeholder.Visibility = Visibility.Visible;
+        if (string.IsNullOrWhiteSpace(url)) return;
+        var source = await _artwork.LoadAsync(url); if (_disposed || source is null) return;
+        image.Source = source; if (placeholder is not null) placeholder.Visibility = Visibility.Collapsed;
+    }
+    private void ShowLoading(string text, MusicView returnView, string? returnFocus)
+    {
+        _loadingText = text; _returnView = returnView; _returnFocusKey = returnFocus; ShowView(MusicView.Loading);
+    }
+
+    private static string SupportedMode(string? mode) => mode is "playCycle" or "playOneCycle" or "playRandom" or "playOrder" ? mode! : string.Empty;
+    private static string NextMode(string mode) => mode switch { "playCycle" => "playOneCycle", "playOneCycle" => "playRandom", "playRandom" => "playOrder", "playOrder" => "playCycle", _ => "playCycle" };
+    private static string ModeLabel(string? mode) => AppStrings.Get(SupportedMode(mode) switch { "playCycle" => "tv.music.mode.playCycle", "playOneCycle" => "tv.music.mode.playOneCycle", "playRandom" => "tv.music.mode.playRandom", "playOrder" => "tv.music.mode.playOrder", _ => "tv.music.mode.unsupported" });
+    private static string FormatPercent(double value) => Math.Round(Math.Clamp(value, 0, 1) * 100).ToString("0", CultureInfo.InvariantCulture) + "%";
+    private bool IsCurrentTrack(NeteaseTrack track) { var s = _bridge.Snapshot; return s?.Track?.Id == track.Id && s.Phase != "idle"; }
+
+    /// <summary>Cover-led track row shared by daily, playlist, search and queue views.</summary>
+    private Grid TrackRowContent(NeteaseTrack track, int number, string? leadingGlyph = null)
+    {
+        var active = IsCurrentTrack(track);
+        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var mark = new TextBlock { Text = leadingGlyph ?? number.ToString("00", CultureInfo.InvariantCulture), FontSize = 18, FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal, Foreground = Res(active ? "TvAccentBrush" : "TvTextMutedBrush"), VerticalAlignment = VerticalAlignment.Center }; grid.Children.Add(mark);
+        var artHost = new Grid { Width = 56, Height = 56, HorizontalAlignment = HorizontalAlignment.Left }; var image = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality); var glyph = Label("♪", 28, Res("TvTextMutedBrush")); glyph.HorizontalAlignment = HorizontalAlignment.Center; glyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(glyph); artHost.Children.Add(image); var art = new Border { Width = 56, Height = 56, CornerRadius = new CornerRadius(8), Background = Res("TvSurfaceAltBrush"), ClipToBounds = true, Child = artHost, HorizontalAlignment = HorizontalAlignment.Left }; Grid.SetColumn(art, 1); grid.Children.Add(art); _ = LoadArtworkAsync(image, glyph, track.CoverUrl);
+        var info = TextCell(track.Name, track.ArtistLine, track.Album.Name, 20); if (active) info.Children.OfType<TextBlock>().First().Foreground = Res("TvAccentBrush"); Grid.SetColumn(info, 2); grid.Children.Add(info);
+        var trailing = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(18, 0, 0, 0) };
+        var duration = new TextBlock { Text = FormatTime(track.DurationMs), FontSize = 17, Foreground = Res("TvTextSecondaryBrush"), HorizontalAlignment = HorizontalAlignment.Right }; trailing.Children.Add(duration);
+        if (active) trailing.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.track.playing"), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Res("TvAccentBrush"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 3, 0, 0) });
+        Grid.SetColumn(trailing, 3); grid.Children.Add(trailing); return grid;
+    }
+    private Button PlayAllButton(string text, Action click)
+    {
+        var button = new Button { Content = text, Style = TvTheme.Style(this, "TvPrimaryButton"), Height = 48, MinWidth = 178, FontSize = 19, HorizontalAlignment = HorizontalAlignment.Left, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, text); return button;
+    }
+    private void ShowError(string title, Exception error, Action retry, MusicView returnView, string? returnFocus)
+    {
+        _errorTitle = title; _errorMessage = UserMessage(error); _retry = retry; _returnView = returnView; _returnFocusKey = returnFocus; ShowView(MusicView.Error);
+    }
+    private Grid BuildLoadingView()
+    {
+        var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 1000 };
+        stack.Children.Add(new ProgressBar { Style = TvTheme.Style(this, "TvProgressBar"), IsIndeterminate = true, Width = 320, Height = 5, Margin = new Thickness(0, 0, 0, 28) });
+        stack.Children.Add(Label(_loadingText, 30, Res("TvTextBrush"), FontWeights.SemiBold));
+        var hint = Label(AppStrings.Get("tv.music.loading.hint"), 18, Res("TvTextMutedBrush")); hint.HorizontalAlignment = HorizontalAlignment.Center; hint.Margin = new Thickness(0, 12, 0, 0); stack.Children.Add(hint);
+        var root = new Grid { Background = Res("TvBackgroundBrush") }; root.Children.Add(stack); return root;
+    }
+    private Grid BuildErrorView()
+    {
+        var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 980 };
+        stack.Children.Add(Label(_errorTitle, 34, Res("TvTextBrush"), FontWeights.SemiBold));
+        var message = Label(_errorMessage, 21, Res("TvTextSecondaryBrush"), wrap: true); message.Margin = new Thickness(0, 14, 0, 26); message.TextAlignment = TextAlignment.Center; message.HorizontalAlignment = HorizontalAlignment.Center; stack.Children.Add(message);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        var retry = new Button { Content = AppStrings.Get("tv.music.action.retry"), Style = TvTheme.Style(this, "TvPrimaryButton"), Width = 170, Margin = new Thickness(0, 0, 14, 0), FocusVisualStyle = null }; retry.Click += (_, _) => _retry?.Invoke(); SetName(retry, AppStrings.Get("tv.music.action.retry"));
+        var back = new Button { Content = AppStrings.Get("tv.music.action.back"), Style = TvTheme.Style(this, "TvChipButton"), Height = 54, Width = 170, Padding = new Thickness(24, 0, 24, 0), FocusVisualStyle = null }; back.Click += (_, _) => GoBackFromState(); SetName(back, AppStrings.Get("tv.music.action.back"));
+        actions.Children.Add(retry); actions.Children.Add(back); stack.Children.Add(actions); RegisterZone(new TvZone("errorActions", TvZoneKind.Horizontal, [retry, back]));
+        var root = new Grid { Background = Res("TvBackgroundBrush") }; root.Children.Add(stack); return root;
+    }
+    private void GoBackFromState() { _generation++; ShowView(_returnView, _returnFocusKey); }
+    private void GoBackToHub(int? item = null) { _generation++; var index = item ?? _hubIndex; _hubIndex = index; ShowView(MusicView.Hub, $"hub:{index}"); }
+
+    // ---------------- Music hub ----------------
+    private Grid BuildHub()
+    {
+        var connected = _bridge.State == NeteaseBridgeConnectionState.Ready;
+        var body = new StackPanel { Margin = new Thickness(64, 8, 64, 34) };
+        var buttons = new List<FrameworkElement>();
+        if (!connected)
+        {
+            var status = new Border { Background = Res("TvSurfaceBrush"), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(38, 32, 38, 32), MaxWidth = 1320, HorizontalAlignment = HorizontalAlignment.Left };
+            var stack = new StackPanel();
+            stack.Children.Add(Label("\uE8D6", 48, Res("TvAccentBrush"))); // music note glyph
+            stack.Children.Add(Label(AppStrings.Get("tv.music.offline.title"), 32, Res("TvTextBrush"), FontWeights.SemiBold));
+            var desc = Label(AppStrings.Get("tv.music.offline.detail"), 21, Res("TvTextSecondaryBrush"), wrap: true); desc.Margin = new Thickness(0, 12, 0, 0); stack.Children.Add(desc);
+            var steps = new StackPanel { Margin = new Thickness(0, 20, 0, 24) };
+            foreach (var key in new[] { "tv.music.offline.step1", "tv.music.offline.step2", "tv.music.offline.step3" })
+            { var step = Label(AppStrings.Get(key), 20, Res("TvTextBrush"), wrap: true); step.Margin = new Thickness(0, 6, 0, 6); steps.Children.Add(step); }
+            stack.Children.Add(steps);
+            var retry = new Button { Content = AppStrings.Get("tv.music.action.refresh"), Style = TvTheme.Style(this, "TvPrimaryButton"), Width = 220, HorizontalAlignment = HorizontalAlignment.Left, FocusVisualStyle = null }; retry.Click += (_, _) => { _lastBridgeState = _bridge.State; _shell.RetryMusicBridge(); ShowView(MusicView.Hub, $"hub:{_hubIndex}"); }; SetName(retry, AppStrings.Get("tv.music.action.refresh"));
+            stack.Children.Add(retry); status.Child = stack; body.Children.Add(status); buttons.Add(retry);
+            var troubleshooting = Label(AppStrings.Get("tv.music.offline.order"), 18, Res("TvTextMutedBrush"), wrap: true); troubleshooting.Margin = new Thickness(4, 22, 0, 0); body.Children.Add(troubleshooting);
+        }
+        else
+        {
+            var snapshot = _bridge.Snapshot; _hubSignature = HubSignature(snapshot);
+            var hasActive = snapshot is { Track: not null, Phase: not ("idle" or "") };
+            if (hasActive && snapshot!.Track is { } active)
+            {
+                var now = CreateHubNowPlaying(active, snapshot); var artParts = (Tuple<Image, TextBlock>)now.Tag; _ = LoadArtworkAsync(artParts.Item1, artParts.Item2, active.CoverUrl);
+                buttons.Add(now); body.Children.Add(now);
+            }
+            var daily = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 148, HorizontalContentAlignment = HorizontalAlignment.Stretch, FocusVisualStyle = null, Margin = new Thickness(0, hasActive ? 12 : 0, 0, 12) };
+            var dailyGrid = new Grid(); dailyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5) }); dailyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); dailyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            dailyGrid.Children.Add(new Border { Background = Res("TvAccentBrush"), CornerRadius = new CornerRadius(2), Margin = new Thickness(-8, 0, 0, 0) });
+            var dailyText = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) }; dailyText.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.daily.eyebrow"), FontSize = 17, Foreground = Res("TvAccentBrush"), FontWeight = FontWeights.SemiBold }); dailyText.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.daily.title"), FontSize = 34, Foreground = Res("TvTextBrush"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 3, 0, 0) }); dailyText.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.daily.subtitle"), FontSize = 18, Foreground = Res("TvTextSecondaryBrush"), Margin = new Thickness(0, 3, 0, 0) }); Grid.SetColumn(dailyText, 1); dailyGrid.Children.Add(dailyText);
+            var note = new TextBlock { Text = "\uE8D6", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 48, Foreground = Res("TvAccentBrush"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(28, 0, 16, 0) }; Grid.SetColumn(note, 2); dailyGrid.Children.Add(note); daily.Content = dailyGrid; daily.Click += (_, _) => OpenDaily(); SetName(daily, AppStrings.Get("tv.music.daily.title")); buttons.Add(daily); body.Children.Add(daily);
+
+            var playlistsAction = CreateHubAction("\uE8FD", AppStrings.Get("tv.music.playlists.title"), AppStrings.Get("tv.music.playlists.subtitle"), () => OpenPlaylists()); buttons.Add(playlistsAction); body.Children.Add(playlistsAction);
+            var searchAction = CreateHubAction("\uE721", AppStrings.Get("tv.music.search.title"), AppStrings.Get("tv.music.search.subtitle"), () => OpenSearch()); buttons.Add(searchAction); body.Children.Add(searchAction);
+            var privacy = Label(AppStrings.Get("tv.music.hub.privacy"), 16, Res("TvTextMutedBrush"), wrap: true); privacy.Margin = new Thickness(4, 20, 0, 0); body.Children.Add(privacy);
+        }
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = body };
+        var root = CreateFrame(AppStrings.Get("tv.music.nav"), connected ? AppStrings.Get("tv.music.hub.connected") : ConnectionLine(), scroll);
+        if (buttons.Count > 0) { var zone = new TvZone("hub", TvZoneKind.Vertical, buttons, onFocusChanged: i => _hubIndex = i); RegisterZone(zone); }
+        return root;
+    }
+    private string ConnectionLine() => _bridge.State switch
+    {
+        NeteaseBridgeConnectionState.Ready => AppStrings.Get("tv.music.hub.connected"),
+        NeteaseBridgeConnectionState.Connected => AppStrings.Get("tv.music.hub.handshake"),
+        NeteaseBridgeConnectionState.Faulted or NeteaseBridgeConnectionState.Stopped => AppStrings.Get("tv.music.hub.faulted"),
+        _ => AppStrings.Get("tv.music.hub.waiting"),
+    };
+    private Button CreateHubNowPlaying(NeteaseTrack track, NeteasePlaybackSnapshot snapshot)
+    {
+        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(104) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var artHost = new Grid { Width = 88, Height = 88, HorizontalAlignment = HorizontalAlignment.Left }; var image = new Image { Stretch = Stretch.UniformToFill }; var glyph = Label("♪", 36, Res("TvTextMutedBrush")); glyph.HorizontalAlignment = HorizontalAlignment.Center; glyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(glyph); artHost.Children.Add(image); var clip = new Border { Height = 88, Width = 88, CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = artHost, Background = Res("TvSurfaceAltBrush") }; grid.Children.Add(clip);
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; info.Children.Add(Label(AppStrings.Get(snapshot.Phase == "paused" ? "tv.music.now.paused" : "tv.music.now.playing") + "  ·  " + track.Name, 25, Res("TvTextBrush"), FontWeights.SemiBold)); var second = Label(track.ArtistLine + (string.IsNullOrWhiteSpace(track.Album.Name) ? string.Empty : "  ·  " + track.Album.Name), 18, Res("TvTextSecondaryBrush")); second.Margin = new Thickness(0, 7, 0, 0); info.Children.Add(second); Grid.SetColumn(info, 1); grid.Children.Add(info);
+        var open = Label(AppStrings.Get("tv.music.now.open") + "  ›", 20, Res("TvAccentBrush"), FontWeights.SemiBold); open.VerticalAlignment = VerticalAlignment.Center; open.Margin = new Thickness(24, 0, 0, 0); Grid.SetColumn(open, 2); grid.Children.Add(open);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 112, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid, FocusVisualStyle = null }; button.Click += (_, _) => OpenNowPlayingFrom(MusicView.Hub, $"hub:{_hubIndex}"); SetName(button, AppStrings.Get("tv.music.now.accessible", track.Name)); button.Tag = Tuple.Create(image, glyph); return button;
+    }
+    private Button CreateHubAction(string glyph, string title, string subtitle, Action click)
+    {
+        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var icon = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 30, Foreground = Res("TvAccentBrush"), VerticalAlignment = VerticalAlignment.Center, Width = 48 }; grid.Children.Add(icon);
+        var cell = TextCell(title, subtitle, titleSize: 23); Grid.SetColumn(cell, 1); grid.Children.Add(cell);
+        var arrow = new TextBlock { Text = "›", FontSize = 34, Foreground = Res("TvTextMutedBrush"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 0, 0) }; Grid.SetColumn(arrow, 2); grid.Children.Add(arrow);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 98, Margin = new Thickness(0, 0, 0, 12), HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, title); return button;
+    }
+
+    // ---------------- Daily / playlist tracks ----------------
+    private void OpenDaily()
+    {
+        var gen = ++_generation; var back = $"hub:{_hubIndex}"; ShowLoading(AppStrings.Get("tv.music.daily.loading"), MusicView.Hub, back); _ = LoadDailyAsync(gen, back);
+    }
+    private async Task LoadDailyAsync(int gen, string back)
+    {
+        try { var daily = await _bridge.GetDailyAsync(); if (gen != _generation || _disposed) return; _daily = daily; ShowView(MusicView.Daily); }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (gen == _generation && !_disposed) ShowError(AppStrings.Get("tv.music.daily.title"), error, OpenDaily, MusicView.Hub, back); }
+    }
+    private void HandleDailyClicked(int index, NeteaseTrack track)
+    {
+        if (_daily is null) return; _ = PlayFromCollectionAsync(_daily.Handle, track, MusicView.Daily, $"daily:{index + 1}");
+    }
+    private Grid BuildTrackListView(string zoneId, string title, string subtitle, IReadOnlyList<NeteaseTrack> tracks, Action<int, NeteaseTrack> click)
+    {
+        _listPlaybackSignature = ListPlaybackSignature(_bridge.Snapshot);
+        var list = new StackPanel { Margin = new Thickness(64, 2, 64, 36) }; var rows = new List<FrameworkElement>();
+        if (tracks.Count > 0)
+        {
+            var top = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
+            var playAll = PlayAllButton(AppStrings.Get("tv.music.action.playAll"), () => click(0, tracks[0])); top.Children.Add(playAll);
+            list.Children.Add(top); rows.Add(playAll);
+        }
+        for (var i = 0; i < tracks.Count; i++)
+        {
+            var index = i; var track = tracks[i]; var content = TrackRowContent(track, i + 1);
+            var button = RowButton(content, AppStrings.Get("tv.music.track.accessible", i + 1, track.Name, track.ArtistLine), () => click(index, track), 84); button.Margin = new Thickness(0, 0, 0, 8); rows.Add(button); list.Children.Add(button);
+        }
+        if (tracks.Count == 0) list.Children.Add(Label(AppStrings.Get("tv.music.empty"), 22, Res("TvTextMutedBrush")));
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = list };
+        if (rows.Count > 0) RegisterZone(new TvZone(zoneId, TvZoneKind.Vertical, rows));
+        return CreateFrame(title, subtitle, scroll);
+    }
+
+    // ---------------- Playlists ----------------
+    private void OpenPlaylists()
+    {
+        _generation++; _playlistFilter = 0; var gen = _generation; var back = $"hub:{_hubIndex}"; ShowLoading(AppStrings.Get("tv.music.playlists.loading"), MusicView.Hub, back); _ = LoadPlaylistsAsync(gen, back);
+    }
+    private async Task LoadPlaylistsAsync(int gen, string back)
+    {
+        try
+        {
+            var all = new List<NeteasePlaylist>(); var offset = 0;
+            for (var page = 0; page < 12; page++)
+            {
+                var result = await _bridge.GetPlaylistsAsync(offset, 100); if (gen != _generation || _disposed) return; all.AddRange(result.Items); if (!result.HasMore || result.NextOffset <= offset || result.Items.Count == 0) break; offset = result.NextOffset;
+            }
+            _playlists = all; _playlistsIndex = 0; ShowView(MusicView.Playlists);
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (gen == _generation && !_disposed) ShowError(AppStrings.Get("tv.music.playlists.title"), error, OpenPlaylists, MusicView.Hub, back); }
+    }
+    private Grid BuildPlaylistsView()
+    {
+        var shellWidth = _shell.ActualWidth > 0 ? _shell.ActualWidth : SystemParameters.PrimaryScreenWidth; _playlistColumns = Math.Clamp((int)((shellWidth - 200) / 244), 2, 7);
+        var createdCount = _playlists.Count(item => !item.Subscribed); var savedCount = _playlists.Count - createdCount;
+        var filters = new[] { AppStrings.Get("tv.music.playlist.filter.all", _playlists.Count), AppStrings.Get("tv.music.playlist.filter.created", createdCount), AppStrings.Get("tv.music.playlist.filter.subscribed", savedCount) };
+        var filterButtons = new List<FrameworkElement>(); var filterBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(64, 8, 64, 18) };
+        for (var i = 0; i < filters.Length; i++)
+        {
+            var index = i; var chip = new Button { Content = filters[i], Style = TvTheme.Style(this, "TvChipButton"), Height = 48, Padding = new Thickness(24, 0, 24, 0), FontSize = 18, Margin = new Thickness(0, 0, 10, 0), Tag = _playlistFilter == i ? "active" : null, FocusVisualStyle = null }; SetName(chip, filters[i]); chip.Click += (_, _) => { _playlistFilter = index; _playlistsIndex = 0; ShowView(MusicView.Playlists, $"playlistsFilter:{index}"); }; filterBar.Children.Add(chip); filterButtons.Add(chip);
+        }
+        var filtered = _playlists.Where((item, _) => _playlistFilter == 0 || (_playlistFilter == 1 ? !item.Subscribed : item.Subscribed)).ToList();
+        var wrap = new WrapPanel { Margin = new Thickness(64, 0, 64, 32), Orientation = Orientation.Horizontal }; var cards = new List<FrameworkElement>();
+        for (var i = 0; i < filtered.Count; i++)
+        {
+            var playlist = filtered[i]; var card = new TvPosterCard { Style = TvTheme.Style(this, "TvPosterCardStyle"), PosterWidth = 224, PosterHeight = 224, TitleFontSize = 19, TitleText = playlist.Name, SubtitleText = AppStrings.Get("tv.music.playlist.meta", playlist.TrackCount, playlist.Creator), BadgeText = playlist.Subscribed ? AppStrings.Get("tv.music.playlist.subscribed") : AppStrings.Get("tv.music.playlist.created"), Margin = new Thickness(0, 0, 20, 24), FocusVisualStyle = null }; SetName(card, AppStrings.Get("tv.music.playlist.accessible", playlist.Name, playlist.TrackCount)); var captured = playlist; var capturedIndex = i; card.Click += (_, _) => { _playlistsIndex = capturedIndex; OpenPlaylist(captured); }; _ = SetPosterArtworkAsync(card, playlist.CoverUrl); cards.Add(card); wrap.Children.Add(card);
+        }
+        if (filtered.Count == 0) wrap.Children.Add(Label(AppStrings.Get("tv.music.playlist.filter.empty"), 23, Res("TvTextMutedBrush")));
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = wrap };
+        var body = new Grid(); body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); body.Children.Add(filterBar); Grid.SetRow(scroll, 1); body.Children.Add(scroll);
+        RegisterZone(new TvZone("playlistsFilter", TvZoneKind.Horizontal, filterButtons, onFocusChanged: i => _playlistFilter = i));
+        if (cards.Count > 0) RegisterZone(new TvZone("playlists", TvZoneKind.Grid, cards, _playlistColumns, onFocusChanged: i => _playlistsIndex = i));
+        return CreateFrame(AppStrings.Get("tv.music.playlists.title"), AppStrings.Get("tv.music.playlists.count", filtered.Count), body);
+    }
+    private async Task SetPosterArtworkAsync(TvPosterCard card, string url) { var source = await _artwork.LoadAsync(url); if (!_disposed && source is not null) card.PosterSource = source; }
+    private void OpenPlaylist(NeteasePlaylist playlist)
+    {
+        var gen = ++_generation; _selectedPlaylist = playlist; _playlistTracks = []; _playlistTotal = playlist.TrackCount; _playlistNextOffset = 0; _playlistHasMore = false; var back = $"playlists:{_playlistsIndex}"; ShowLoading(AppStrings.Get("tv.music.playlist.loading", playlist.Name), MusicView.Playlists, back); _ = LoadPlaylistPageAsync(gen, playlist.Id, 0, true, back);
+    }
+    private async Task LoadPlaylistPageAsync(int gen, string playlistId, int offset, bool replace, string back)
+    {
+        try
+        {
+            var result = await _bridge.GetPlaylistTracksAsync(playlistId, offset, 50); if (gen != _generation || _disposed) return; if (replace) _playlistTracks = result.Tracks.ToList(); else _playlistTracks.AddRange(result.Tracks); _playlistTotal = result.Total; _playlistNextOffset = result.NextOffset; _playlistHasMore = result.HasMore; if (replace) ShowView(MusicView.PlaylistDetail); else { _playlistLoadingMore = false; RefreshPlaylistDetailList(); }
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException)
+        { if (gen != _generation || _disposed) return; if (replace) ShowError(_selectedPlaylist?.Name ?? AppStrings.Get("tv.music.playlist.fallback"), error, () => OpenPlaylist(_selectedPlaylist!), MusicView.Playlists, back); else { _playlistLoadingMore = false; _shell.ShowToast(UserMessage(error)); RefreshPlaylistDetailList(); } }
+        finally { if (!replace) _playlistLoadingMore = false; }
+    }
+    private Grid BuildPlaylistDetailView()
+    {
+        _listPlaybackSignature = ListPlaybackSignature(_bridge.Snapshot);
+        var title = _selectedPlaylist?.Name ?? AppStrings.Get("tv.music.playlist.fallback");
+        var subtitle = _selectedPlaylist is null ? string.Empty : AppStrings.Get("tv.music.detail.subtitle", _selectedPlaylist.Creator, _playlistTracks.Count, _playlistTotal);
+        _playlistListPanel = new StackPanel { Margin = new Thickness(64, 2, 64, 36) }; var rows = new List<FrameworkElement>();
+        if (_playlistTracks.Count > 0)
+        {
+            var top = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) }; var playAll = PlayAllButton(AppStrings.Get("tv.music.action.playAll"), () => { var first = _playlistTracks[0]; _ = PlayFromCollectionAsync("playlist:" + _selectedPlaylist?.Id, first, MusicView.PlaylistDetail, "playlistTracks:1"); }); top.Children.Add(playAll); _playlistListPanel.Children.Add(top); rows.Add(playAll);
+        }
+        for (var i = 0; i < _playlistTracks.Count; i++)
+        {
+            var index = i; var track = _playlistTracks[i]; var content = TrackRowContent(track, i + 1);
+            var button = RowButton(content, AppStrings.Get("tv.music.track.accessible", i + 1, track.Name, track.ArtistLine), () => { _ = PlayFromCollectionAsync("playlist:" + _selectedPlaylist?.Id, track, MusicView.PlaylistDetail, $"playlistTracks:{index + 1}"); }, 84); button.Margin = new Thickness(0, 0, 0, 8); rows.Add(button); _playlistListPanel.Children.Add(button);
+        }
+        if (_playlistHasMore)
+        {
+            _playlistMoreButton = new Button { Content = _playlistLoadingMore ? AppStrings.Get("tv.music.action.loading") : AppStrings.Get("tv.music.action.loadMore"), Style = TvTheme.Style(this, "TvChipButton"), Height = 54, Padding = new Thickness(28, 0, 28, 0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), FocusVisualStyle = null }; SetName(_playlistMoreButton, AppStrings.Get("tv.music.action.loadMore")); _playlistMoreButton.Click += async (_, _) => { if (_playlistLoadingMore || _selectedPlaylist is null) return; _playlistLoadingMore = true; var gen = _generation; var back = $"playlists:{_playlistsIndex}"; RefreshPlaylistDetailList(); await LoadPlaylistPageAsync(gen, _selectedPlaylist.Id, _playlistNextOffset, false, back); }; rows.Add(_playlistMoreButton); _playlistListPanel.Children.Add(_playlistMoreButton);
+        }
+        if (_playlistTracks.Count == 0) _playlistListPanel.Children.Add(Label(AppStrings.Get("tv.music.playlist.empty"), 21, Res("TvTextMutedBrush")));
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _playlistListPanel };
+        if (rows.Count > 0) RegisterZone(new TvZone("playlistTracks", TvZoneKind.Vertical, rows)); return CreateFrame(title, subtitle, scroll);
+    }
+    private void RefreshPlaylistDetailList()
+    {
+        var remembered = OnDeactivating(); if (_view != MusicView.PlaylistDetail) return; ClearZones(); Content = BuildPlaylistDetailView(); if (remembered is not null && RestoreFocus(remembered)) return; FocusInitial();
+    }
+
+    // ---------------- Search ----------------
+    private void OpenSearch() { _searchText = string.Empty; ShowView(MusicView.Search); }
+    public bool HandleTextKey(Key key)
+    {
+        if (!IsEditingText) return false;
+        if (key == Key.Back) { if (_searchText.Length > 0) { _searchText = _searchText[..^1]; SyncSearchQueryText(); } return true; }
+        if (key == Key.Space) { if (_searchText.Length < 100) { _searchText += ' '; SyncSearchQueryText(); } return true; }
+        char c = key switch { >= Key.A and <= Key.Z => (char)('a' + (key - Key.A)), >= Key.D0 and <= Key.D9 => (char)('0' + (key - Key.D0)), _ => '\0' };
+        if (c == '\0') return false; if (_searchText.Length >= 100) return true; _searchText += c; SyncSearchQueryText(); return true;
+    }
+    private void SyncSearchQueryText() { if (_searchQueryText is not null) _searchQueryText.Text = _searchText; }
+    private Button SearchKey(string label, string accessible, Action click, double width = 62, double height = 58, string? style = "TvKeyButton")
+    {
+        var b = new Button { Content = label, Style = TvTheme.Style(this, style ?? "TvKeyButton"), Height = height, Width = width, FocusVisualStyle = null, Margin = new Thickness(0, 0, 6, 0) }; if (style is not null && style != "TvKeyButton") b.Width = double.NaN; b.Click += (_, _) => click(); SetName(b, accessible); return b;
+    }
+    private Grid BuildSearchView()
+    {
+        _searchKeys.Clear(); var body = new StackPanel { Margin = new Thickness(64, 8, 64, 28) };
+        var box = new Border { Background = Res("TvSurfaceBrush"), BorderBrush = Res("TvAccentBrush"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(12), Padding = new Thickness(24, 15, 24, 15), Margin = new Thickness(0, 0, 0, 18), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 980 };
+        _searchQueryText = new TextBlock { FontSize = 28, Foreground = Res("TvTextBrush"), Text = string.IsNullOrEmpty(_searchText) ? AppStrings.Get("tv.music.search.placeholder") : _searchText }; if (string.IsNullOrEmpty(_searchText)) _searchQueryText.Foreground = Res("TvTextMutedBrush"); box.Child = _searchQueryText; body.Children.Add(box);
+        var keyboard = new StackPanel { Margin = new Thickness(0, 4, 0, 8), HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var row in KeyboardRows)
+        {
+            var rowPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 7) };
+            foreach (var ch in row)
+            {
+                var key = ch.ToString(); var b = SearchKey(key, AppStrings.Get("tv.music.search.key", key), () => { if (_searchText.Length < 100) { _searchText += key; SyncSearchQueryText(); } }); _searchKeys.Add(b); rowPanel.Children.Add(b);
+            }
+            keyboard.Children.Add(rowPanel);
+        }
+        body.Children.Add(keyboard);
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        var space = SearchKey(AppStrings.Get("tv.music.search.space"), AppStrings.Get("tv.music.search.space"), () => { if (_searchText.Length < 100) { _searchText += " "; SyncSearchQueryText(); } }, 220, 54, "TvChipButton"); actions.Children.Add(space);
+        var backspace = SearchKey(AppStrings.Get("tv.music.search.backspace"), AppStrings.Get("tv.music.search.backspace"), () => { if (_searchText.Length > 0) { _searchText = _searchText[..^1]; SyncSearchQueryText(); } }, 150, 54, "TvChipButton"); actions.Children.Add(backspace);
+        var clear = SearchKey(AppStrings.Get("tv.music.search.clear"), AppStrings.Get("tv.music.search.clear"), () => { _searchText = string.Empty; SyncSearchQueryText(); }, 150, 54, "TvChipButton"); actions.Children.Add(clear);
+        var submit = new Button { Content = AppStrings.Get("tv.music.search.submit"), Style = TvTheme.Style(this, "TvPrimaryButton"), Height = 54, Width = 180, Margin = new Thickness(10, 0, 0, 0), FocusVisualStyle = null }; SetName(submit, AppStrings.Get("tv.music.search.submit")); submit.Click += (_, _) => SubmitSearch(); actions.Children.Add(submit); body.Children.Add(actions);
+        var help = Label(AppStrings.Get("tv.music.search.help"), 17, Res("TvTextMutedBrush"), wrap: true); help.Margin = new Thickness(2, 20, 0, 0); body.Children.Add(help);
+        _searchKeyZone = new TvZone("searchKeys", TvZoneKind.Grid, _searchKeys, 10, onEdge: (index, direction) => { if (direction == TvInputAction.Down && index >= _searchKeys.Count - KeyboardRows[^1].Length) { FocusZone(_searchActionZone!, 0); return true; } return false; });
+        _searchActionZone = new TvZone("searchActions", TvZoneKind.Horizontal, actions.Children.Cast<FrameworkElement>().ToList()); RegisterZones(_searchKeyZone, _searchActionZone);
+        return CreateFrame(AppStrings.Get("tv.music.search.title"), AppStrings.Get("tv.music.search.subtitle"), body);
+    }
+    private void SubmitSearch()
+    {
+        var query = _searchText.Trim(); if (query.Length == 0) { _shell.ShowToast(AppStrings.Get("tv.music.search.needQuery")); return; } _generation++; var gen = _generation; _lastQuery = query; ShowLoading(AppStrings.Get("tv.music.search.loading", query), MusicView.Search, null); _ = LoadSearchPageAsync(gen, query, 0, false, "");
+    }
+    private async Task LoadSearchPageAsync(int gen, string query, int offset, bool append, string backFocus)
+    {
+        try
+        {
+            var result = await _bridge.SearchAsync(query, offset, 30); if (gen != _generation || _disposed) return;
+            if (append) { _searchResults.AddRange(result.Tracks); _searchNextOffset = result.NextOffset; _searchHasMore = result.HasMore; _searchLoadingMore = false; RefreshSearchResults(); } else { _searchResults = result.Tracks.ToList(); _searchHandle = result.Handle; _searchTotal = result.Total; _searchNextOffset = result.NextOffset; _searchHasMore = result.HasMore; ShowView(MusicView.SearchResults); }
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException)
+        { if (gen != _generation || _disposed) return; if (append) { _searchLoadingMore = false; _shell.ShowToast(UserMessage(error)); RefreshSearchResults(); } else ShowError(AppStrings.Get("tv.music.search.title"), error, SubmitSearch, MusicView.Search, null); }
+    }
+    private Grid BuildSearchResultsView()
+    {
+        _listPlaybackSignature = ListPlaybackSignature(_bridge.Snapshot);
+        var subtitle = _searchTotal == 0 ? AppStrings.Get("tv.music.search.noResults") : AppStrings.Get("tv.music.search.results", _lastQuery, _searchTotal);
+        _searchResultPanel = new StackPanel { Margin = new Thickness(64, 2, 64, 36) }; var rows = new List<FrameworkElement>();
+        if (_searchResults.Count > 0)
+        {
+            var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
+            var playAll = PlayAllButton(AppStrings.Get("tv.music.action.playLoaded"), () => { var first = _searchResults[0]; _ = PlayFromCollectionAsync(_searchHandle, first, MusicView.SearchResults, "searchResults:1"); }); controls.Children.Add(playAll);
+            var refine = new Button { Content = AppStrings.Get("tv.music.search.title"), Style = TvTheme.Style(this, "TvChipButton"), Height = 46, Padding = new Thickness(24, 0, 24, 0), FontSize = 18, Margin = new Thickness(12, 0, 0, 0), FocusVisualStyle = null }; SetName(refine, AppStrings.Get("tv.music.search.title")); refine.Click += (_, _) => ShowView(MusicView.Search); controls.Children.Add(refine);
+            _searchResultPanel.Children.Add(controls); rows.Add(playAll); rows.Add(refine);
+        }
+        for (var i = 0; i < _searchResults.Count; i++)
+        {
+            var index = i; var track = _searchResults[i]; var content = TrackRowContent(track, i + 1);
+            var button = RowButton(content, AppStrings.Get("tv.music.track.accessible", i + 1, track.Name, track.ArtistLine), () => { _ = PlayFromCollectionAsync(_searchHandle, track, MusicView.SearchResults, $"searchResults:{index + 1}"); }, 84); button.Margin = new Thickness(0, 0, 0, 8); rows.Add(button); _searchResultPanel.Children.Add(button);
+        }
+        if (_searchResults.Count == 0) _searchResultPanel.Children.Add(Label(AppStrings.Get("tv.music.search.noResults"), 22, Res("TvTextMutedBrush")));
+        if (_searchHasMore)
+        {
+            _searchMoreButton = new Button { Content = _searchLoadingMore ? AppStrings.Get("tv.music.action.loading") : AppStrings.Get("tv.music.action.loadMore"), Style = TvTheme.Style(this, "TvChipButton"), Height = 54, Padding = new Thickness(28, 0, 28, 0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), FocusVisualStyle = null }; SetName(_searchMoreButton, AppStrings.Get("tv.music.action.loadMore")); _searchMoreButton.Click += (_, _) => { if (_searchLoadingMore) return; _searchLoadingMore = true; RefreshSearchResults(); _ = LoadSearchPageAsync(_generation, _lastQuery, _searchNextOffset, true, ""); }; rows.Add(_searchMoreButton); _searchResultPanel.Children.Add(_searchMoreButton);
+        }
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _searchResultPanel };
+        if (rows.Count > 0) RegisterZone(new TvZone("searchResults", TvZoneKind.Vertical, rows)); return CreateFrame(AppStrings.Get("tv.music.search.resultsTitle", _lastQuery), subtitle, scroll);
+    }
+    private void RefreshSearchResults() { var memory = OnDeactivating(); if (_view != MusicView.SearchResults) return; ClearZones(); Content = BuildSearchResultsView(); if (memory is not null && RestoreFocus(memory)) return; FocusInitial(); }
+
+    // ---------------- Playback intent & Now Playing ----------------
+    private void OpenNowPlayingFrom(MusicView origin, string focusKey)
+    {
+        _returnView = origin; _returnFocusKey = focusKey; ShowView(MusicView.NowPlaying);
+    }
+    private async Task PlayFromCollectionAsync(string handle, NeteaseTrack track, MusicView origin, string focusKey)
+    {
+        if (!_bridge.IsReady) { _shell.ShowToast(AppStrings.Get("tv.music.notConnected")); return; } var gen = ++_generation; _returnView = origin; _returnFocusKey = focusKey; ShowLoading(AppStrings.Get("tv.music.playingTarget", track.Name), origin, focusKey);
+        try { var started = await _bridge.PlayCollectionAsync(handle, track.Id); if (gen != _generation || _disposed) return; _returnView = origin; _returnFocusKey = focusKey; ShowView(MusicView.NowPlaying); }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (gen == _generation && !_disposed) ShowError(AppStrings.Get("tv.music.play.failed", track.Name), error, () => { _ = PlayFromCollectionAsync(handle, track, origin, focusKey); }, origin, focusKey); }
+    }
+
+    private Grid BuildNowPlayingView()
+    {
+        var controls = new List<FrameworkElement> { _npPrevious, _npPlayPause, _npNext, _npQueue, _npMode, _npLike, _npLyrics, _npVolumeDown, _npVolumeUp };
+        RegisterZone(new TvZone("npControls", TvZoneKind.Horizontal, controls, onFocusChanged: i => { _npControlIndex = i; if (_view == MusicView.NowPlaying && !_lyricsOpen && !_drawerOpen) UpdateNowPlayingHint(); }));
+        RegisterZone(new TvZone("npSeek", TvZoneKind.Horizontal, [_npSeek]));
+        return _nowPlayingRoot;
+    }
+    private Button HeroButton(string text, string accessible, string style, double width, double height, double fontSize, Thickness margin)
+    {
+        var button = new Button { Content = text, Style = TvTheme.Style(this, style), Width = width, Height = height, FontSize = fontSize, Margin = margin, Padding = new Thickness(10, 0, 10, 0), FocusVisualStyle = null }; SetName(button, accessible); return button;
+    }
+    private void BuildNowPlayingUi()
+    {
+        _nowPlayingRoot.Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0D));
+        _npBackdrop = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.42, Effect = new BlurEffect { Radius = 70, KernelType = KernelType.Gaussian }, IsHitTestVisible = false }; RenderOptions.SetBitmapScalingMode(_npBackdrop, BitmapScalingMode.LowQuality); _nowPlayingRoot.Children.Add(_npBackdrop);
+        _nowPlayingRoot.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromArgb(0x50, 0x0B, 0x0B, 0x0D), Color.FromArgb(0xF2, 0x0B, 0x0B, 0x0D), new Point(0, 0.2), new Point(1, 1)) });
+        var layout = new Grid { Margin = new Thickness(60, 40, 60, 28) }; layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); _nowPlayingRoot.Children.Add(layout);
+        var artFrame = new Border { Width = 400, Height = 400, CornerRadius = new CornerRadius(20), Background = Res("TvSurfaceAltBrush"), ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Opacity = 0.55, Color = Colors.Black } };
+        var artHost = new Grid(); _npArtwork = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(_npArtwork, BitmapScalingMode.HighQuality); _npArtGlyph = Label("♪", 126, Res("TvTextMutedBrush")); _npArtGlyph.HorizontalAlignment = HorizontalAlignment.Center; _npArtGlyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(_npArtGlyph); artHost.Children.Add(_npArtwork); artFrame.Child = artHost; layout.Children.Add(artFrame);
+        _npChrome.Margin = new Thickness(48, 8, 0, 0); Grid.SetColumn(_npChrome, 1); layout.Children.Add(_npChrome); _npChrome.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        _npStatus = Label(AppStrings.Get("tv.music.now.paused"), 19, Res("TvAccentBrush"), FontWeights.SemiBold); info.Children.Add(_npStatus);
+        _npTitle = Label(string.Empty, 46, Res("TvTextBrush"), FontWeights.Bold, wrap: true); _npTitle.MaxHeight = 132; _npTitle.Margin = new Thickness(0, 8, 0, 0); _npTitle.TextTrimming = TextTrimming.CharacterEllipsis; info.Children.Add(_npTitle);
+        _npArtist = Label(string.Empty, 28, Res("TvTextBrush"), FontWeights.SemiBold); _npArtist.Margin = new Thickness(0, 12, 0, 0); info.Children.Add(_npArtist);
+        _npAlbum = Label(string.Empty, 21, Res("TvTextSecondaryBrush")); _npAlbum.Margin = new Thickness(0, 8, 0, 0); info.Children.Add(_npAlbum);
+        _npContext = Label(string.Empty, 17, Res("TvTextMutedBrush")); _npContext.Margin = new Thickness(0, 7, 0, 0); info.Children.Add(_npContext);
+        var lyricBlock = new Border { Background = new SolidColorBrush(Color.FromArgb(0x78, 0x17, 0x17, 0x1B)), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(22, 16, 22, 18), Margin = new Thickness(0, 24, 0, 0), MaxWidth = 1020, HorizontalAlignment = HorizontalAlignment.Left };
+        var lyricStack = new StackPanel(); _npLyricLabel = Label(AppStrings.Get("tv.music.lyrics.previewLabel"), 14, Res("TvAccentBrush"), FontWeights.SemiBold); lyricStack.Children.Add(_npLyricLabel);
+        _npLyricCurrent = Label(string.Empty, 27, Res("TvTextBrush"), FontWeights.SemiBold, wrap: true); _npLyricCurrent.Margin = new Thickness(0, 8, 0, 0); _npLyricCurrent.MaxHeight = 76; _npLyricCurrent.TextTrimming = TextTrimming.CharacterEllipsis; lyricStack.Children.Add(_npLyricCurrent);
+        _npLyricNext = Label(string.Empty, 21, Res("TvTextSecondaryBrush"), wrap: true); _npLyricNext.Margin = new Thickness(0, 7, 0, 0); _npLyricNext.MaxHeight = 60; _npLyricNext.TextTrimming = TextTrimming.CharacterEllipsis; lyricStack.Children.Add(_npLyricNext);
+        lyricBlock.Child = lyricStack; info.Children.Add(lyricBlock); Grid.SetRow(info, 0); _npChrome.Children.Add(info);
+
+        var seekGrid = new Grid { Margin = new Thickness(0, 4, 0, 0) }; seekGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); seekGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _npProgress = new ProgressBar { Style = TvTheme.Style(this, "TvProgressBar"), Height = 10, Minimum = 0, Maximum = 1000, Value = 0 }; seekGrid.Children.Add(_npProgress);
+        var times = new Grid { Margin = new Thickness(0, 10, 0, 0) }; _npPosition = Label("00:00", 19, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npDuration = Label("00:00", 19, Res("TvTextSecondaryBrush")); _npDuration.HorizontalAlignment = HorizontalAlignment.Right; times.Children.Add(_npPosition); times.Children.Add(_npDuration); Grid.SetRow(times, 1); seekGrid.Children.Add(times);
+        _npSeek = new Button { Content = seekGrid, Style = TvTheme.Style(this, "TvRowButton"), Height = 92, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 18, 0, 0), FocusVisualStyle = null }; SetName(_npSeek, AppStrings.Get("tv.music.control.seek")); Grid.SetRow(_npSeek, 1); _npChrome.Children.Add(_npSeek);
+
+        var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        _npPrevious = HeroButton(AppStrings.Get("tv.music.control.previous"), AppStrings.Get("tv.music.control.previous"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 8, 0));
+        _npPlayPause = HeroButton(AppStrings.Get("tv.music.control.pause"), AppStrings.Get("tv.music.control.playPause"), "TvPrimaryButton", 164, 60, 21, new Thickness(0, 0, 8, 0));
+        _npNext = HeroButton(AppStrings.Get("tv.music.control.next"), AppStrings.Get("tv.music.control.next"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 8, 0));
+        _npQueue = HeroButton(AppStrings.Get("tv.music.control.queue"), AppStrings.Get("tv.music.control.queue"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 8, 0));
+        _npMode = HeroButton(ModeLabel("playCycle"), AppStrings.Get("tv.music.control.mode"), "TvChipButton", 164, 50, 17, new Thickness(0, 0, 8, 0));
+        _npLike = HeroButton(AppStrings.Get("tv.music.control.like"), AppStrings.Get("tv.music.control.like"), "TvChipButton", 122, 50, 17, new Thickness(0, 0, 8, 0));
+        _npLyrics = HeroButton(AppStrings.Get("tv.music.control.lyrics"), AppStrings.Get("tv.music.control.lyrics"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 8, 0));
+        _npVolumeDown = HeroButton(AppStrings.Get("tv.music.control.volumeDown"), AppStrings.Get("tv.music.control.volumeDown"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 6, 0));
+        _npVolumeReadout = Label("—", 17, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npVolumeReadout.Width = 62; _npVolumeReadout.TextAlignment = TextAlignment.Center; _npVolumeReadout.VerticalAlignment = VerticalAlignment.Center; _npVolumeReadout.ToolTip = AppStrings.Get("tv.music.volume.hint");
+        _npVolumeUp = HeroButton(AppStrings.Get("tv.music.control.volumeUp"), AppStrings.Get("tv.music.control.volumeUp"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 0, 0));
+        _npPrevious.Click += async (_, _) => await _shell.SkipMusicAsync(-1); _npNext.Click += async (_, _) => await _shell.SkipMusicAsync(1); _npPlayPause.Click += (_, _) => _shell.ToggleMusicPlayback(); _npQueue.Click += (_, _) => _ = OpenQueueAsync();
+        _npMode.Click += (_, _) => _ = CycleModeAsync(); _npLike.Click += (_, _) => _ = ToggleLikedAsync(); _npLyrics.Click += (_, _) => _ = OpenLyricsAsync(); _npVolumeDown.Click += (_, _) => _ = AdjustVolumeAsync(-0.05); _npVolumeUp.Click += (_, _) => _ = AdjustVolumeAsync(0.05);
+        _npVolumeDown.ToolTip = AppStrings.Get("tv.music.volume.hint"); _npVolumeUp.ToolTip = AppStrings.Get("tv.music.volume.hint");
+        controls.Children.Add(_npPrevious); controls.Children.Add(_npPlayPause); controls.Children.Add(_npNext); controls.Children.Add(_npQueue); controls.Children.Add(_npMode); controls.Children.Add(_npLike); controls.Children.Add(_npLyrics); controls.Children.Add(_npVolumeDown); controls.Children.Add(_npVolumeReadout); controls.Children.Add(_npVolumeUp); Grid.SetRow(controls, 2); _npChrome.Children.Add(controls);
+        _npHint = Label(AppStrings.Get("tv.music.now.hint"), 16, Res("TvTextMutedBrush")); _npHint.Margin = new Thickness(2, 14, 0, 0); _npHint.TextTrimming = TextTrimming.None; Grid.SetRow(_npHint, 3); _npChrome.Children.Add(_npHint);
+
+        _npDrawer = new Border { Width = 740, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, Background = new SolidColorBrush(Color.FromArgb(0xF7, 0x15, 0x15, 0x1B)), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18, 0, 0, 18), Padding = new Thickness(34, 34, 26, 26), Visibility = Visibility.Collapsed, Effect = new DropShadowEffect { BlurRadius = 46, ShadowDepth = 0, Opacity = 0.7 } };
+        var drawerGrid = new Grid(); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _npDrawerTitle = Label(AppStrings.Get("tv.music.queue.title"), 32, Res("TvTextBrush"), FontWeights.SemiBold); drawerGrid.Children.Add(_npDrawerTitle);
+        _npDrawerSubtitle = Label(string.Empty, 17, Res("TvTextSecondaryBrush")); _npDrawerSubtitle.Margin = new Thickness(0, 7, 0, 0); Grid.SetRow(_npDrawerSubtitle, 1); drawerGrid.Children.Add(_npDrawerSubtitle);
+        _npDrawerScroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _npDrawerList, Margin = new Thickness(0, 18, 0, 0) }; Grid.SetRow(_npDrawerScroll, 2); drawerGrid.Children.Add(_npDrawerScroll); _npDrawer.Child = drawerGrid; _nowPlayingRoot.Children.Add(_npDrawer);
+
+        _npLyricsPanel = new Border { Width = 800, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, Background = new SolidColorBrush(Color.FromArgb(0xFA, 0x15, 0x15, 0x1B)), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18, 0, 0, 18), Padding = new Thickness(40, 34, 36, 26), Visibility = Visibility.Collapsed, Effect = new DropShadowEffect { BlurRadius = 46, ShadowDepth = 0, Opacity = 0.7 } };
+        var lyricGrid = new Grid(); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        lyricGrid.Children.Add(Label(AppStrings.Get("tv.music.control.lyrics"), 34, Res("TvTextBrush"), FontWeights.SemiBold)); _npLyricsMeta = Label(string.Empty, 18, Res("TvTextSecondaryBrush")); _npLyricsMeta.Margin = new Thickness(0, 8, 0, 0); _npLyricsMeta.TextTrimming = TextTrimming.CharacterEllipsis; Grid.SetRow(_npLyricsMeta, 1); lyricGrid.Children.Add(_npLyricsMeta);
+        _npLyricsList = new StackPanel { Margin = new Thickness(8, 22, 18, 22) }; _npLyricsScroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _npLyricsList }; Grid.SetRow(_npLyricsScroll, 2); lyricGrid.Children.Add(_npLyricsScroll);
+        _npLyricsFooter = Label(AppStrings.Get("tv.music.lyrics.footer"), 16, Res("TvTextMutedBrush")); Grid.SetRow(_npLyricsFooter, 3); lyricGrid.Children.Add(_npLyricsFooter); _npLyricsPanel.Child = lyricGrid; _nowPlayingRoot.Children.Add(_npLyricsPanel);
+    }
+
+    private void UpdateNowPlayingHint()
+    {
+        if (_npHint is null) return; _npHint.Text = AppStrings.Get(_view == MusicView.NowPlaying && ActiveZone?.Id == "npSeek" && !_ambient ? "tv.music.seek.hint" : "tv.music.now.hint");
+    }
+    private void UpdateNowPlayingDisplay()
+    {
+        if (_disposed) return; var snapshot = _bridge.Snapshot; var track = snapshot?.Track;
+        if (snapshot is null)
+        {
+            if (_artTrackId is not null) { _artTrackId = null; _artTicket++; _npArtwork.Source = null; _npBackdrop.Source = null; _npArtGlyph.Visibility = Visibility.Visible; }
+            _npTitle.Text = AppStrings.Get("tv.music.now.none"); _npArtist.Text = string.Empty; _npAlbum.Text = string.Empty; _npContext.Text = string.Empty; _npStatus.Text = _bridge.IsReady ? AppStrings.Get("tv.music.now.noTrack") : AppStrings.Get("tv.music.notConnected"); _npPosition.Text = "00:00"; _npDuration.Text = "00:00"; _npProgress.Value = 0; _npPlayPause.Content = AppStrings.Get("tv.music.control.play"); _seekPreviewMs = null; ResetLyricState(); UpdateNowPlayingControls(snapshot, null); return;
+        }
+        _npTitle.Text = track?.Name ?? AppStrings.Get("tv.music.now.none"); _npArtist.Text = track?.ArtistLine ?? string.Empty; _npAlbum.Text = track?.Album.Name ?? string.Empty;
+        var contextParts = new List<string>(); if (!string.IsNullOrWhiteSpace(snapshot.Context?.Title)) contextParts.Add(AppStrings.Get("tv.music.now.source", snapshot.Context.Title)); if (snapshot.Queue is { Total: > 0 } range && range.Index >= 0) contextParts.Add(AppStrings.Get("tv.music.now.contextQueue", range.Index + 1, range.Total)); _npContext.Text = string.Join("  ·  ", contextParts);
+        var phase = snapshot.Phase; var position = snapshot.Progress?.PositionMs ?? 0; var duration = track?.DurationMs ?? 0; if (phase == "playing") position += Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - snapshot.ObservedAt); if (duration > 0) position = Math.Min(duration, Math.Max(0, position));
+        var shown = _seekPreviewMs.HasValue && track is not null ? Math.Clamp(_seekPreviewMs.Value, 0, Math.Max(0, duration)) : position;
+        _npPosition.Text = FormatTime(shown); _npDuration.Text = FormatTime(duration); _npProgress.Value = duration > 0 ? shown * 1000.0 / duration : 0; _npPosition.Foreground = Res(_seekPreviewMs.HasValue ? "TvAccentBrush" : "TvTextSecondaryBrush");
+        var actionName = AppStrings.Get(phase is "paused" or "idle" ? "tv.music.control.play" : "tv.music.control.pause"); _npPlayPause.Content = actionName;
+        var connected = _bridge.IsReady; _npStatus.Text = !connected ? AppStrings.Get("tv.music.now.disconnected") : phase switch { "playing" => AppStrings.Get("tv.music.now.playing"), "buffering" or "loading" => AppStrings.Get("tv.music.now.buffering"), "paused" => AppStrings.Get("tv.music.now.paused"), "idle" => AppStrings.Get("tv.music.now.idle"), _ => AppStrings.Get("tv.music.now.unknown") };
+        if (track is null && _artTrackId is not null) { _artTrackId = null; _artTicket++; _npArtwork.Source = null; _npBackdrop.Source = null; _npArtGlyph.Visibility = Visibility.Visible; }
+        else if (track is not null && _artTrackId != track.Id) { _artTrackId = track.Id; var ticket = ++_artTicket; _npArtwork.Source = null; _npBackdrop.Source = null; _npArtGlyph.Visibility = Visibility.Visible; _ = LoadNowPlayingArtworkAsync(track.CoverUrl, ticket); }
+        if (track is null || phase == "idle") { _seekPreviewMs = null; _lyricTrackId = null; _lyricTicket++; ResetLyricState(); }
+        else
+        {
+            if (_lyricTrackId != track.Id) { _lyricTrackId = track.Id; _seekPreviewMs = null; _lyrics = null; _lyricLoading = false; _lyricError = false; _lyricViews.Clear(); _activeLyricIndex = -2; if (_lyricsOpen) RefreshLyricsPanel(track); EnsureLyrics(track.Id, false); }
+            UpdateLyricPreview(track, (long)Math.Max(0, position));
+        }
+        UpdateNowPlayingControls(snapshot, track); UpdateNowPlayingHint();
+    }
+
+    private void ResetLyricState()
+    {
+        _lyrics = null; _lyricLoading = false; _lyricError = false; _lyricViews.Clear(); _activeLyricIndex = -2; if (_npLyricCurrent is null) return; _npLyricCurrent.Text = AppStrings.Get("tv.music.lyrics.empty"); _npLyricNext.Text = string.Empty; if (_lyricsOpen) RefreshLyricsPanel(_bridge.Snapshot?.Track);
+    }
+    private void EnsureLyrics(string trackId, bool force)
+    {
+        if (!force && _lyricCache.TryGetValue(trackId, out var cached)) { _lyrics = cached; _lyricLoading = false; _lyricError = false; _activeLyricIndex = -2; if (_lyricsOpen) RefreshLyricsPanel(_bridge.Snapshot?.Track); return; }
+        if (!_bridge.IsReady || (!force && _lyricFailed.Contains(trackId))) { _lyricLoading = false; _lyricError = true; return; }
+        if (force) _lyricFailed.Remove(trackId); _lyricLoading = true; _lyricError = false; var ticket = ++_lyricTicket; if (_lyricsOpen) RefreshLyricsPanel(_bridge.Snapshot?.Track); _ = FetchLyricsAsync(trackId, ticket);
+    }
+    private async Task FetchLyricsAsync(string trackId, int ticket)
+    {
+        try
+        {
+            var lyrics = await _bridge.GetLyricsAsync(); if (_disposed || ticket != _lyricTicket || _lyricTrackId != trackId) return; if (lyrics.TrackId != trackId) throw new InvalidOperationException("歌词曲目与当前播放不一致");
+            _lyrics = lyrics; _lyricLoading = false; _lyricError = false; _activeLyricIndex = -2; if (_lyricCache.Count >= 24) _lyricCache.Remove(_lyricCache.Keys.First()); _lyricCache[trackId] = lyrics; if (_view == MusicView.NowPlaying && _lyricsOpen) RefreshLyricsPanel(_bridge.Snapshot?.Track); UpdateNowPlayingDisplay();
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException or OperationCanceledException or ObjectDisposedException)
+        {
+            if (_disposed || ticket != _lyricTicket) return; _lyricLoading = false; _lyricError = true; _lyricFailed.Add(trackId); if (_lyricsOpen) RefreshLyricsPanel(_bridge.Snapshot?.Track); UpdateLyricPreview(_bridge.Snapshot?.Track, _bridge.Snapshot?.Progress?.PositionMs ?? 0);
+        }
+    }
+    private static int FindLyricIndex(NeteaseLyrics lyrics, long positionMs)
+    {
+        var result = 0; for (var i = 0; i < lyrics.Lines.Count; i++) { if (lyrics.Lines[i].TimeMs <= positionMs) result = i; else break; } return result;
+    }
+    private void UpdateLyricPreview(NeteaseTrack? track, long positionMs)
+    {
+        if (_npLyricCurrent is null) return; if (track is null) { _npLyricCurrent.Text = string.Empty; _npLyricNext.Text = string.Empty; return; }
+        if (_lyricLoading) { _npLyricCurrent.Text = AppStrings.Get("tv.music.lyrics.loading"); _npLyricCurrent.Foreground = Res("TvTextSecondaryBrush"); _npLyricNext.Text = string.Empty; return; }
+        if (_lyricError) { _npLyricCurrent.Text = AppStrings.Get("tv.music.lyrics.unavailable"); _npLyricCurrent.Foreground = Res("TvTextSecondaryBrush"); _npLyricNext.Text = AppStrings.Get("tv.music.lyrics.footer"); return; }
+        if (_lyrics is null || _lyrics.Lines.Count == 0) { _npLyricCurrent.Text = AppStrings.Get("tv.music.lyrics.empty"); _npLyricCurrent.Foreground = Res("TvTextSecondaryBrush"); _npLyricNext.Text = string.Empty; return; }
+        var index = FindLyricIndex(_lyrics, positionMs); var line = _lyrics.Lines[index]; _npLyricCurrent.Text = line.Text; _npLyricCurrent.Foreground = Res("TvTextBrush");
+        _npLyricNext.Text = !string.IsNullOrWhiteSpace(line.Translation) ? line.Translation : index + 1 < _lyrics.Lines.Count ? _lyrics.Lines[index + 1].Text : string.Empty;
+        if (_lyricsOpen) UpdateFullLyricsHighlight(index);
+    }
+    private void RefreshLyricsPanel(NeteaseTrack? track)
+    {
+        if (_npLyricsList is null) return; _npLyricsList.Children.Clear(); _lyricViews.Clear(); _activeLyricIndex = -2; _npLyricsMeta.Text = track is null ? string.Empty : AppStrings.Get("tv.music.lyrics.panelMeta", track.Name, track.ArtistLine); _npLyricsScroll.ScrollToTop();
+        if (_lyricLoading) { _npLyricsList.Children.Add(Label(AppStrings.Get("tv.music.lyrics.retry"), 24, Res("TvTextSecondaryBrush"), wrap: true)); return; }
+        if (_lyricError) { _npLyricsList.Children.Add(Label(AppStrings.Get("tv.music.lyrics.unavailable"), 24, Res("TvTextSecondaryBrush"), wrap: true)); return; }
+        if (_lyrics is null || _lyrics.Lines.Count == 0) { _npLyricsList.Children.Add(Label(AppStrings.Get("tv.music.lyrics.empty"), 24, Res("TvTextSecondaryBrush"), wrap: true)); return; }
+        foreach (var line in _lyrics.Lines)
+        {
+            var main = new TextBlock { Text = line.Text, FontSize = 25, FontWeight = FontWeights.Normal, Foreground = Res("TvTextSecondaryBrush"), TextWrapping = TextWrapping.Wrap, LineHeight = 38 }; _npLyricsList.Children.Add(main);
+            TextBlock? translation = null; if (!string.IsNullOrWhiteSpace(line.Translation)) { translation = new TextBlock { Text = line.Translation, FontSize = 18, Foreground = Res("TvTextMutedBrush"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0), LineHeight = 28 }; _npLyricsList.Children.Add(translation); }
+            _lyricViews.Add((line, main, translation));
+            var spacer = new Border { Height = 20 }; _npLyricsList.Children.Add(spacer);
+        }
+        var snapshot = _bridge.Snapshot; var pos = EffectiveNowPlayingPosition(snapshot); UpdateLyricPreview(track, pos);
+    }
+    private static long EffectiveNowPlayingPosition(NeteasePlaybackSnapshot? snapshot)
+    {
+        if (snapshot is null) return 0; var pos = snapshot.Progress?.PositionMs ?? 0; if (snapshot.Phase == "playing") pos += Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - snapshot.ObservedAt); var duration = snapshot.Track?.DurationMs ?? 0; return duration > 0 ? Math.Clamp(pos, 0, duration) : Math.Max(0, pos);
+    }
+    private void UpdateFullLyricsHighlight(int index)
+    {
+        if (!_lyricsOpen || index < 0 || index >= _lyricViews.Count) return; var changed = _activeLyricIndex != index; _activeLyricIndex = index;
+        for (var i = 0; i < _lyricViews.Count; i++)
+        {
+            var active = i == index; var view = _lyricViews[i]; view.Main.Foreground = Res(active ? "TvAccentBrush" : "TvTextSecondaryBrush"); view.Main.FontSize = active ? 29 : 23; view.Main.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal; view.Main.LineHeight = active ? 44 : 36; if (view.Translation is not null) view.Translation.Foreground = Res(active ? "TvTextBrush" : "TvTextMutedBrush");
+        }
+        if (changed) _ = Dispatcher.BeginInvoke(new Action(() => { try { var target = _lyricViews[index].Main; var top = target.TranslatePoint(new Point(0, 0), _npLyricsList).Y; _npLyricsScroll.ScrollToVerticalOffset(Math.Max(0, top - 120)); } catch (InvalidOperationException) { } }), DispatcherPriority.Background);
+    }
+    private async Task OpenLyricsAsync()
+    {
+        var snapshot = _bridge.Snapshot; var track = snapshot?.Track; if (_view != MusicView.NowPlaying || snapshot is null || track is null || snapshot.Phase == "idle" || !_bridge.IsReady) return; if (_lyricsOpen) return;
+        _ambientTimer.Stop(); if (_ambient) WakeAmbient(); _lyricsOpen = true; _npDrawer.Visibility = Visibility.Collapsed; _drawerOpen = false; _npLyricsPanel.Visibility = Visibility.Visible; _npLyrics.Tag = "active"; RefreshLyricsPanel(track);
+        if (!_lyricLoading && _lyrics is null) { _lyricFailed.Remove(track.Id); EnsureLyrics(track.Id, true); }
+        await Task.CompletedTask;
+    }
+    private void CloseLyricsFocus()
+    {
+        _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; _activeLyricIndex = -2; UpdateNowPlayingDisplay(); ResetAmbientTimer();
+    }
+    private async Task CycleModeAsync()
+    {
+        if (_controlBusy) return; var snapshot = _bridge.Snapshot; var current = SupportedMode(snapshot?.Mode); if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || current.Length == 0) return; var next = NextMode(current); if (next == current) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
+        try { await _bridge.SetModeAsync(next); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+    }
+    private async Task ToggleLikedAsync()
+    {
+        if (_controlBusy) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || snapshot.Liked is not bool liked) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
+        try { await _bridge.SetLikedAsync(!liked); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+    }
+    private async Task AdjustVolumeAsync(double delta)
+    {
+        if (_controlBusy) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || snapshot.Volume is not double volume) return; var target = Math.Round(Math.Clamp(volume + delta, 0, 1), 2); if (Math.Abs(target - volume) < 0.001) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
+        try { await _bridge.SetVolumeAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+    }
+    private void AdjustSeekPreview(int direction)
+    {
+        if (_seekBusy || _seekPreviewMs.HasValue && _seekBusy) return; var snapshot = _bridge.Snapshot; var duration = snapshot?.Track?.DurationMs ?? 0; if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || snapshot.Progress is null || duration <= 0) return; var max = Math.Max(0, duration - 300); var start = _seekPreviewMs ?? EffectiveNowPlayingPosition(snapshot); _seekPreviewMs = Math.Clamp(start + direction * 5000L, 0, max); UpdateNowPlayingDisplay();
+    }
+    private void CancelSeekPreview() { if (_seekPreviewMs.HasValue && !_seekBusy) { _seekPreviewMs = null; UpdateNowPlayingDisplay(); } }
+    private async Task CommitSeekAsync()
+    {
+        if (_seekBusy || _seekPreviewMs is not long target) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null) { _seekPreviewMs = null; UpdateNowPlayingDisplay(); return; } _seekBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
+        try { await _bridge.SeekAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _seekBusy = false; _seekPreviewMs = null; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+    }
+    private void UpdateNowPlayingControls(NeteasePlaybackSnapshot? snapshot, NeteaseTrack? track)
+    {
+        var connected = _bridge.IsReady; var hasTrack = connected && snapshot is not null && track is not null && snapshot.Phase != "idle"; var ready = hasTrack;
+        _npPrevious.IsEnabled = ready && snapshot?.Queue?.CanGoPrevious == true; _npNext.IsEnabled = ready && snapshot?.Queue?.CanGoNext == true; _npPlayPause.IsEnabled = ready; _npQueue.IsEnabled = ready && (snapshot?.Queue?.Total ?? 0) > 0;
+        var mode = SupportedMode(snapshot?.Mode); _npMode.IsEnabled = ready && mode.Length > 0 && snapshot?.Phase != "idle"; _npMode.Content = ModeLabel(snapshot?.Mode); _npMode.Tag = mode.Length > 0 && mode != "playCycle" ? "active" : null; SetName(_npMode, AppStrings.Get("tv.music.control.mode") + " · " + ModeLabel(snapshot?.Mode));
+        var liked = snapshot?.Liked == true; _npLike.IsEnabled = ready && snapshot?.Liked is not null && snapshot?.Phase != "idle"; _npLike.Content = (liked ? "♥ " : "♡ ") + AppStrings.Get(liked ? "tv.music.control.liked" : "tv.music.control.like"); _npLike.Tag = liked && hasTrack ? "active" : null; var likeState = AppStrings.Get(liked ? "tv.music.like.yes" : "tv.music.like.no"); SetName(_npLike, track is null ? AppStrings.Get("tv.music.control.like") : AppStrings.Get("tv.music.like.accessible", track.Name, likeState));
+        _npLyrics.IsEnabled = ready; _npLyrics.Tag = _lyricsOpen ? "active" : null;
+        _npVolumeDown.IsEnabled = ready && snapshot?.Volume is > 0 and double && snapshot.Phase != "idle"; _npVolumeUp.IsEnabled = ready && snapshot?.Volume is < 1 and double && snapshot.Phase != "idle";
+        if (snapshot?.Volume is double volume && snapshot.Phase != "idle") { var shown = (int)Math.Round(Math.Clamp(volume, 0, 1) * 100); _npVolumeReadout.Text = FormatPercent(volume); SetName(_npVolumeUp, AppStrings.Get("tv.music.volume.accessible", shown)); } else { _npVolumeReadout.Text = AppStrings.Get("tv.music.volume.unknown"); }
+        _npSeek.IsEnabled = ready && snapshot?.Progress is not null && snapshot.Phase != "idle"; var duration = track?.DurationMs ?? 0; var current = _seekPreviewMs ?? EffectiveNowPlayingPosition(snapshot); _npSeek.IsEnabled = _npSeek.IsEnabled && duration > 0; SetName(_npSeek, AppStrings.Get("tv.music.seek.accessible", FormatTime(current), FormatTime(duration))); SetName(_npLyrics, AppStrings.Get(_lyricsOpen ? "tv.music.control.lyrics" : "tv.music.control.lyrics"));
+        SetName(_npPrevious, AppStrings.Get("tv.music.control.previous")); SetName(_npNext, AppStrings.Get("tv.music.control.next")); SetName(_npPlayPause, AppStrings.Get("tv.music.control.playPause") + " · " + _npPlayPause.Content); SetName(_npQueue, AppStrings.Get("tv.music.control.queue")); SetName(_npVolumeDown, AppStrings.Get("tv.music.control.volumeDown")); SetName(_npVolumeUp, AppStrings.Get("tv.music.control.volumeUp"));
+    }
+    private void _npConnectionDependent(bool enabled) => UpdateNowPlayingControls(_bridge.Snapshot, _bridge.Snapshot?.Track);
+    private async Task LoadNowPlayingArtworkAsync(string? url, int ticket)
+    {
+        var source = await _artwork.LoadAsync(url); if (_disposed || ticket != _artTicket || source is null) return; _npArtwork.Source = source; _npBackdrop.Source = source; _npArtGlyph.Visibility = Visibility.Collapsed;
+    }
+    private void ResetAmbientTimer() { _ambientTimer.Stop(); if (_view == MusicView.NowPlaying && !_drawerOpen && !_lyricsOpen && !_controlBusy && !_seekBusy) _ambientTimer.Start(); }
+    private void EnterAmbient()
+    {
+        _ambientTimer.Stop(); if (_view != MusicView.NowPlaying || _drawerOpen || _lyricsOpen || _controlBusy || _seekBusy || _bridge.Snapshot?.Track is null) return; _ambient = true; var fade = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(700)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } }; _npChrome.BeginAnimation(OpacityProperty, fade);
+    }
+    private void WakeAmbient() { _ambient = false; _npChrome.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(160))); ResetAmbientTimer(); }
+
+    private async Task OpenQueueAsync()
+    {
+        if (!_bridge.IsReady || _queueBusy || _drawerOpen || _view != MusicView.NowPlaying) return; var snapshot = _bridge.Snapshot; if (snapshot?.Track is null || (snapshot.Queue?.Total ?? 0) <= 0) { _shell.ShowToast(AppStrings.Get("tv.music.noCurrent")); return; } _queueBusy = true; _ambientTimer.Stop(); if (_lyricsOpen) { _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; } _queueTracks.Clear();
+        try
+        {
+            var offset = Math.Max(0, (snapshot.Queue?.Index ?? 0) - 3); var page = await _bridge.GetQueuePageAsync(offset, 80); if (_disposed || _view != MusicView.NowPlaying) return; _queueTracks.AddRange(page.Tracks); _queueOffset = page.Offset; _queueNextOffset = page.NextOffset; _queueTotal = page.Total; _queueCurrentIndex = page.CurrentIndex; _queueBusy = false; BuildQueueDrawer(snapshot.Track?.Id); _npDrawer.Visibility = Visibility.Visible; _drawerOpen = true;
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (!_disposed) _shell.ShowToast(UserMessage(error)); }
+        finally { _queueBusy = false; if (!_drawerOpen) ResetAmbientTimer(); }
+    }
+    private void BuildQueueDrawer(string? focusTrackId = null)
+    {
+        _npDrawerList.Children.Clear(); var buttons = new List<FrameworkElement>(); _npDrawerTitle.Text = AppStrings.Get("tv.music.queue.titleWithCount", _queueTotal); _npDrawerSubtitle.Text = _queueCurrentIndex >= 0 ? AppStrings.Get("tv.music.queue.subtitle", _queueCurrentIndex + 1, _queueTotal) : string.Empty;
+        if (_queueOffset > 0)
+        {
+            var earlier = new Button { Content = AppStrings.Get("tv.music.action.loadEarlier"), Style = TvTheme.Style(this, "TvChipButton"), Height = 48, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12), FocusVisualStyle = null }; SetName(earlier, AppStrings.Get("tv.music.action.loadEarlier")); earlier.Click += async (_, _) => await LoadQueuePageAsync(true); buttons.Add(earlier); _npDrawerList.Children.Add(earlier);
+        }
+        foreach (var track in _queueTracks)
+        {
+            var original = track; var expanded = new NeteaseTrack(track.Id, track.Name, track.Artists, track.ArtistLine, new NeteaseAlbum(string.Empty, track.AlbumName, track.CoverUrl), track.DurationMs, track.CoverUrl); var content = TrackRowContent(expanded, track.QueueIndex + 1); var button = RowButton(content, AppStrings.Get("tv.music.queue.item", track.Name, track.ArtistLine), () => { _ = JumpInQueueAsync(original.Id); }, 84); button.Margin = new Thickness(0, 0, 0, 8); buttons.Add(button); _npDrawerList.Children.Add(button);
+        }
+        if (_queueNextOffset < _queueTotal)
+        {
+            var more = new Button { Content = _queueBusy ? AppStrings.Get("tv.music.action.loading") : AppStrings.Get("tv.music.action.loadMore"), Style = TvTheme.Style(this, "TvChipButton"), Height = 48, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0), FocusVisualStyle = null }; SetName(more, AppStrings.Get("tv.music.action.loadMore")); more.Click += async (_, _) => await LoadQueuePageAsync(false); buttons.Add(more); _npDrawerList.Children.Add(more);
+        }
+        if (_queueTracks.Count == 0) _npDrawerList.Children.Add(Label(AppStrings.Get("tv.music.empty"), 22, Res("TvTextMutedBrush")));
+        foreach (var old in Zones.Where(zone => zone.Id == "npQueue").ToList()) UnregisterZone(old); if (buttons.Count > 0) RegisterZone(new TvZone("npQueue", TvZoneKind.Vertical, buttons));
+        if (focusTrackId is not null) { var index = _queueTracks.FindIndex(item => item.Id == focusTrackId); if (index >= 0) { var zone = Zones.FirstOrDefault(item => item.Id == "npQueue"); if (zone is not null) FocusZone(zone, index + (_queueOffset > 0 ? 1 : 0)); } }
+    }
+    private async Task LoadQueuePageAsync(bool earlier)
+    {
+        if (_queueBusy || !_drawerOpen || !_bridge.IsReady) return; _queueBusy = true; var requestOffset = earlier ? Math.Max(0, _queueOffset - 60) : _queueNextOffset;
+        try
+        {
+            var page = await _bridge.GetQueuePageAsync(requestOffset, earlier ? Math.Max(1, _queueOffset - requestOffset) : 80); if (_disposed || !_drawerOpen || _view != MusicView.NowPlaying) return; var firstId = page.Tracks.Count > 0 ? page.Tracks[0].Id : null; if (earlier) { _queueTracks.InsertRange(0, page.Tracks); _queueOffset = page.Offset; } else { _queueTracks.AddRange(page.Tracks); _queueNextOffset = page.NextOffset; } _queueTotal = page.Total; _queueCurrentIndex = page.CurrentIndex; _queueBusy = false; BuildQueueDrawer(firstId);
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { _queueBusy = false; if (!_disposed) _shell.ShowToast(UserMessage(error)); }
+        finally { _queueBusy = false; }
+    }
+    private async Task JumpInQueueAsync(string trackId)
+    {
+        if (_queueBusy) return; _queueBusy = true; try { await _bridge.PlayInQueueAsync(trackId); if (!_disposed && _view == MusicView.NowPlaying) { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; UpdateNowPlayingDisplay(); CloseQueueFocus(); } } catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { _shell.ShowToast(UserMessage(error)); } finally { _queueBusy = false; ResetAmbientTimer(); }
+    }
+    private void CloseQueueFocus() { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; var control = Zones.FirstOrDefault(z => z.Id == "npControls"); if (control is not null) FocusZone(control, Math.Clamp(_npControlIndex, 0, control.Items.Count - 1)); ResetAmbientTimer(); }
+    private void LeaveNowPlaying() { _drawerOpen = false; _lyricsOpen = false; _npDrawer.Visibility = Visibility.Collapsed; _npLyricsPanel.Visibility = Visibility.Collapsed; _ambientTimer.Stop(); ShowView(_returnView, _returnFocusKey); }
+    protected override bool OnMoveOutOfZone(TvInputAction direction)
+    {
+        if (_view == MusicView.NowPlaying && !_drawerOpen && !_lyricsOpen)
+        {
+            if (ActiveZone?.Id == "npControls" && direction == TvInputAction.Up) { _seekPreviewMs = null; var seek = Zones.FirstOrDefault(z => z.Id == "npSeek"); if (seek is not null) { FocusZone(seek, 0); UpdateNowPlayingDisplay(); return true; } }
+            if (ActiveZone?.Id == "npSeek" && direction == TvInputAction.Down) { _seekPreviewMs = null; var controls = Zones.FirstOrDefault(z => z.Id == "npControls"); if (controls is not null) { FocusZone(controls, Math.Clamp(_npControlIndex, 0, controls.Items.Count - 1)); UpdateNowPlayingDisplay(); return true; } }
+            if (ActiveZone?.Id == "npControls" && direction == TvInputAction.Down) { _ = OpenQueueAsync(); return true; }
+        }
+        if (_view == MusicView.Playlists)
+        {
+            var grid = Zones.FirstOrDefault(z => z.Id == "playlists"); var filters = Zones.FirstOrDefault(z => z.Id == "playlistsFilter");
+            if (ActiveZone?.Id == "playlistsFilter" && direction == TvInputAction.Down && grid is not null) { _playlistsIndex = 0; FocusZone(grid, 0); return true; }
+            if (ActiveZone?.Id == "playlists" && direction == TvInputAction.Up && ActiveIndex < _playlistColumns && filters is not null) { FocusZone(filters, Math.Clamp(_playlistFilter, 0, filters.Items.Count - 1)); return true; }
+        }
+        if (_view == MusicView.Search && ActiveZone?.Id == "searchActions" && direction == TvInputAction.Up) { if (_searchKeyZone is not null) { FocusZone(_searchKeyZone, Math.Max(0, _searchKeys.Count - KeyboardRows[^1].Length)); return true; } }
+        return false;
+    }
+    public override bool HandleAction(TvInputAction action)
+    {
+        if (_view == MusicView.NowPlaying)
+        {
+            if (action == TvInputAction.Back) return HandleBack();
+            if (_ambient) { WakeAmbient(); return true; }
+            ResetAmbientTimer();
+            if (_lyricsOpen)
+            {
+                if (action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode) return base.HandleAction(action);
+                if (action == TvInputAction.Select) { var track = _bridge.Snapshot?.Track; if (track is not null && !_lyricLoading && (_lyricError || _lyrics is null)) { _lyricError = false; _lyricFailed.Remove(track.Id); EnsureLyrics(track.Id, true); UpdateLyricPreview(track, EffectiveNowPlayingPosition(_bridge.Snapshot)); } return true; }
+                if (action is TvInputAction.Up or TvInputAction.Down) { _npLyricsScroll.ScrollToVerticalOffset(Math.Max(0, _npLyricsScroll.VerticalOffset + (action == TvInputAction.Down ? 190 : -190))); return true; }
+                if (action == TvInputAction.Left || action == TvInputAction.Right) return true;
+                if (action == TvInputAction.Menu) { CloseLyricsFocus(); return true; }
+                return true;
+            }
+            if (_drawerOpen)
+            {
+                if (action == TvInputAction.Left) { CloseQueueFocus(); return true; }
+                if (action == TvInputAction.Up && ActiveZone?.Id == "npQueue" && ActiveIndex == 0) return true;
+                if (action == TvInputAction.Down && ActiveZone?.Id == "npQueue" && ActiveIndex >= ActiveZone.Items.Count - 1) return true;
+                if (action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode) return base.HandleAction(action);
+                return base.HandleAction(action);
+            }
+            if (ActiveZone?.Id == "npSeek")
+            {
+                if (action == TvInputAction.Left) { AdjustSeekPreview(-1); return true; }
+                if (action == TvInputAction.Right) { AdjustSeekPreview(1); return true; }
+                if (action == TvInputAction.Select) { _ = CommitSeekAsync(); return true; }
+            }
+            if (action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode) return base.HandleAction(action);
+        }
+        return base.HandleAction(action);
+    }
+    public override bool HandleBack()
+    {
+        if (_view == MusicView.Hub) return false;
+        _generation++;
+        if (_view == MusicView.NowPlaying)
+        {
+            if (_ambient) { WakeAmbient(); return true; }
+            if (_lyricsOpen) { CloseLyricsFocus(); return true; }
+            if (_drawerOpen) { CloseQueueFocus(); return true; }
+            LeaveNowPlaying(); return true;
+        }
+        if (_view == MusicView.Search) { ShowView(MusicView.Hub, $"hub:{_hubIndex}"); return true; }
+        if (_view == MusicView.SearchResults) { ShowView(MusicView.Search); return true; }
+        if (_view == MusicView.PlaylistDetail) { ShowView(MusicView.Playlists, $"playlists:{_playlistsIndex}"); return true; }
+        if (_view == MusicView.Loading || _view == MusicView.Error) { GoBackFromState(); return true; }
+        GoBackToHub(); return true;
+    }
+    public override bool HandleMenu()
+    {
+        if (_view != MusicView.NowPlaying) return false;
+        if (_ambient) WakeAmbient();
+        if (_lyricsOpen) { CloseLyricsFocus(); return true; }
+        if (_drawerOpen) CloseQueueFocus(); else _ = OpenQueueAsync();
+        return true;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return; _disposed = true; _generation++; _lyricTicket++; _progressTimer.Stop(); _ambientTimer.Stop(); _bridge.ConnectionChanged -= Bridge_ConnectionChanged; _bridge.PlaybackChanged -= Bridge_PlaybackChanged; _artwork.Dispose(); ClearZones(); PresentationChanged = null; GC.SuppressFinalize(this);
+    }
+}

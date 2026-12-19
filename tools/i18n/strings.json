@@ -11899,5 +11899,1006 @@
     "zh-HK": "共 {0} 部 · 依更新星期分組",
     "en-US": "{0} titles · grouped by air weekday",
     "en-GB": "{0} titles · grouped by air weekday"
+  },
+  "tv.nav.music": {
+    "zh-CN": "音乐",
+    "zh-TW": "音樂",
+    "zh-HK": "音樂",
+    "en-US": "Music",
+    "en-GB": "Music"
+  },
+  "tv.hint.music.hub": {
+    "zh-CN": "方向键选择 · OK 确认 · 媒体键随时控制",
+    "zh-TW": "方向鍵選擇 · OK 確認 · 媒體鍵隨時控制",
+    "zh-HK": "方向鍵選擇 · OK 確認 · 媒體鍵隨時控制",
+    "en-US": "Arrows to browse · OK to choose · Media keys control playback anywhere",
+    "en-GB": "Arrows to browse · OK to choose · Media keys control playback anywhere"
+  },
+  "tv.hint.music.nowPlaying": {
+    "zh-CN": "OK 选择 · Back 返回 · ↓ 打开播放队列",
+    "zh-TW": "OK 選擇 · Back 返回 · ↓ 開啟播放佇列",
+    "zh-HK": "OK 選擇 · Back 返回 · ↓ 開啟播放佇列",
+    "en-US": "OK to choose · Back to return · Down opens the queue",
+    "en-GB": "OK to choose · Back to return · Down opens the queue"
+  },
+  "tv.hint.music.search": {
+    "zh-CN": "遥控器选择按键 · 也可以直接用键盘输入 · Back 返回",
+    "zh-TW": "遙控器選擇按鍵 · 也可以直接用鍵盤輸入 · Back 返回",
+    "zh-HK": "遙控器選擇按鍵 · 也可以直接用鍵盤輸入 · Back 返回",
+    "en-US": "Use the remote or keyboard to type · Back to return",
+    "en-GB": "Use the remote or keyboard to type · Back to return"
+  },
+  "tv.hint.music.back": {
+    "zh-CN": "请稍候 · Back 取消并返回",
+    "zh-TW": "請稍候 · Back 取消並返回",
+    "zh-HK": "請稍候 · Back 取消並返回",
+    "en-US": "Please wait · Back cancels and returns",
+    "en-GB": "Please wait · Back cancels and returns"
+  },
+  "tv.hint.music.list": {
+    "zh-CN": "↑↓ 浏览 · OK 播放 · Back 返回",
+    "zh-TW": "↑↓ 瀏覽 · OK 播放 · Back 返回",
+    "zh-HK": "↑↓ 瀏覽 · OK 播放 · Back 返回",
+    "en-US": "Up/Down to browse · OK to play · Back to return",
+    "en-GB": "Up/Down to browse · OK to play · Back to return"
+  },
+  "tv.music.nav": {
+    "zh-CN": "音乐",
+    "zh-TW": "音樂",
+    "zh-HK": "音樂",
+    "en-US": "Music",
+    "en-GB": "Music"
+  },
+  "tv.music.nav.subtitle": {
+    "zh-CN": "来自网易云音乐",
+    "zh-TW": "來自網易雲音樂",
+    "zh-HK": "來自網易雲音樂",
+    "en-US": "From NetEase Cloud Music",
+    "en-GB": "From NetEase Cloud Music"
+  },
+  "tv.music.error.generic": {
+    "zh-CN": "操作没有成功，请稍后重试。",
+    "zh-TW": "操作沒有成功，請稍後重試。",
+    "zh-HK": "操作沒有成功，請稍後重試。",
+    "en-US": "That did not work. Please try again.",
+    "en-GB": "That did not work. Please try again."
+  },
+  "tv.music.loading.hint": {
+    "zh-CN": "按 Back 可以取消并返回",
+    "zh-TW": "按 Back 可以取消並返回",
+    "zh-HK": "按 Back 可以取消並返回",
+    "en-US": "Press Back to cancel and go back",
+    "en-GB": "Press Back to cancel and go back"
+  },
+  "tv.music.action.retry": {
+    "zh-CN": "重试",
+    "zh-TW": "重試",
+    "zh-HK": "重試",
+    "en-US": "Try again",
+    "en-GB": "Try again"
+  },
+  "tv.music.action.back": {
+    "zh-CN": "返回",
+    "zh-TW": "返回",
+    "zh-HK": "返回",
+    "en-US": "Go back",
+    "en-GB": "Go back"
+  },
+  "tv.music.action.refresh": {
+    "zh-CN": "重新检测",
+    "zh-TW": "重新檢測",
+    "zh-HK": "重新檢測",
+    "en-US": "Check again",
+    "en-GB": "Check again"
+  },
+  "tv.music.action.loadMore": {
+    "zh-CN": "加载更多歌曲",
+    "zh-TW": "載入更多歌曲",
+    "zh-HK": "載入更多歌曲",
+    "en-US": "Load more songs",
+    "en-GB": "Load more songs"
+  },
+  "tv.music.action.loading": {
+    "zh-CN": "正在加载…",
+    "zh-TW": "正在載入…",
+    "zh-HK": "正在載入…",
+    "en-US": "Loading…",
+    "en-GB": "Loading…"
+  },
+  "tv.music.actionFailed": {
+    "zh-CN": "操作未能完成，请稍后重试。",
+    "zh-TW": "操作未能完成，請稍後重試。",
+    "zh-HK": "操作未能完成，請稍後重試。",
+    "en-US": "The action did not complete. Please try again.",
+    "en-GB": "The action did not complete. Please try again."
+  },
+  "tv.music.notConnected": {
+    "zh-CN": "网易云桥接尚未连接，请保持网易云和 BetterNCM 插件运行。",
+    "zh-TW": "網易雲橋接尚未連線，請保持網易雲和 BetterNCM 外掛運行。",
+    "zh-HK": "網易雲橋接尚未連線，請保持網易雲和 BetterNCM 外掛運行。",
+    "en-US": "Not connected to NetEase. Keep NetEase Cloud Music and the BetterNCM plugin running.",
+    "en-GB": "Not connected to NetEase. Keep NetEase Cloud Music and the BetterNCM plugin running."
+  },
+  "tv.music.noCurrent": {
+    "zh-CN": "网易云当前没有可控制的歌曲。",
+    "zh-TW": "網易雲目前沒有可控制的歌曲。",
+    "zh-HK": "網易雲目前沒有可控制的歌曲。",
+    "en-US": "NetEase has no song to control right now.",
+    "en-GB": "NetEase has no song to control right now."
+  },
+  "tv.music.actionFailedHint": {
+    "zh-CN": "请查看网易云当前状态后重试。",
+    "zh-TW": "請查看網易雲目前狀態後重試。",
+    "zh-HK": "請查看網易雲目前狀態後重試。",
+    "en-US": "Check the current NetEase state and try again.",
+    "en-GB": "Check the current NetEase state and try again."
+  },
+  "tv.music.offline.title": {
+    "zh-CN": "网易云还没有连上",
+    "zh-TW": "網易雲還沒有連上",
+    "zh-HK": "網易雲還沒有連上",
+    "en-US": "NetEase is not connected yet",
+    "en-GB": "NetEase is not connected yet"
+  },
+  "tv.music.offline.detail": {
+    "zh-CN": "请保持网易云音乐运行并已登录。MiruPlay 只在本机回环地址连接，不需要配对码。",
+    "zh-TW": "請保持網易雲音樂運行並已登入。MiruPlay 只在本機回環位址連線，不需要配對碼。",
+    "zh-HK": "請保持網易雲音樂運行並已登入。MiruPlay 只在本機回環位址連線，不需要配對碼。",
+    "en-US": "Keep NetEase Cloud Music running and signed in. MiruPlay connects only over this PC’s loopback interface, with no pairing code.",
+    "en-GB": "Keep NetEase Cloud Music running and signed in. MiruPlay connects only over this PC’s loopback interface, with no pairing code."
+  },
+  "tv.music.offline.step1": {
+    "zh-CN": "1. 确认已安装并启用 BetterNCM 和 MiruPlay Bridge 插件。",
+    "zh-TW": "1. 確認已安裝並啟用 BetterNCM 和 MiruPlay Bridge 外掛。",
+    "zh-HK": "1. 確認已安裝並啟用 BetterNCM 和 MiruPlay Bridge 外掛。",
+    "en-US": "1. Confirm BetterNCM and the MiruPlay Bridge plugin are installed and enabled.",
+    "en-GB": "1. Confirm BetterNCM and the MiruPlay Bridge plugin are installed and enabled."
+  },
+  "tv.music.offline.step2": {
+    "zh-CN": "2. 如果刚刚重启网易云，请稍等片刻，插件会自动重新连接。",
+    "zh-TW": "2. 如果剛剛重新啟動網易雲，請稍等片刻，外掛會自動重新連線。",
+    "zh-HK": "2. 如果剛剛重新啟動網易雲，請稍等片刻，外掛會自動重新連線。",
+    "en-US": "2. If you just restarted NetEase, wait a moment while the plugin reconnects.",
+    "en-GB": "2. If you just restarted NetEase, wait a moment while the plugin reconnects."
+  },
+  "tv.music.offline.step3": {
+    "zh-CN": "3. 仍未连接时，请先在 BetterNCM 中启用插件，再启动 MiruPlay 大屏。",
+    "zh-TW": "3. 仍未連線時，請先在 BetterNCM 中啟用外掛，再啟動 MiruPlay 大屏。",
+    "zh-HK": "3. 仍未連線時，請先在 BetterNCM 中啟用外掛，再啟動 MiruPlay 大屏。",
+    "en-US": "3. If it is still offline, enable the plugin in BetterNCM, then start MiruPlay TV.",
+    "en-GB": "3. If it is still offline, enable the plugin in BetterNCM, then start MiruPlay TV."
+  },
+  "tv.music.offline.order": {
+    "zh-CN": "连接顺序：先打开 MiruPlay 大屏，再打开或重启网易云。插件会自动重连；无需扫码、额外登录或输入令牌。",
+    "zh-TW": "連線順序：先開啟 MiruPlay 大屏，再開啟或重新啟動網易雲。外掛會自動重連；無需掃碼、額外登入或輸入權杖。",
+    "zh-HK": "連線順序：先開啟 MiruPlay 大屏，再開啟或重新啟動網易雲。外掛會自動重連；無需掃碼、額外登入或輸入權杖。",
+    "en-US": "Start MiruPlay TV first, then open or restart NetEase. The plugin reconnects automatically; no QR scan, extra sign-in, or token is needed.",
+    "en-GB": "Start MiruPlay TV first, then open or restart NetEase. The plugin reconnects automatically; no QR scan, extra sign-in, or token is needed."
+  },
+  "tv.music.hub.privacy": {
+    "zh-CN": "仅限本机回环：语义控制与只读目录。不向 MiruPlay 发送账号凭据、令牌、真实歌曲地址或音频流；网易云继续负责解码和声音输出。喜欢只切换当前账号的喜欢状态，不提供歌单编辑。",
+    "zh-TW": "僅限本機回環：語意控制與唯讀目錄。不向 MiruPlay 傳送帳號憑證、權杖、真實歌曲位址或音訊串流；網易雲繼續負責解碼和聲音輸出。喜歡只切換目前帳號的喜歡狀態，不提供歌單編輯。",
+    "en-US": "Loopback only: intent controls and a read-only catalog. MiruPlay never receives credentials, tokens, real track URLs, or audio. NetEase keeps decoding and sound output. Like toggles the current account favorite; playlist editing is not offered here.",
+    "en-GB": "Loopback only: intent controls and a read-only catalog. MiruPlay never receives credentials, tokens, real track URLs, or audio. NetEase keeps decoding and sound output. Like toggles the current account favourite; playlist editing is not offered here.",
+    "zh-HK": "僅限本機回環：語意控制與唯讀目錄。不向 MiruPlay 傳送帳號憑證、權杖、真實歌曲位址或音訊串流；網易雲繼續負責解碼和聲音輸出。喜歡只切換目前帳號的喜歡狀態，不提供歌單編輯。"
+  },
+  "tv.music.bridge.startFailed": {
+    "zh-CN": "无法启动本机网易云桥接，请检查 9979 端口是否被占用。",
+    "zh-TW": "無法啟動本機網易雲橋接，請檢查 9979 連接埠是否被佔用。",
+    "zh-HK": "無法啟動本機網易雲橋接，請檢查 9979 連接埠是否被佔用。",
+    "en-US": "Could not start the local NetEase bridge. Check whether port 9979 is already in use.",
+    "en-GB": "Could not start the local NetEase bridge. Check whether port 9979 is already in use."
+  },
+  "tv.music.hub.connected": {
+    "zh-CN": "已连接网易云 · 播放由网易云引擎负责",
+    "zh-TW": "已連線網易雲 · 播放由網易雲引擎負責",
+    "zh-HK": "已連線網易雲 · 播放由網易雲引擎負責",
+    "en-US": "Connected · NetEase is the playback engine",
+    "en-GB": "Connected · NetEase is the playback engine"
+  },
+  "tv.music.hub.handshake": {
+    "zh-CN": "正在握手…",
+    "zh-TW": "正在握手…",
+    "zh-HK": "正在握手…",
+    "en-US": "Handshaking…",
+    "en-GB": "Handshaking…"
+  },
+  "tv.music.hub.faulted": {
+    "zh-CN": "桥接服务未能启动，请返回后重试",
+    "zh-TW": "橋接服務未能啟動，請返回後重試",
+    "zh-HK": "橋接服務未能啟動，請返回後重試",
+    "en-US": "The bridge host did not start. Go back and try again.",
+    "en-GB": "The bridge host did not start. Go back and try again."
+  },
+  "tv.music.hub.waiting": {
+    "zh-CN": "等待 BetterNCM 插件连接…",
+    "zh-TW": "等待 BetterNCM 外掛連線…",
+    "zh-HK": "等待 BetterNCM 外掛連線…",
+    "en-US": "Waiting for the BetterNCM plugin…",
+    "en-GB": "Waiting for the BetterNCM plugin…"
+  },
+  "tv.music.offline.orderShort": {
+    "zh-CN": "检查插件与连接",
+    "zh-TW": "檢查外掛與連線",
+    "zh-HK": "檢查外掛與連線",
+    "en-US": "Check plugin and connection",
+    "en-GB": "Check plugin and connection"
+  },
+  "tv.music.daily.eyebrow": {
+    "zh-CN": "网易云 · 每日推荐",
+    "zh-TW": "網易雲 · 每日推薦",
+    "zh-HK": "網易雲 · 每日推薦",
+    "en-US": "NETEASE · DAILY MIX",
+    "en-GB": "NETEASE · DAILY MIX"
+  },
+  "tv.music.daily.title": {
+    "zh-CN": "每日推荐",
+    "zh-TW": "每日推薦",
+    "zh-HK": "每日推薦",
+    "en-US": "Daily recommendations",
+    "en-GB": "Daily recommendations"
+  },
+  "tv.music.daily.subtitle": {
+    "zh-CN": "来自你的网易云账号 · 选一首歌，把整份推荐交给网易云播放",
+    "zh-TW": "來自你的網易雲帳號 · 選一首歌，把整份推薦交給網易雲播放",
+    "zh-HK": "來自你的網易雲帳號 · 選一首歌，把整份推薦交給網易雲播放",
+    "en-US": "From your NetEase account · Pick a song and NetEase queues the whole mix",
+    "en-GB": "From your NetEase account · Pick a song and NetEase queues the whole mix"
+  },
+  "tv.music.daily.count": {
+    "zh-CN": "共 {0} 首 · 播放顺序以网易云实际队列为准",
+    "zh-TW": "共 {0} 首 · 播放順序以網易雲實際佇列為準",
+    "zh-HK": "共 {0} 首 · 播放順序以網易雲實際佇列為準",
+    "en-US": "{0} songs · NetEase’s live queue is authoritative",
+    "en-GB": "{0} songs · NetEase’s live queue is authoritative"
+  },
+  "tv.music.daily.loading": {
+    "zh-CN": "正在读取每日推荐…",
+    "zh-TW": "正在讀取每日推薦…",
+    "zh-HK": "正在讀取每日推薦…",
+    "en-US": "Loading your daily mix…",
+    "en-GB": "Loading your daily mix…"
+  },
+  "tv.music.empty": {
+    "zh-CN": "这里暂时没有可显示的歌曲。",
+    "zh-TW": "這裡暫時沒有可顯示的歌曲。",
+    "zh-HK": "這裡暫時沒有可顯示的歌曲。",
+    "en-US": "There are no songs to show here.",
+    "en-GB": "There are no songs to show here."
+  },
+  "tv.music.track.accessible": {
+    "zh-CN": "第 {0} 首，{1}，{2}",
+    "zh-TW": "第 {0} 首，{1}，{2}",
+    "zh-HK": "第 {0} 首，{1}，{2}",
+    "en-US": "Track {0}, {1}, by {2}",
+    "en-GB": "Track {0}, {1}, by {2}"
+  },
+  "tv.music.playlists.title": {
+    "zh-CN": "我的歌单",
+    "zh-TW": "我的歌單",
+    "zh-HK": "我的歌單",
+    "en-US": "My playlists",
+    "en-GB": "My playlists"
+  },
+  "tv.music.playlists.subtitle": {
+    "zh-CN": "来自你的网易云账号 · 可按创建或收藏筛选",
+    "zh-TW": "來自你的網易雲帳號 · 可按建立或收藏篩選",
+    "en-US": "From your NetEase account · filter by created or saved",
+    "en-GB": "From your NetEase account · filter by created or saved",
+    "zh-HK": "來自你的網易雲帳號 · 可按建立或收藏篩選"
+  },
+  "tv.music.playlists.loading": {
+    "zh-CN": "正在读取歌单…",
+    "zh-TW": "正在讀取歌單…",
+    "zh-HK": "正在讀取歌單…",
+    "en-US": "Loading playlists…",
+    "en-GB": "Loading playlists…"
+  },
+  "tv.music.playlists.count": {
+    "zh-CN": "共 {0} 个歌单 · 包含你创建与收藏的歌单",
+    "zh-TW": "共 {0} 個歌單 · 包含你建立與收藏的歌單",
+    "zh-HK": "共 {0} 個歌單 · 包含你建立與收藏的歌單",
+    "en-US": "{0} playlists · Created by you and saved to your account",
+    "en-GB": "{0} playlists · Created by you and saved to your account"
+  },
+  "tv.music.playlists.empty": {
+    "zh-CN": "还没有可显示的歌单。",
+    "zh-TW": "還沒有可顯示的歌單。",
+    "zh-HK": "還沒有可顯示的歌單。",
+    "en-US": "No playlists to show yet.",
+    "en-GB": "No playlists to show yet."
+  },
+  "tv.music.playlist.meta": {
+    "zh-CN": "{0} 首 · {1}",
+    "zh-TW": "{0} 首 · {1}",
+    "zh-HK": "{0} 首 · {1}",
+    "en-US": "{0} songs · {1}",
+    "en-GB": "{0} songs · {1}"
+  },
+  "tv.music.playlist.created": {
+    "zh-CN": "我创建的",
+    "zh-TW": "我建立的",
+    "zh-HK": "我建立的",
+    "en-US": "Created by me",
+    "en-GB": "Created by me"
+  },
+  "tv.music.playlist.subscribed": {
+    "zh-CN": "我收藏的",
+    "zh-TW": "我收藏的",
+    "zh-HK": "我收藏的",
+    "en-US": "Saved",
+    "en-GB": "Saved"
+  },
+  "tv.music.playlist.accessible": {
+    "zh-CN": "{0}，{1} 首",
+    "zh-TW": "{0}，{1} 首",
+    "zh-HK": "{0}，{1} 首",
+    "en-US": "{0}, {1} songs",
+    "en-GB": "{0}, {1} songs"
+  },
+  "tv.music.playlist.fallback": {
+    "zh-CN": "歌单",
+    "zh-TW": "歌單",
+    "zh-HK": "歌單",
+    "en-US": "Playlist",
+    "en-GB": "Playlist"
+  },
+  "tv.music.playlist.loading": {
+    "zh-CN": "正在读取《{0}》…",
+    "zh-TW": "正在讀取《{0}》…",
+    "zh-HK": "正在讀取《{0}》…",
+    "en-US": "Loading {0}…",
+    "en-GB": "Loading {0}…"
+  },
+  "tv.music.playlist.empty": {
+    "zh-CN": "这个歌单里暂时没有可显示的歌曲。",
+    "zh-TW": "這個歌單裡暫時沒有可顯示的歌曲。",
+    "zh-HK": "這個歌單裡暫時沒有可顯示的歌曲。",
+    "en-US": "This playlist has no songs to show right now.",
+    "en-GB": "This playlist has no songs to show right now."
+  },
+  "tv.music.detail.subtitle": {
+    "zh-CN": "由 {0} 创建 · 已载入 {1} / {2} 首",
+    "zh-TW": "由 {0} 建立 · 已載入 {1} / {2} 首",
+    "zh-HK": "由 {0} 建立 · 已載入 {1} / {2} 首",
+    "en-US": "By {0} · {1} of {2} songs loaded",
+    "en-GB": "By {0} · {1} of {2} songs loaded"
+  },
+  "tv.music.playlist.creatorUnknown": {
+    "zh-CN": "网易云用户",
+    "zh-TW": "網易雲使用者",
+    "zh-HK": "網易雲使用者",
+    "en-US": "NetEase user",
+    "en-GB": "NetEase user"
+  },
+  "tv.music.search.title": {
+    "zh-CN": "搜索歌曲",
+    "zh-TW": "搜尋歌曲",
+    "zh-HK": "搜尋歌曲",
+    "en-US": "Search songs",
+    "en-GB": "Search songs"
+  },
+  "tv.music.search.subtitle": {
+    "zh-CN": "只读搜索网易云曲库 · 支持英文、数字与空格",
+    "zh-TW": "唯讀搜尋網易雲曲庫 · 支援英文、數字與空格",
+    "en-US": "Read-only NetEase catalog search · letters, digits and spaces",
+    "en-GB": "Read-only NetEase catalog search · letters, digits and spaces",
+    "zh-HK": "唯讀搜尋網易雲曲庫 · 支援英文、數字與空格"
+  },
+  "tv.music.search.placeholder": {
+    "zh-CN": "输入歌名、歌手或关键词",
+    "zh-TW": "輸入歌名、歌手或關鍵詞",
+    "zh-HK": "輸入歌名、歌手或關鍵詞",
+    "en-US": "Type a song, artist, or keyword",
+    "en-GB": "Type a song, artist, or keyword"
+  },
+  "tv.music.search.key": {
+    "zh-CN": "输入 {0}",
+    "zh-TW": "輸入 {0}",
+    "zh-HK": "輸入 {0}",
+    "en-US": "Type {0}",
+    "en-GB": "Type {0}"
+  },
+  "tv.music.search.space": {
+    "zh-CN": "空格",
+    "zh-TW": "空格",
+    "zh-HK": "空格",
+    "en-US": "Space",
+    "en-GB": "Space"
+  },
+  "tv.music.search.backspace": {
+    "zh-CN": "退格",
+    "zh-TW": "退格",
+    "zh-HK": "退格",
+    "en-US": "Backspace",
+    "en-GB": "Backspace"
+  },
+  "tv.music.search.clear": {
+    "zh-CN": "清空",
+    "zh-TW": "清除",
+    "zh-HK": "清除",
+    "en-US": "Clear",
+    "en-GB": "Clear"
+  },
+  "tv.music.search.submit": {
+    "zh-CN": "搜索",
+    "zh-TW": "搜尋",
+    "zh-HK": "搜尋",
+    "en-US": "Search",
+    "en-GB": "Search"
+  },
+  "tv.music.search.help": {
+    "zh-CN": "用遥控器选择按键，或直接用键盘输入。首次显示 30 条结果，可以继续加载；点歌时会使用已加载的结果作为播放队列。",
+    "zh-TW": "用遙控器選擇按鍵，或直接用鍵盤輸入。首次顯示 30 筆結果，可以繼續載入；點歌時會使用已載入的結果作為播放佇列。",
+    "zh-HK": "用遙控器選擇按鍵，或直接用鍵盤輸入。首次顯示 30 筆結果，可以繼續載入；點歌時會使用已載入的結果作為播放佇列。",
+    "en-US": "Use the remote or a keyboard. Start with 30 results and load more if needed; choosing a song queues the results loaded so far.",
+    "en-GB": "Use the remote or a keyboard. Start with 30 results and load more if needed; choosing a song queues the results loaded so far."
+  },
+  "tv.music.search.loading": {
+    "zh-CN": "正在搜索“{0}”…",
+    "zh-TW": "正在搜尋「{0}」…",
+    "zh-HK": "正在搜尋「{0}」…",
+    "en-US": "Searching for “{0}”…",
+    "en-GB": "Searching for “{0}”…"
+  },
+  "tv.music.search.needQuery": {
+    "zh-CN": "请先输入要搜索的关键词。",
+    "zh-TW": "請先輸入要搜尋的關鍵詞。",
+    "zh-HK": "請先輸入要搜尋的關鍵詞。",
+    "en-US": "Type a keyword to search first.",
+    "en-GB": "Type a keyword to search first."
+  },
+  "tv.music.search.noResults": {
+    "zh-CN": "没有找到匹配的歌曲 · 试试更短的关键词",
+    "zh-TW": "沒有找到符合的歌曲 · 試試更短的關鍵詞",
+    "zh-HK": "沒有找到符合的歌曲 · 試試更短的關鍵詞",
+    "en-US": "No matching songs · Try a shorter keyword",
+    "en-GB": "No matching songs · Try a shorter keyword"
+  },
+  "tv.music.search.results": {
+    "zh-CN": "“{0}” · 找到 {1} 首",
+    "zh-TW": "「{0}」 · 找到 {1} 首",
+    "zh-HK": "「{0}」 · 找到 {1} 首",
+    "en-US": "“{0}” · {1} songs found",
+    "en-GB": "“{0}” · {1} songs found"
+  },
+  "tv.music.search.resultsTitle": {
+    "zh-CN": "搜索：{0}",
+    "zh-TW": "搜尋：{0}",
+    "zh-HK": "搜尋：{0}",
+    "en-US": "Search: {0}",
+    "en-GB": "Search: {0}"
+  },
+  "tv.music.now.open": {
+    "zh-CN": "打开正在播放 ›",
+    "zh-TW": "開啟正在播放 ›",
+    "zh-HK": "開啟正在播放 ›",
+    "en-US": "Open Now Playing ›",
+    "en-GB": "Open Now Playing ›"
+  },
+  "tv.music.now.accessible": {
+    "zh-CN": "正在播放：{0}，打开播放页",
+    "zh-TW": "正在播放：{0}，開啟播放頁",
+    "zh-HK": "正在播放：{0}，開啟播放頁",
+    "en-US": "Now playing: {0}. Open Now Playing",
+    "en-GB": "Now playing: {0}. Open Now Playing"
+  },
+  "tv.music.now.paused": {
+    "zh-CN": "已暂停",
+    "zh-TW": "已暫停",
+    "zh-HK": "已暫停",
+    "en-US": "Paused",
+    "en-GB": "Paused"
+  },
+  "tv.music.now.playing": {
+    "zh-CN": "正在播放",
+    "zh-TW": "正在播放",
+    "zh-HK": "正在播放",
+    "en-US": "Now playing",
+    "en-GB": "Now playing"
+  },
+  "tv.music.now.buffering": {
+    "zh-CN": "正在缓冲…",
+    "zh-TW": "正在緩衝…",
+    "zh-HK": "正在緩衝…",
+    "en-US": "Buffering…",
+    "en-GB": "Buffering…"
+  },
+  "tv.music.now.idle": {
+    "zh-CN": "未在播放",
+    "zh-TW": "未在播放",
+    "zh-HK": "未在播放",
+    "en-US": "Not playing",
+    "en-GB": "Not playing"
+  },
+  "tv.music.now.unknown": {
+    "zh-CN": "正在同步状态…",
+    "zh-TW": "正在同步狀態…",
+    "zh-HK": "正在同步狀態…",
+    "en-US": "Syncing state…",
+    "en-GB": "Syncing state…"
+  },
+  "tv.music.now.disconnected": {
+    "zh-CN": "与网易云的连接已断开 · 状态可能已过期",
+    "zh-TW": "與網易雲的連線已中斷 · 狀態可能已過期",
+    "zh-HK": "與網易雲的連線已中斷 · 狀態可能已過期",
+    "en-US": "Disconnected from NetEase · This state may be out of date",
+    "en-GB": "Disconnected from NetEase · This state may be out of date"
+  },
+  "tv.music.now.noTrack": {
+    "zh-CN": "网易云当前没有可控制的歌曲",
+    "zh-TW": "網易雲目前沒有可控制的歌曲",
+    "zh-HK": "網易雲目前沒有可控制的歌曲",
+    "en-US": "NetEase has no song to control",
+    "en-GB": "NetEase has no song to control"
+  },
+  "tv.music.now.none": {
+    "zh-CN": "还没有播放",
+    "zh-TW": "還沒有播放",
+    "zh-HK": "還沒有播放",
+    "en-US": "Nothing playing yet",
+    "en-GB": "Nothing playing yet"
+  },
+  "tv.music.now.source": {
+    "zh-CN": "来源：{0}",
+    "zh-TW": "來源：{0}",
+    "zh-HK": "來源：{0}",
+    "en-US": "Source: {0}",
+    "en-GB": "Source: {0}"
+  },
+  "tv.music.now.hint": {
+    "zh-CN": "↑ 进度条：← → 调整并 OK 确认 · ↓ 打开播放队列 · Back 返回 · 媒体键随时可用",
+    "zh-TW": "↑ 進度條：← → 調整並 OK 確認 · ↓ 開啟播放佇列 · Back 返回 · 媒體鍵隨時可用",
+    "en-US": "Up: seek bar (Left / Right to adjust, OK to confirm) · Down opens queue · Back returns · Media keys always work",
+    "en-GB": "Up: seek bar (Left / Right to adjust, OK to confirm) · Down opens queue · Back returns · Media keys always work",
+    "zh-HK": "↑ 進度條：← → 調整並 OK 確認 · ↓ 開啟播放佇列 · Back 返回 · 媒體鍵隨時可用"
+  },
+  "tv.music.control.previous": {
+    "zh-CN": "上一首",
+    "zh-TW": "上一首",
+    "zh-HK": "上一首",
+    "en-US": "Previous",
+    "en-GB": "Previous"
+  },
+  "tv.music.control.pause": {
+    "zh-CN": "暂停",
+    "zh-TW": "暫停",
+    "zh-HK": "暫停",
+    "en-US": "Pause",
+    "en-GB": "Pause"
+  },
+  "tv.music.control.play": {
+    "zh-CN": "播放",
+    "zh-TW": "播放",
+    "zh-HK": "播放",
+    "en-US": "Play",
+    "en-GB": "Play"
+  },
+  "tv.music.control.next": {
+    "zh-CN": "下一首",
+    "zh-TW": "下一首",
+    "zh-HK": "下一首",
+    "en-US": "Next",
+    "en-GB": "Next"
+  },
+  "tv.music.control.queue": {
+    "zh-CN": "播放队列",
+    "zh-TW": "播放佇列",
+    "zh-HK": "播放佇列",
+    "en-US": "Queue",
+    "en-GB": "Queue"
+  },
+  "tv.music.control.playPause": {
+    "zh-CN": "播放或暂停",
+    "zh-TW": "播放或暫停",
+    "zh-HK": "播放或暫停",
+    "en-US": "Play or pause",
+    "en-GB": "Play or pause"
+  },
+  "tv.music.queue.title": {
+    "zh-CN": "播放队列",
+    "zh-TW": "播放佇列",
+    "zh-HK": "播放佇列",
+    "en-US": "Play queue",
+    "en-GB": "Play queue"
+  },
+  "tv.music.queue.titleWithCount": {
+    "zh-CN": "播放队列 · 共 {0} 首",
+    "zh-TW": "播放佇列 · 共 {0} 首",
+    "zh-HK": "播放佇列 · 共 {0} 首",
+    "en-US": "Play queue · {0} songs",
+    "en-GB": "Play queue · {0} songs"
+  },
+  "tv.music.queue.counter": {
+    "zh-CN": "队列 {0} / {1}",
+    "zh-TW": "佇列 {0} / {1}",
+    "zh-HK": "佇列 {0} / {1}",
+    "en-US": "Queue {0} of {1}",
+    "en-GB": "Queue {0} of {1}"
+  },
+  "tv.music.queue.item": {
+    "zh-CN": "{0}，{1}",
+    "zh-TW": "{0}，{1}",
+    "zh-HK": "{0}，{1}",
+    "en-US": "{0}, by {1}",
+    "en-GB": "{0}, by {1}"
+  },
+  "tv.music.playingTarget": {
+    "zh-CN": "正在请网易云播放《{0}》…",
+    "zh-TW": "正在請網易雲播放《{0}》…",
+    "zh-HK": "正在請網易雲播放《{0}》…",
+    "en-US": "Asking NetEase to play {0}…",
+    "en-GB": "Asking NetEase to play {0}…"
+  },
+  "tv.music.play.failed": {
+    "zh-CN": "《{0}》未能开始播放",
+    "zh-TW": "《{0}》未能開始播放",
+    "zh-HK": "《{0}》未能開始播放",
+    "en-US": "{0} could not start playing",
+    "en-GB": "{0} could not start playing"
+  },
+  "tv.music.mini.accessible": {
+    "zh-CN": "正在播放信息：{0}，{1}，{2}。点击打开播放页",
+    "zh-TW": "正在播放資訊：{0}，{1}，{2}。點擊開啟播放頁",
+    "zh-HK": "正在播放資訊：{0}，{1}，{2}。點擊開啟播放頁",
+    "en-US": "Playback: {0}, {1}, {2}. Click to open Now Playing",
+    "en-GB": "Playback: {0}, {1}, {2}. Click to open Now Playing"
+  },
+  "tv.music.mini.openHint": {
+    "zh-CN": "点击打开正在播放",
+    "zh-TW": "點擊開啟正在播放",
+    "zh-HK": "點擊開啟正在播放",
+    "en-US": "Click to open Now Playing",
+    "en-GB": "Click to open Now Playing"
+  },
+  "tv.music.mini.playing": {
+    "zh-CN": "正在播放",
+    "zh-TW": "正在播放",
+    "zh-HK": "正在播放",
+    "en-US": "Playing",
+    "en-GB": "Playing"
+  },
+  "tv.music.mini.buffering": {
+    "zh-CN": "正在切换…",
+    "zh-TW": "正在切換…",
+    "zh-HK": "正在切換…",
+    "en-US": "Switching…",
+    "en-GB": "Switching…"
+  },
+  "tv.music.mini.paused": {
+    "zh-CN": "已暂停",
+    "zh-TW": "已暫停",
+    "zh-HK": "已暫停",
+    "en-US": "Paused",
+    "en-GB": "Paused"
+  },
+  "tv.music.mini.pausedForVideo": {
+    "zh-CN": "已为本地视频暂停 · 按播放继续",
+    "zh-TW": "已為本地影片暫停 · 按播放繼續",
+    "zh-HK": "已為本地影片暫停 · 按播放繼續",
+    "en-US": "Paused for local video · Press Play to resume",
+    "en-GB": "Paused for local video · Press Play to resume"
+  },
+  "tv.music.mini.disconnected": {
+    "zh-CN": "连接断开 · 状态可能已过期",
+    "zh-TW": "連線中斷 · 狀態可能已過期",
+    "zh-HK": "連線中斷 · 狀態可能已過期",
+    "en-US": "Disconnected · State may be stale",
+    "en-GB": "Disconnected · State may be stale"
+  },
+  "tv.music.mini.syncing": {
+    "zh-CN": "正在同步…",
+    "zh-TW": "正在同步…",
+    "zh-HK": "正在同步…",
+    "en-US": "Syncing…",
+    "en-GB": "Syncing…"
+  },
+  "tv.music.coordinator.unavailable": {
+    "zh-CN": "无法确认网易云状态：本地视频仍会播放，请留意两路声音。",
+    "zh-TW": "無法確認網易雲狀態：本地影片仍會播放，請留意兩路聲音。",
+    "zh-HK": "無法確認網易雲狀態：本地影片仍會播放，請留意兩路聲音。",
+    "en-US": "Cannot check NetEase state. Local video will still play; check for overlapping audio.",
+    "en-GB": "Cannot check NetEase state. Local video will still play; check for overlapping audio."
+  },
+  "tv.music.coordinator.failed": {
+    "zh-CN": "未能暂停网易云音乐：本地视频仍会播放，请留意两路声音。",
+    "zh-TW": "未能暫停網易雲音樂：本地影片仍會播放，請留意兩路聲音。",
+    "zh-HK": "未能暫停網易雲音樂：本地影片仍會播放，請留意兩路聲音。",
+    "en-US": "Could not pause NetEase. Local video will still play; check for overlapping audio.",
+    "en-GB": "Could not pause NetEase. Local video will still play; check for overlapping audio."
+  },
+  "tv.music.action.playAll": {
+    "zh-CN": "播放全部",
+    "zh-TW": "播放全部",
+    "en-US": "Play all",
+    "en-GB": "Play all",
+    "zh-HK": "播放全部"
+  },
+  "tv.music.action.playLoaded": {
+    "zh-CN": "播放已加载的歌曲",
+    "zh-TW": "播放已載入的歌曲",
+    "en-US": "Play loaded results",
+    "en-GB": "Play loaded results",
+    "zh-HK": "播放已載入的歌曲"
+  },
+  "tv.music.action.loadEarlier": {
+    "zh-CN": "加载更早的歌曲",
+    "zh-TW": "載入較早的歌曲",
+    "en-US": "Load earlier songs",
+    "en-GB": "Load earlier songs",
+    "zh-HK": "載入較早的歌曲"
+  },
+  "tv.music.track.playing": {
+    "zh-CN": "正在播放",
+    "zh-TW": "正在播放",
+    "en-US": "NOW PLAYING",
+    "en-GB": "Now playing",
+    "zh-HK": "NOW PLAYING"
+  },
+  "tv.music.playlist.filter.all": {
+    "zh-CN": "全部 {0}",
+    "zh-TW": "全部 {0}",
+    "en-US": "All {0}",
+    "en-GB": "All {0}",
+    "zh-HK": "全部 {0}"
+  },
+  "tv.music.playlist.filter.created": {
+    "zh-CN": "我创建的 {0}",
+    "zh-TW": "我建立的 {0}",
+    "en-US": "Created {0}",
+    "en-GB": "Created {0}",
+    "zh-HK": "我建立的 {0}"
+  },
+  "tv.music.playlist.filter.subscribed": {
+    "zh-CN": "我收藏的 {0}",
+    "zh-TW": "我收藏的 {0}",
+    "en-US": "Saved {0}",
+    "en-GB": "Saved {0}",
+    "zh-HK": "我收藏的 {0}"
+  },
+  "tv.music.playlist.filterLabel": {
+    "zh-CN": "筛选歌单",
+    "zh-TW": "篩選歌單",
+    "en-US": "Filter playlists",
+    "en-GB": "Filter playlists",
+    "zh-HK": "篩選歌單"
+  },
+  "tv.music.playlist.filter.empty": {
+    "zh-CN": "这一类歌单暂时没有内容",
+    "zh-TW": "這一類歌單暫時沒有內容",
+    "en-US": "No playlists in this filter",
+    "en-GB": "No playlists in this filter",
+    "zh-HK": "這一類歌單暫時沒有內容"
+  },
+  "tv.music.control.mode": {
+    "zh-CN": "播放模式",
+    "zh-TW": "播放模式",
+    "en-US": "Play mode",
+    "en-GB": "Play mode",
+    "zh-HK": "播放模式"
+  },
+  "tv.music.control.like": {
+    "zh-CN": "喜欢",
+    "zh-TW": "喜歡",
+    "en-US": "Like",
+    "en-GB": "Like",
+    "zh-HK": "喜歡"
+  },
+  "tv.music.control.liked": {
+    "zh-CN": "已喜欢",
+    "zh-TW": "已喜歡",
+    "en-US": "Liked",
+    "en-GB": "Liked",
+    "zh-HK": "已喜歡"
+  },
+  "tv.music.like.accessible": {
+    "zh-CN": "喜欢《{0}》，当前{1}",
+    "zh-TW": "喜歡《{0}》，目前{1}",
+    "en-US": "Like {0}, currently {1}",
+    "en-GB": "Like {0}, currently {1}",
+    "zh-HK": "喜歡《{0}》，目前{1}"
+  },
+  "tv.music.like.yes": {
+    "zh-CN": "已喜欢",
+    "zh-TW": "已喜歡",
+    "en-US": "liked",
+    "en-GB": "liked",
+    "zh-HK": "已喜歡"
+  },
+  "tv.music.like.no": {
+    "zh-CN": "未喜欢",
+    "zh-TW": "未喜歡",
+    "en-US": "not liked",
+    "en-GB": "not liked",
+    "zh-HK": "未喜歡"
+  },
+  "tv.music.control.lyrics": {
+    "zh-CN": "歌词",
+    "zh-TW": "歌詞",
+    "en-US": "Lyrics",
+    "en-GB": "Lyrics",
+    "zh-HK": "歌詞"
+  },
+  "tv.music.mode.accessible": {
+    "zh-CN": "播放模式：{0}",
+    "zh-TW": "播放模式：{0}",
+    "en-US": "Play mode: {0}",
+    "en-GB": "Play mode: {0}",
+    "zh-HK": "播放模式：{0}"
+  },
+  "tv.music.control.volumeDown": {
+    "zh-CN": "音量 −",
+    "zh-TW": "音量 −",
+    "en-US": "Volume −",
+    "en-GB": "Volume −",
+    "zh-HK": "音量 −"
+  },
+  "tv.music.control.volumeUp": {
+    "zh-CN": "音量 +",
+    "zh-TW": "音量 +",
+    "en-US": "Volume +",
+    "en-GB": "Volume +",
+    "zh-HK": "音量 +"
+  },
+  "tv.music.control.seek": {
+    "zh-CN": "播放进度",
+    "zh-TW": "播放進度",
+    "en-US": "Playback progress",
+    "en-GB": "Playback progress",
+    "zh-HK": "播放進度"
+  },
+  "tv.music.seek.hint": {
+    "zh-CN": "← → 每次调整 5 秒 · OK 确认跳转",
+    "zh-TW": "← → 每次調整 5 秒 · OK 確認跳轉",
+    "en-US": "Left / Right adjusts by 5 seconds · OK to seek",
+    "en-GB": "Left / Right adjusts by 5 seconds · OK to seek",
+    "zh-HK": "← → 每次調整 5 秒 · OK 確認跳轉"
+  },
+  "tv.music.seek.idle": {
+    "zh-CN": "当前进度",
+    "zh-TW": "目前進度",
+    "en-US": "Current position",
+    "en-GB": "Current position",
+    "zh-HK": "目前進度"
+  },
+  "tv.music.seek.accessible": {
+    "zh-CN": "播放进度 {0} / {1}，按左右键调整，OK 确认",
+    "zh-TW": "播放進度 {0} / {1}，按左右鍵調整，OK 確認",
+    "en-US": "Playback {0} of {1}; Left or Right to adjust, OK to seek",
+    "en-GB": "Playback {0} of {1}; Left or Right to adjust, OK to seek",
+    "zh-HK": "播放進度 {0} / {1}，按左右鍵調整，OK 確認"
+  },
+  "tv.music.mode.playCycle": {
+    "zh-CN": "列表循环",
+    "zh-TW": "清單循環",
+    "en-US": "Repeat queue",
+    "en-GB": "Repeat queue",
+    "zh-HK": "清單循環"
+  },
+  "tv.music.mode.playOneCycle": {
+    "zh-CN": "单曲循环",
+    "zh-TW": "單曲循環",
+    "en-US": "Repeat one",
+    "en-GB": "Repeat one",
+    "zh-HK": "單曲循環"
+  },
+  "tv.music.mode.playRandom": {
+    "zh-CN": "随机播放",
+    "zh-TW": "隨機播放",
+    "en-US": "Shuffle",
+    "en-GB": "Shuffle",
+    "zh-HK": "隨機播放"
+  },
+  "tv.music.mode.playOrder": {
+    "zh-CN": "顺序播放",
+    "zh-TW": "順序播放",
+    "en-US": "Play in order",
+    "en-GB": "Play in order",
+    "zh-HK": "順序播放"
+  },
+  "tv.music.mode.unsupported": {
+    "zh-CN": "当前模式不受支持",
+    "zh-TW": "目前模式不受支援",
+    "en-US": "Unsupported mode",
+    "en-GB": "Unsupported mode",
+    "zh-HK": "目前模式不受支援"
+  },
+  "tv.music.volume.readout": {
+    "zh-CN": "音量 {0}%",
+    "zh-TW": "音量 {0}%",
+    "en-US": "Volume {0}%",
+    "en-GB": "Volume {0}%",
+    "zh-HK": "音量 {0}%"
+  },
+  "tv.music.volume.unknown": {
+    "zh-CN": "音量 —",
+    "zh-TW": "音量 —",
+    "en-US": "Volume —",
+    "en-GB": "Volume —",
+    "zh-HK": "音量 —"
+  },
+  "tv.music.volume.accessible": {
+    "zh-CN": "网易云应用内音量 {0}%",
+    "zh-TW": "網易雲應用內音量 {0}%",
+    "en-US": "NetEase app volume {0}%",
+    "en-GB": "NetEase app volume {0}%",
+    "zh-HK": "網易雲應用內音量 {0}%"
+  },
+  "tv.music.volume.hint": {
+    "zh-CN": "音量只调网易云应用内音量，不修改 Windows 系统音量",
+    "zh-TW": "音量只調網易雲應用內音量，不修改 Windows 系統音量",
+    "en-US": "Adjusts NetEase app volume only, not Windows system volume",
+    "en-GB": "Adjusts NetEase app volume only, not Windows system volume",
+    "zh-HK": "音量只調網易雲應用內音量，不修改 Windows 系統音量"
+  },
+  "tv.music.lyrics.label": {
+    "zh-CN": "歌词",
+    "zh-TW": "歌詞",
+    "en-US": "LYRICS",
+    "en-GB": "Lyrics",
+    "zh-HK": "歌詞"
+  },
+  "tv.music.lyrics.loading": {
+    "zh-CN": "正在从网易云获取歌词…",
+    "zh-TW": "正在從網易雲取得歌詞…",
+    "en-US": "Fetching lyrics from NetEase…",
+    "en-GB": "Fetching lyrics from NetEase…",
+    "zh-HK": "正在從網易雲取得歌詞…"
+  },
+  "tv.music.lyrics.unavailable": {
+    "zh-CN": "歌词暂时取不到 · 按「歌词」重试",
+    "zh-TW": "歌詞暫時取不到 · 按「歌詞」重試",
+    "en-US": "Lyrics unavailable · open Lyrics to retry",
+    "en-GB": "Lyrics unavailable · open Lyrics to retry",
+    "zh-HK": "歌詞暫時取不到 · 按「歌詞」重試"
+  },
+  "tv.music.lyrics.empty": {
+    "zh-CN": "这首歌没有可显示的歌词",
+    "zh-TW": "這首歌沒有可顯示的歌詞",
+    "en-US": "No lyrics to display for this song",
+    "en-GB": "No lyrics to display for this song",
+    "zh-HK": "這首歌沒有可顯示的歌詞"
+  },
+  "tv.music.lyrics.retry": {
+    "zh-CN": "正在重试歌词…",
+    "zh-TW": "正在重試歌詞…",
+    "en-US": "Retrying lyrics…",
+    "en-GB": "Retrying lyrics…",
+    "zh-HK": "正在重試歌詞…"
+  },
+  "tv.music.lyrics.footer": {
+    "zh-CN": "歌词随播放进度同步 · OK 重试 · Back 返回",
+    "zh-TW": "歌詞隨播放進度同步 · OK 重試 · Back 返回",
+    "en-US": "Lyrics follow playback · OK retries · Back closes",
+    "en-GB": "Lyrics follow playback · OK retries · Back closes",
+    "zh-HK": "歌詞隨播放進度同步 · OK 重試 · Back 返回"
+  },
+  "tv.music.lyrics.panelMeta": {
+    "zh-CN": "{0} · {1} · 歌词由网易云提供",
+    "zh-TW": "{0} · {1} · 歌詞由網易雲提供",
+    "en-US": "{0} · {1} · Lyrics by NetEase",
+    "en-GB": "{0} · {1} · Lyrics by NetEase",
+    "zh-HK": "{0} · {1} · 歌詞由網易雲提供"
+  },
+  "tv.music.lyrics.previewLabel": {
+    "zh-CN": "当前歌词 · 由网易云提供",
+    "zh-TW": "目前歌詞 · 由網易雲提供",
+    "en-US": "NOW PLAYING LYRIC · BY NETEASE",
+    "en-GB": "Now playing lyric · By NetEase",
+    "zh-HK": "目前歌詞 · 由網易雲提供"
+  },
+  "tv.music.queue.subtitle": {
+    "zh-CN": "正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 浏览 · Back 关闭",
+    "zh-TW": "正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 瀏覽 · Back 關閉",
+    "en-US": "Playing track {0} of {1} · Up / Down to browse · Back closes",
+    "en-GB": "Playing track {0} of {1} · Up / Down to browse · Back closes",
+    "zh-HK": "正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 瀏覽 · Back 關閉"
+  },
+  "tv.music.now.contextQueue": {
+    "zh-CN": "队列 {0} / {1}",
+    "zh-TW": "佇列 {0} / {1}",
+    "en-US": "Queue {0} / {1}",
+    "en-GB": "Queue {0} / {1}",
+    "zh-HK": "佇列 {0} / {1}"
   }
 }

@@ -1704,4 +1704,147 @@
   <data name="wpf.season.emptyLibrary" xml:space="preserve"><value>在「片库」中打开或添加媒体源后，这里会按播出季与更新星期整理你的作品。</value></data>
   <data name="wpf.season.openLibrary" xml:space="preserve"><value>前往片库</value></data>
   <data name="wpf.season.seasonSummary" xml:space="preserve"><value>共 {0} 部 · 按更新星期分组</value></data>
+  <data name="tv.nav.music" xml:space="preserve"><value>音乐</value></data>
+  <data name="tv.hint.music.hub" xml:space="preserve"><value>方向键选择 · OK 确认 · 媒体键随时控制</value></data>
+  <data name="tv.hint.music.nowPlaying" xml:space="preserve"><value>OK 选择 · Back 返回 · ↓ 打开播放队列</value></data>
+  <data name="tv.hint.music.search" xml:space="preserve"><value>遥控器选择按键 · 也可以直接用键盘输入 · Back 返回</value></data>
+  <data name="tv.hint.music.back" xml:space="preserve"><value>请稍候 · Back 取消并返回</value></data>
+  <data name="tv.hint.music.list" xml:space="preserve"><value>↑↓ 浏览 · OK 播放 · Back 返回</value></data>
+  <data name="tv.music.nav" xml:space="preserve"><value>音乐</value></data>
+  <data name="tv.music.nav.subtitle" xml:space="preserve"><value>来自网易云音乐</value></data>
+  <data name="tv.music.error.generic" xml:space="preserve"><value>操作没有成功，请稍后重试。</value></data>
+  <data name="tv.music.loading.hint" xml:space="preserve"><value>按 Back 可以取消并返回</value></data>
+  <data name="tv.music.action.retry" xml:space="preserve"><value>重试</value></data>
+  <data name="tv.music.action.back" xml:space="preserve"><value>返回</value></data>
+  <data name="tv.music.action.refresh" xml:space="preserve"><value>重新检测</value></data>
+  <data name="tv.music.action.loadMore" xml:space="preserve"><value>加载更多歌曲</value></data>
+  <data name="tv.music.action.loading" xml:space="preserve"><value>正在加载…</value></data>
+  <data name="tv.music.actionFailed" xml:space="preserve"><value>操作未能完成，请稍后重试。</value></data>
+  <data name="tv.music.notConnected" xml:space="preserve"><value>网易云桥接尚未连接，请保持网易云和 BetterNCM 插件运行。</value></data>
+  <data name="tv.music.noCurrent" xml:space="preserve"><value>网易云当前没有可控制的歌曲。</value></data>
+  <data name="tv.music.actionFailedHint" xml:space="preserve"><value>请查看网易云当前状态后重试。</value></data>
+  <data name="tv.music.offline.title" xml:space="preserve"><value>网易云还没有连上</value></data>
+  <data name="tv.music.offline.detail" xml:space="preserve"><value>请保持网易云音乐运行并已登录。MiruPlay 只在本机回环地址连接，不需要配对码。</value></data>
+  <data name="tv.music.offline.step1" xml:space="preserve"><value>1. 确认已安装并启用 BetterNCM 和 MiruPlay Bridge 插件。</value></data>
+  <data name="tv.music.offline.step2" xml:space="preserve"><value>2. 如果刚刚重启网易云，请稍等片刻，插件会自动重新连接。</value></data>
+  <data name="tv.music.offline.step3" xml:space="preserve"><value>3. 仍未连接时，请先在 BetterNCM 中启用插件，再启动 MiruPlay 大屏。</value></data>
+  <data name="tv.music.offline.order" xml:space="preserve"><value>连接顺序：先打开 MiruPlay 大屏，再打开或重启网易云。插件会自动重连；无需扫码、额外登录或输入令牌。</value></data>
+  <data name="tv.music.hub.privacy" xml:space="preserve"><value>仅限本机回环：语义控制与只读目录。不向 MiruPlay 发送账号凭据、令牌、真实歌曲地址或音频流；网易云继续负责解码和声音输出。喜欢只切换当前账号的喜欢状态，不提供歌单编辑。</value></data>
+  <data name="tv.music.bridge.startFailed" xml:space="preserve"><value>无法启动本机网易云桥接，请检查 9979 端口是否被占用。</value></data>
+  <data name="tv.music.hub.connected" xml:space="preserve"><value>已连接网易云 · 播放由网易云引擎负责</value></data>
+  <data name="tv.music.hub.handshake" xml:space="preserve"><value>正在握手…</value></data>
+  <data name="tv.music.hub.faulted" xml:space="preserve"><value>桥接服务未能启动，请返回后重试</value></data>
+  <data name="tv.music.hub.waiting" xml:space="preserve"><value>等待 BetterNCM 插件连接…</value></data>
+  <data name="tv.music.offline.orderShort" xml:space="preserve"><value>检查插件与连接</value></data>
+  <data name="tv.music.daily.eyebrow" xml:space="preserve"><value>网易云 · 每日推荐</value></data>
+  <data name="tv.music.daily.title" xml:space="preserve"><value>每日推荐</value></data>
+  <data name="tv.music.daily.subtitle" xml:space="preserve"><value>来自你的网易云账号 · 选一首歌，把整份推荐交给网易云播放</value></data>
+  <data name="tv.music.daily.count" xml:space="preserve"><value>共 {0} 首 · 播放顺序以网易云实际队列为准</value></data>
+  <data name="tv.music.daily.loading" xml:space="preserve"><value>正在读取每日推荐…</value></data>
+  <data name="tv.music.empty" xml:space="preserve"><value>这里暂时没有可显示的歌曲。</value></data>
+  <data name="tv.music.track.accessible" xml:space="preserve"><value>第 {0} 首，{1}，{2}</value></data>
+  <data name="tv.music.playlists.title" xml:space="preserve"><value>我的歌单</value></data>
+  <data name="tv.music.playlists.subtitle" xml:space="preserve"><value>来自你的网易云账号 · 可按创建或收藏筛选</value></data>
+  <data name="tv.music.playlists.loading" xml:space="preserve"><value>正在读取歌单…</value></data>
+  <data name="tv.music.playlists.count" xml:space="preserve"><value>共 {0} 个歌单 · 包含你创建与收藏的歌单</value></data>
+  <data name="tv.music.playlists.empty" xml:space="preserve"><value>还没有可显示的歌单。</value></data>
+  <data name="tv.music.playlist.meta" xml:space="preserve"><value>{0} 首 · {1}</value></data>
+  <data name="tv.music.playlist.created" xml:space="preserve"><value>我创建的</value></data>
+  <data name="tv.music.playlist.subscribed" xml:space="preserve"><value>我收藏的</value></data>
+  <data name="tv.music.playlist.accessible" xml:space="preserve"><value>{0}，{1} 首</value></data>
+  <data name="tv.music.playlist.fallback" xml:space="preserve"><value>歌单</value></data>
+  <data name="tv.music.playlist.loading" xml:space="preserve"><value>正在读取《{0}》…</value></data>
+  <data name="tv.music.playlist.empty" xml:space="preserve"><value>这个歌单里暂时没有可显示的歌曲。</value></data>
+  <data name="tv.music.detail.subtitle" xml:space="preserve"><value>由 {0} 创建 · 已载入 {1} / {2} 首</value></data>
+  <data name="tv.music.playlist.creatorUnknown" xml:space="preserve"><value>网易云用户</value></data>
+  <data name="tv.music.search.title" xml:space="preserve"><value>搜索歌曲</value></data>
+  <data name="tv.music.search.subtitle" xml:space="preserve"><value>只读搜索网易云曲库 · 支持英文、数字与空格</value></data>
+  <data name="tv.music.search.placeholder" xml:space="preserve"><value>输入歌名、歌手或关键词</value></data>
+  <data name="tv.music.search.key" xml:space="preserve"><value>输入 {0}</value></data>
+  <data name="tv.music.search.space" xml:space="preserve"><value>空格</value></data>
+  <data name="tv.music.search.backspace" xml:space="preserve"><value>退格</value></data>
+  <data name="tv.music.search.clear" xml:space="preserve"><value>清空</value></data>
+  <data name="tv.music.search.submit" xml:space="preserve"><value>搜索</value></data>
+  <data name="tv.music.search.help" xml:space="preserve"><value>用遥控器选择按键，或直接用键盘输入。首次显示 30 条结果，可以继续加载；点歌时会使用已加载的结果作为播放队列。</value></data>
+  <data name="tv.music.search.loading" xml:space="preserve"><value>正在搜索“{0}”…</value></data>
+  <data name="tv.music.search.needQuery" xml:space="preserve"><value>请先输入要搜索的关键词。</value></data>
+  <data name="tv.music.search.noResults" xml:space="preserve"><value>没有找到匹配的歌曲 · 试试更短的关键词</value></data>
+  <data name="tv.music.search.results" xml:space="preserve"><value>“{0}” · 找到 {1} 首</value></data>
+  <data name="tv.music.search.resultsTitle" xml:space="preserve"><value>搜索：{0}</value></data>
+  <data name="tv.music.now.open" xml:space="preserve"><value>打开正在播放 ›</value></data>
+  <data name="tv.music.now.accessible" xml:space="preserve"><value>正在播放：{0}，打开播放页</value></data>
+  <data name="tv.music.now.paused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="tv.music.now.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.now.buffering" xml:space="preserve"><value>正在缓冲…</value></data>
+  <data name="tv.music.now.idle" xml:space="preserve"><value>未在播放</value></data>
+  <data name="tv.music.now.unknown" xml:space="preserve"><value>正在同步状态…</value></data>
+  <data name="tv.music.now.disconnected" xml:space="preserve"><value>与网易云的连接已断开 · 状态可能已过期</value></data>
+  <data name="tv.music.now.noTrack" xml:space="preserve"><value>网易云当前没有可控制的歌曲</value></data>
+  <data name="tv.music.now.none" xml:space="preserve"><value>还没有播放</value></data>
+  <data name="tv.music.now.source" xml:space="preserve"><value>来源：{0}</value></data>
+  <data name="tv.music.now.hint" xml:space="preserve"><value>↑ 进度条：← → 调整并 OK 确认 · ↓ 打开播放队列 · Back 返回 · 媒体键随时可用</value></data>
+  <data name="tv.music.control.previous" xml:space="preserve"><value>上一首</value></data>
+  <data name="tv.music.control.pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="tv.music.control.play" xml:space="preserve"><value>播放</value></data>
+  <data name="tv.music.control.next" xml:space="preserve"><value>下一首</value></data>
+  <data name="tv.music.control.queue" xml:space="preserve"><value>播放队列</value></data>
+  <data name="tv.music.control.playPause" xml:space="preserve"><value>播放或暂停</value></data>
+  <data name="tv.music.queue.title" xml:space="preserve"><value>播放队列</value></data>
+  <data name="tv.music.queue.titleWithCount" xml:space="preserve"><value>播放队列 · 共 {0} 首</value></data>
+  <data name="tv.music.queue.counter" xml:space="preserve"><value>队列 {0} / {1}</value></data>
+  <data name="tv.music.queue.item" xml:space="preserve"><value>{0}，{1}</value></data>
+  <data name="tv.music.playingTarget" xml:space="preserve"><value>正在请网易云播放《{0}》…</value></data>
+  <data name="tv.music.play.failed" xml:space="preserve"><value>《{0}》未能开始播放</value></data>
+  <data name="tv.music.mini.accessible" xml:space="preserve"><value>正在播放信息：{0}，{1}，{2}。点击打开播放页</value></data>
+  <data name="tv.music.mini.openHint" xml:space="preserve"><value>点击打开正在播放</value></data>
+  <data name="tv.music.mini.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.mini.buffering" xml:space="preserve"><value>正在切换…</value></data>
+  <data name="tv.music.mini.paused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="tv.music.mini.pausedForVideo" xml:space="preserve"><value>已为本地视频暂停 · 按播放继续</value></data>
+  <data name="tv.music.mini.disconnected" xml:space="preserve"><value>连接断开 · 状态可能已过期</value></data>
+  <data name="tv.music.mini.syncing" xml:space="preserve"><value>正在同步…</value></data>
+  <data name="tv.music.coordinator.unavailable" xml:space="preserve"><value>无法确认网易云状态：本地视频仍会播放，请留意两路声音。</value></data>
+  <data name="tv.music.coordinator.failed" xml:space="preserve"><value>未能暂停网易云音乐：本地视频仍会播放，请留意两路声音。</value></data>
+  <data name="tv.music.action.playAll" xml:space="preserve"><value>播放全部</value></data>
+  <data name="tv.music.action.playLoaded" xml:space="preserve"><value>播放已加载的歌曲</value></data>
+  <data name="tv.music.action.loadEarlier" xml:space="preserve"><value>加载更早的歌曲</value></data>
+  <data name="tv.music.track.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.playlist.filter.all" xml:space="preserve"><value>全部 {0}</value></data>
+  <data name="tv.music.playlist.filter.created" xml:space="preserve"><value>我创建的 {0}</value></data>
+  <data name="tv.music.playlist.filter.subscribed" xml:space="preserve"><value>我收藏的 {0}</value></data>
+  <data name="tv.music.playlist.filterLabel" xml:space="preserve"><value>筛选歌单</value></data>
+  <data name="tv.music.playlist.filter.empty" xml:space="preserve"><value>这一类歌单暂时没有内容</value></data>
+  <data name="tv.music.control.mode" xml:space="preserve"><value>播放模式</value></data>
+  <data name="tv.music.control.like" xml:space="preserve"><value>喜欢</value></data>
+  <data name="tv.music.control.liked" xml:space="preserve"><value>已喜欢</value></data>
+  <data name="tv.music.like.accessible" xml:space="preserve"><value>喜欢《{0}》，当前{1}</value></data>
+  <data name="tv.music.like.yes" xml:space="preserve"><value>已喜欢</value></data>
+  <data name="tv.music.like.no" xml:space="preserve"><value>未喜欢</value></data>
+  <data name="tv.music.control.lyrics" xml:space="preserve"><value>歌词</value></data>
+  <data name="tv.music.mode.accessible" xml:space="preserve"><value>播放模式：{0}</value></data>
+  <data name="tv.music.control.volumeDown" xml:space="preserve"><value>音量 −</value></data>
+  <data name="tv.music.control.volumeUp" xml:space="preserve"><value>音量 +</value></data>
+  <data name="tv.music.control.seek" xml:space="preserve"><value>播放进度</value></data>
+  <data name="tv.music.seek.hint" xml:space="preserve"><value>← → 每次调整 5 秒 · OK 确认跳转</value></data>
+  <data name="tv.music.seek.idle" xml:space="preserve"><value>当前进度</value></data>
+  <data name="tv.music.seek.accessible" xml:space="preserve"><value>播放进度 {0} / {1}，按左右键调整，OK 确认</value></data>
+  <data name="tv.music.mode.playCycle" xml:space="preserve"><value>列表循环</value></data>
+  <data name="tv.music.mode.playOneCycle" xml:space="preserve"><value>单曲循环</value></data>
+  <data name="tv.music.mode.playRandom" xml:space="preserve"><value>随机播放</value></data>
+  <data name="tv.music.mode.playOrder" xml:space="preserve"><value>顺序播放</value></data>
+  <data name="tv.music.mode.unsupported" xml:space="preserve"><value>当前模式不受支持</value></data>
+  <data name="tv.music.volume.readout" xml:space="preserve"><value>音量 {0}%</value></data>
+  <data name="tv.music.volume.unknown" xml:space="preserve"><value>音量 —</value></data>
+  <data name="tv.music.volume.accessible" xml:space="preserve"><value>网易云应用内音量 {0}%</value></data>
+  <data name="tv.music.volume.hint" xml:space="preserve"><value>音量只调网易云应用内音量，不修改 Windows 系统音量</value></data>
+  <data name="tv.music.lyrics.label" xml:space="preserve"><value>歌词</value></data>
+  <data name="tv.music.lyrics.loading" xml:space="preserve"><value>正在从网易云获取歌词…</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌词暂时取不到 · 按「歌词」重试</value></data>
+  <data name="tv.music.lyrics.empty" xml:space="preserve"><value>这首歌没有可显示的歌词</value></data>
+  <data name="tv.music.lyrics.retry" xml:space="preserve"><value>正在重试歌词…</value></data>
+  <data name="tv.music.lyrics.footer" xml:space="preserve"><value>歌词随播放进度同步 · OK 重试 · Back 返回</value></data>
+  <data name="tv.music.lyrics.panelMeta" xml:space="preserve"><value>{0} · {1} · 歌词由网易云提供</value></data>
+  <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>当前歌词 · 由网易云提供</value></data>
+  <data name="tv.music.queue.subtitle" xml:space="preserve"><value>正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 浏览 · Back 关闭</value></data>
+  <data name="tv.music.now.contextQueue" xml:space="preserve"><value>队列 {0} / {1}</value></data>
 </root>

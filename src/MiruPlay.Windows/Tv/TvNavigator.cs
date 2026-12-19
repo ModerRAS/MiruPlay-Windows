@@ -7,6 +7,7 @@ public enum TvScreenId
     Season,
     Search,
     Settings,
+    Music,
     Detail,
     Player,
 }
