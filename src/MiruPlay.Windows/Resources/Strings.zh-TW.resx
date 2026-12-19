@@ -1704,4 +1704,147 @@
   <data name="wpf.season.emptyLibrary" xml:space="preserve"><value>在「片庫」中開啟或新增媒體來源後，這裡會依播出季與更新星期整理你的作品。</value></data>
   <data name="wpf.season.openLibrary" xml:space="preserve"><value>前往片庫</value></data>
   <data name="wpf.season.seasonSummary" xml:space="preserve"><value>共 {0} 部 · 依更新星期分組</value></data>
+  <data name="tv.nav.music" xml:space="preserve"><value>音樂</value></data>
+  <data name="tv.hint.music.hub" xml:space="preserve"><value>方向鍵選擇 · OK 確認 · 媒體鍵隨時控制</value></data>
+  <data name="tv.hint.music.nowPlaying" xml:space="preserve"><value>OK 選擇 · Back 返回 · ↓ 開啟播放佇列</value></data>
+  <data name="tv.hint.music.search" xml:space="preserve"><value>遙控器選擇按鍵 · 也可以直接用鍵盤輸入 · Back 返回</value></data>
+  <data name="tv.hint.music.back" xml:space="preserve"><value>請稍候 · Back 取消並返回</value></data>
+  <data name="tv.hint.music.list" xml:space="preserve"><value>↑↓ 瀏覽 · OK 播放 · Back 返回</value></data>
+  <data name="tv.music.nav" xml:space="preserve"><value>音樂</value></data>
+  <data name="tv.music.nav.subtitle" xml:space="preserve"><value>來自網易雲音樂</value></data>
+  <data name="tv.music.error.generic" xml:space="preserve"><value>操作沒有成功，請稍後重試。</value></data>
+  <data name="tv.music.loading.hint" xml:space="preserve"><value>按 Back 可以取消並返回</value></data>
+  <data name="tv.music.action.retry" xml:space="preserve"><value>重試</value></data>
+  <data name="tv.music.action.back" xml:space="preserve"><value>返回</value></data>
+  <data name="tv.music.action.refresh" xml:space="preserve"><value>重新檢測</value></data>
+  <data name="tv.music.action.loadMore" xml:space="preserve"><value>載入更多歌曲</value></data>
+  <data name="tv.music.action.loading" xml:space="preserve"><value>正在載入…</value></data>
+  <data name="tv.music.actionFailed" xml:space="preserve"><value>操作未能完成，請稍後重試。</value></data>
+  <data name="tv.music.notConnected" xml:space="preserve"><value>網易雲橋接尚未連線，請保持網易雲和 BetterNCM 外掛運行。</value></data>
+  <data name="tv.music.noCurrent" xml:space="preserve"><value>網易雲目前沒有可控制的歌曲。</value></data>
+  <data name="tv.music.actionFailedHint" xml:space="preserve"><value>請查看網易雲目前狀態後重試。</value></data>
+  <data name="tv.music.offline.title" xml:space="preserve"><value>網易雲還沒有連上</value></data>
+  <data name="tv.music.offline.detail" xml:space="preserve"><value>請保持網易雲音樂運行並已登入。MiruPlay 只在本機回環位址連線，不需要配對碼。</value></data>
+  <data name="tv.music.offline.step1" xml:space="preserve"><value>1. 確認已安裝並啟用 BetterNCM 和 MiruPlay Bridge 外掛。</value></data>
+  <data name="tv.music.offline.step2" xml:space="preserve"><value>2. 如果剛剛重新啟動網易雲，請稍等片刻，外掛會自動重新連線。</value></data>
+  <data name="tv.music.offline.step3" xml:space="preserve"><value>3. 仍未連線時，請先在 BetterNCM 中啟用外掛，再啟動 MiruPlay 大屏。</value></data>
+  <data name="tv.music.offline.order" xml:space="preserve"><value>連線順序：先開啟 MiruPlay 大屏，再開啟或重新啟動網易雲。外掛會自動重連；無需掃碼、額外登入或輸入權杖。</value></data>
+  <data name="tv.music.hub.privacy" xml:space="preserve"><value>僅限本機回環：語意控制與唯讀目錄。不向 MiruPlay 傳送帳號憑證、權杖、真實歌曲位址或音訊串流；網易雲繼續負責解碼和聲音輸出。喜歡只切換目前帳號的喜歡狀態，不提供歌單編輯。</value></data>
+  <data name="tv.music.bridge.startFailed" xml:space="preserve"><value>無法啟動本機網易雲橋接，請檢查 9979 連接埠是否被佔用。</value></data>
+  <data name="tv.music.hub.connected" xml:space="preserve"><value>已連線網易雲 · 播放由網易雲引擎負責</value></data>
+  <data name="tv.music.hub.handshake" xml:space="preserve"><value>正在握手…</value></data>
+  <data name="tv.music.hub.faulted" xml:space="preserve"><value>橋接服務未能啟動，請返回後重試</value></data>
+  <data name="tv.music.hub.waiting" xml:space="preserve"><value>等待 BetterNCM 外掛連線…</value></data>
+  <data name="tv.music.offline.orderShort" xml:space="preserve"><value>檢查外掛與連線</value></data>
+  <data name="tv.music.daily.eyebrow" xml:space="preserve"><value>網易雲 · 每日推薦</value></data>
+  <data name="tv.music.daily.title" xml:space="preserve"><value>每日推薦</value></data>
+  <data name="tv.music.daily.subtitle" xml:space="preserve"><value>來自你的網易雲帳號 · 選一首歌，把整份推薦交給網易雲播放</value></data>
+  <data name="tv.music.daily.count" xml:space="preserve"><value>共 {0} 首 · 播放順序以網易雲實際佇列為準</value></data>
+  <data name="tv.music.daily.loading" xml:space="preserve"><value>正在讀取每日推薦…</value></data>
+  <data name="tv.music.empty" xml:space="preserve"><value>這裡暫時沒有可顯示的歌曲。</value></data>
+  <data name="tv.music.track.accessible" xml:space="preserve"><value>第 {0} 首，{1}，{2}</value></data>
+  <data name="tv.music.playlists.title" xml:space="preserve"><value>我的歌單</value></data>
+  <data name="tv.music.playlists.subtitle" xml:space="preserve"><value>來自你的網易雲帳號 · 可按建立或收藏篩選</value></data>
+  <data name="tv.music.playlists.loading" xml:space="preserve"><value>正在讀取歌單…</value></data>
+  <data name="tv.music.playlists.count" xml:space="preserve"><value>共 {0} 個歌單 · 包含你建立與收藏的歌單</value></data>
+  <data name="tv.music.playlists.empty" xml:space="preserve"><value>還沒有可顯示的歌單。</value></data>
+  <data name="tv.music.playlist.meta" xml:space="preserve"><value>{0} 首 · {1}</value></data>
+  <data name="tv.music.playlist.created" xml:space="preserve"><value>我建立的</value></data>
+  <data name="tv.music.playlist.subscribed" xml:space="preserve"><value>我收藏的</value></data>
+  <data name="tv.music.playlist.accessible" xml:space="preserve"><value>{0}，{1} 首</value></data>
+  <data name="tv.music.playlist.fallback" xml:space="preserve"><value>歌單</value></data>
+  <data name="tv.music.playlist.loading" xml:space="preserve"><value>正在讀取《{0}》…</value></data>
+  <data name="tv.music.playlist.empty" xml:space="preserve"><value>這個歌單裡暫時沒有可顯示的歌曲。</value></data>
+  <data name="tv.music.detail.subtitle" xml:space="preserve"><value>由 {0} 建立 · 已載入 {1} / {2} 首</value></data>
+  <data name="tv.music.playlist.creatorUnknown" xml:space="preserve"><value>網易雲使用者</value></data>
+  <data name="tv.music.search.title" xml:space="preserve"><value>搜尋歌曲</value></data>
+  <data name="tv.music.search.subtitle" xml:space="preserve"><value>唯讀搜尋網易雲曲庫 · 支援英文、數字與空格</value></data>
+  <data name="tv.music.search.placeholder" xml:space="preserve"><value>輸入歌名、歌手或關鍵詞</value></data>
+  <data name="tv.music.search.key" xml:space="preserve"><value>輸入 {0}</value></data>
+  <data name="tv.music.search.space" xml:space="preserve"><value>空格</value></data>
+  <data name="tv.music.search.backspace" xml:space="preserve"><value>退格</value></data>
+  <data name="tv.music.search.clear" xml:space="preserve"><value>清除</value></data>
+  <data name="tv.music.search.submit" xml:space="preserve"><value>搜尋</value></data>
+  <data name="tv.music.search.help" xml:space="preserve"><value>用遙控器選擇按鍵，或直接用鍵盤輸入。首次顯示 30 筆結果，可以繼續載入；點歌時會使用已載入的結果作為播放佇列。</value></data>
+  <data name="tv.music.search.loading" xml:space="preserve"><value>正在搜尋「{0}」…</value></data>
+  <data name="tv.music.search.needQuery" xml:space="preserve"><value>請先輸入要搜尋的關鍵詞。</value></data>
+  <data name="tv.music.search.noResults" xml:space="preserve"><value>沒有找到符合的歌曲 · 試試更短的關鍵詞</value></data>
+  <data name="tv.music.search.results" xml:space="preserve"><value>「{0}」 · 找到 {1} 首</value></data>
+  <data name="tv.music.search.resultsTitle" xml:space="preserve"><value>搜尋：{0}</value></data>
+  <data name="tv.music.now.open" xml:space="preserve"><value>開啟正在播放 ›</value></data>
+  <data name="tv.music.now.accessible" xml:space="preserve"><value>正在播放：{0}，開啟播放頁</value></data>
+  <data name="tv.music.now.paused" xml:space="preserve"><value>已暫停</value></data>
+  <data name="tv.music.now.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.now.buffering" xml:space="preserve"><value>正在緩衝…</value></data>
+  <data name="tv.music.now.idle" xml:space="preserve"><value>未在播放</value></data>
+  <data name="tv.music.now.unknown" xml:space="preserve"><value>正在同步狀態…</value></data>
+  <data name="tv.music.now.disconnected" xml:space="preserve"><value>與網易雲的連線已中斷 · 狀態可能已過期</value></data>
+  <data name="tv.music.now.noTrack" xml:space="preserve"><value>網易雲目前沒有可控制的歌曲</value></data>
+  <data name="tv.music.now.none" xml:space="preserve"><value>還沒有播放</value></data>
+  <data name="tv.music.now.source" xml:space="preserve"><value>來源：{0}</value></data>
+  <data name="tv.music.now.hint" xml:space="preserve"><value>↑ 進度條：← → 調整並 OK 確認 · ↓ 開啟播放佇列 · Back 返回 · 媒體鍵隨時可用</value></data>
+  <data name="tv.music.control.previous" xml:space="preserve"><value>上一首</value></data>
+  <data name="tv.music.control.pause" xml:space="preserve"><value>暫停</value></data>
+  <data name="tv.music.control.play" xml:space="preserve"><value>播放</value></data>
+  <data name="tv.music.control.next" xml:space="preserve"><value>下一首</value></data>
+  <data name="tv.music.control.queue" xml:space="preserve"><value>播放佇列</value></data>
+  <data name="tv.music.control.playPause" xml:space="preserve"><value>播放或暫停</value></data>
+  <data name="tv.music.queue.title" xml:space="preserve"><value>播放佇列</value></data>
+  <data name="tv.music.queue.titleWithCount" xml:space="preserve"><value>播放佇列 · 共 {0} 首</value></data>
+  <data name="tv.music.queue.counter" xml:space="preserve"><value>佇列 {0} / {1}</value></data>
+  <data name="tv.music.queue.item" xml:space="preserve"><value>{0}，{1}</value></data>
+  <data name="tv.music.playingTarget" xml:space="preserve"><value>正在請網易雲播放《{0}》…</value></data>
+  <data name="tv.music.play.failed" xml:space="preserve"><value>《{0}》未能開始播放</value></data>
+  <data name="tv.music.mini.accessible" xml:space="preserve"><value>正在播放資訊：{0}，{1}，{2}。點擊開啟播放頁</value></data>
+  <data name="tv.music.mini.openHint" xml:space="preserve"><value>點擊開啟正在播放</value></data>
+  <data name="tv.music.mini.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.mini.buffering" xml:space="preserve"><value>正在切換…</value></data>
+  <data name="tv.music.mini.paused" xml:space="preserve"><value>已暫停</value></data>
+  <data name="tv.music.mini.pausedForVideo" xml:space="preserve"><value>已為本地影片暫停 · 按播放繼續</value></data>
+  <data name="tv.music.mini.disconnected" xml:space="preserve"><value>連線中斷 · 狀態可能已過期</value></data>
+  <data name="tv.music.mini.syncing" xml:space="preserve"><value>正在同步…</value></data>
+  <data name="tv.music.coordinator.unavailable" xml:space="preserve"><value>無法確認網易雲狀態：本地影片仍會播放，請留意兩路聲音。</value></data>
+  <data name="tv.music.coordinator.failed" xml:space="preserve"><value>未能暫停網易雲音樂：本地影片仍會播放，請留意兩路聲音。</value></data>
+  <data name="tv.music.action.playAll" xml:space="preserve"><value>播放全部</value></data>
+  <data name="tv.music.action.playLoaded" xml:space="preserve"><value>播放已載入的歌曲</value></data>
+  <data name="tv.music.action.loadEarlier" xml:space="preserve"><value>載入較早的歌曲</value></data>
+  <data name="tv.music.track.playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="tv.music.playlist.filter.all" xml:space="preserve"><value>全部 {0}</value></data>
+  <data name="tv.music.playlist.filter.created" xml:space="preserve"><value>我建立的 {0}</value></data>
+  <data name="tv.music.playlist.filter.subscribed" xml:space="preserve"><value>我收藏的 {0}</value></data>
+  <data name="tv.music.playlist.filterLabel" xml:space="preserve"><value>篩選歌單</value></data>
+  <data name="tv.music.playlist.filter.empty" xml:space="preserve"><value>這一類歌單暫時沒有內容</value></data>
+  <data name="tv.music.control.mode" xml:space="preserve"><value>播放模式</value></data>
+  <data name="tv.music.control.like" xml:space="preserve"><value>喜歡</value></data>
+  <data name="tv.music.control.liked" xml:space="preserve"><value>已喜歡</value></data>
+  <data name="tv.music.like.accessible" xml:space="preserve"><value>喜歡《{0}》，目前{1}</value></data>
+  <data name="tv.music.like.yes" xml:space="preserve"><value>已喜歡</value></data>
+  <data name="tv.music.like.no" xml:space="preserve"><value>未喜歡</value></data>
+  <data name="tv.music.control.lyrics" xml:space="preserve"><value>歌詞</value></data>
+  <data name="tv.music.mode.accessible" xml:space="preserve"><value>播放模式：{0}</value></data>
+  <data name="tv.music.control.volumeDown" xml:space="preserve"><value>音量 −</value></data>
+  <data name="tv.music.control.volumeUp" xml:space="preserve"><value>音量 +</value></data>
+  <data name="tv.music.control.seek" xml:space="preserve"><value>播放進度</value></data>
+  <data name="tv.music.seek.hint" xml:space="preserve"><value>← → 每次調整 5 秒 · OK 確認跳轉</value></data>
+  <data name="tv.music.seek.idle" xml:space="preserve"><value>目前進度</value></data>
+  <data name="tv.music.seek.accessible" xml:space="preserve"><value>播放進度 {0} / {1}，按左右鍵調整，OK 確認</value></data>
+  <data name="tv.music.mode.playCycle" xml:space="preserve"><value>清單循環</value></data>
+  <data name="tv.music.mode.playOneCycle" xml:space="preserve"><value>單曲循環</value></data>
+  <data name="tv.music.mode.playRandom" xml:space="preserve"><value>隨機播放</value></data>
+  <data name="tv.music.mode.playOrder" xml:space="preserve"><value>順序播放</value></data>
+  <data name="tv.music.mode.unsupported" xml:space="preserve"><value>目前模式不受支援</value></data>
+  <data name="tv.music.volume.readout" xml:space="preserve"><value>音量 {0}%</value></data>
+  <data name="tv.music.volume.unknown" xml:space="preserve"><value>音量 —</value></data>
+  <data name="tv.music.volume.accessible" xml:space="preserve"><value>網易雲應用內音量 {0}%</value></data>
+  <data name="tv.music.volume.hint" xml:space="preserve"><value>音量只調網易雲應用內音量，不修改 Windows 系統音量</value></data>
+  <data name="tv.music.lyrics.label" xml:space="preserve"><value>歌詞</value></data>
+  <data name="tv.music.lyrics.loading" xml:space="preserve"><value>正在從網易雲取得歌詞…</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌詞暫時取不到 · 按「歌詞」重試</value></data>
+  <data name="tv.music.lyrics.empty" xml:space="preserve"><value>這首歌沒有可顯示的歌詞</value></data>
+  <data name="tv.music.lyrics.retry" xml:space="preserve"><value>正在重試歌詞…</value></data>
+  <data name="tv.music.lyrics.footer" xml:space="preserve"><value>歌詞隨播放進度同步 · OK 重試 · Back 返回</value></data>
+  <data name="tv.music.lyrics.panelMeta" xml:space="preserve"><value>{0} · {1} · 歌詞由網易雲提供</value></data>
+  <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>目前歌詞 · 由網易雲提供</value></data>
+  <data name="tv.music.queue.subtitle" xml:space="preserve"><value>正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 瀏覽 · Back 關閉</value></data>
+  <data name="tv.music.now.contextQueue" xml:space="preserve"><value>佇列 {0} / {1}</value></data>
 </root>

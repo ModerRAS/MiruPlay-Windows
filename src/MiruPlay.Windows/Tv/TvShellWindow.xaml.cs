@@ -14,6 +14,7 @@ public sealed class TvShellOptions
 {
     public bool DemoMode { get; init; }
     public bool GamepadDemo { get; init; }
+    public bool EnableMusicBridge { get; init; }
     public AutoUpdateScheduler? AutoUpdate { get; init; }
     public IXInputSource? GamepadSource { get; init; }
     public bool LoadLibrary { get; init; } = true;
@@ -34,6 +35,8 @@ public sealed partial class TvShellWindow : Window, IDisposable
     private readonly TvAppContext _context;
     private readonly TvNavigator _navigator = new();
     private readonly TvInputService _input;
+    private readonly NeteaseMusicBridge? _musicBridge;
+    private readonly SemaphoreSlim _musicCommands = new(1, 1);
     private readonly Dictionary<TvScreenId, TvScreenBase> _persistentScreens = [];
     private readonly List<NavItem> _navItems = [];
     private readonly DispatcherTimer _toastTimer;
@@ -52,6 +55,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
     private int _navIndex;
     private bool _navFocused;
     private bool _libraryLoaded;
+    private bool _musicPausedForLocalPlayback;
     private bool _loadFailed;
     private bool _disposed;
     private bool _closingForExit;
@@ -67,6 +71,13 @@ public sealed partial class TvShellWindow : Window, IDisposable
         _context = options.Context ?? new TvAppContext();
         InitializeComponent();
         TvTheme.Apply(this);
+        if (options.EnableMusicBridge)
+        {
+            _musicBridge = new NeteaseMusicBridge();
+            _musicBridge.PlaybackChanged += MusicBridge_PlaybackChanged;
+            _musicBridge.ConnectionChanged += MusicBridge_ConnectionChanged;
+            MusicMiniBar.MouseLeftButtonUp += (_, _) => OpenMusicNowPlaying();
+        }
         InputMethod.SetIsInputMethodEnabled(this, false);
         Cursor = Cursors.None;
         Mouse.OverrideCursor = Cursors.None;
@@ -144,6 +155,8 @@ public sealed partial class TvShellWindow : Window, IDisposable
 
     internal TvInputService Input => _input;
 
+    internal NeteaseMusicBridge? MusicBridge => _musicBridge;
+
     internal TvOsdWindow? Osd => _osd;
 
     /// <summary>Tangent for automated tests and the demo key overlay.</summary>
@@ -179,6 +192,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
         UpdateClock();
         _clockTimer.Start();
         FocusRoot();
+        _ = StartMusicBridgeAsync();
         _ = LoadLibraryAsync();
     }
 
@@ -219,6 +233,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
         AddNavItem(TvScreenId.Home, "\uE80F", "tv.nav.home");
         AddNavItem(TvScreenId.Library, "\uE8F1", "tv.nav.library");
         AddNavItem(TvScreenId.Season, "\uE787", "tv.nav.season");
+        AddNavItem(TvScreenId.Music, "\uE8D6", "tv.nav.music");
         AddNavItem(TvScreenId.Search, "\uE721", "tv.nav.search");
         AddNavItem(TvScreenId.Settings, "\uE713", "tv.nav.settings");
         AddNavItem(null, "\uE7E8", "tv.nav.exit");
@@ -357,8 +372,17 @@ public sealed partial class TvShellWindow : Window, IDisposable
         TvScreenId.Season => new TvSeasonScreen(_context, this),
         TvScreenId.Search => new TvSearchScreen(_context, this),
         TvScreenId.Settings => new TvSettingsScreen(_context, this),
+        TvScreenId.Music => CreateMusicScreen(),
         _ => throw new InvalidOperationException($"Screen {id} is not persistent."),
     };
+
+    private TvMusicScreen CreateMusicScreen()
+    {
+        if (_musicBridge is null) throw new InvalidOperationException("Music bridge is not enabled for this shell.");
+        var screen = new TvMusicScreen(_musicBridge, this);
+        screen.PresentationChanged += MusicPresentationChanged;
+        return screen;
+    }
 
     private void SetCurrentScreen(TvScreenBase screen, bool activate, bool focusContent)
     {
@@ -388,6 +412,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
             }));
         }
         UpdateHint();
+        UpdateMusicMiniBar();
     }
 
     private void UpdateNavSelection()
@@ -418,6 +443,12 @@ public sealed partial class TvShellWindow : Window, IDisposable
     {
         if (_exitOverlayVisible) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        // While a text field owns input, letters that double as media shortcuts (P, K, M, …) insert text.
+        if (!_navFocused && _currentScreen is TvMusicScreen { IsEditingText: true } music)
+        {
+            if (key == Key.Back) { music.HandleTextKey(key); e.Handled = true; return; }
+            if (TryPrintableCharacter(key, out _)) { music.HandleTextKey(key); e.Handled = true; return; }
+        }
         if (_input.HandleKeyDown(key, Keyboard.Modifiers))
         {
             e.Handled = true;
@@ -567,6 +598,15 @@ public sealed partial class TvShellWindow : Window, IDisposable
         }
         if (!_libraryLoaded) return;
 
+        // Media transport belongs to the active audio engine, never to the focused tile.
+        if (_playerScreen is null && _musicBridge?.Snapshot is { Track: not null } musicState && musicState.Phase != "idle" && action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode)
+        {
+            if (_currentScreen is TvMusicScreen music) music.NotifyMediaControl();
+            if (action == TvInputAction.PlayPause) ToggleMusicPlayback();
+            else _ = SkipMusicAsync(action == TvInputAction.NextEpisode ? 1 : -1);
+            return;
+        }
+
         if (_navFocused)
         {
             HandleNavAction(action);
@@ -704,6 +744,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
     internal async void StartPlayback(LibrarySeries series, LibraryEpisode episode, bool resume)
     {
         if (_playerScreen is not null) await StopPlaybackInternalAsync();
+        await PauseMusicForLocalPlaybackAsync();
         _navigator.Push(TvScreenId.Player);
         _playerScreen = new TvPlayerScreen(_context, this);
         ShowCurrentScreen(activate: true, focusContent: false);
@@ -790,8 +831,138 @@ public sealed partial class TvShellWindow : Window, IDisposable
         _detailScreen?.DisposeScreen();
         foreach (var screen in _persistentScreens.Values)
             if (screen is IDisposable disposable) disposable.Dispose();
+        if (_musicBridge is not null)
+        {
+            // The bridge follows the TV shell, never keyboard focus or gamepad polling.
+            _musicBridge.PlaybackChanged -= MusicBridge_PlaybackChanged;
+            _musicBridge.ConnectionChanged -= MusicBridge_ConnectionChanged;
+            _ = _musicBridge.DisposeAsync().AsTask();
+        }
         _ = _context.DisposeAsync().AsTask();
         GC.SuppressFinalize(this);
+    }
+
+    internal void RetryMusicBridge() => _ = StartMusicBridgeAsync();
+
+    private async Task StartMusicBridgeAsync()
+    {
+        if (_musicBridge is null) return;
+        try { await _musicBridge.StartAsync(); }
+        catch (Exception) { if (!_disposed) ShowToast(AppStrings.Get("tv.music.bridge.startFailed")); }
+    }
+
+    private void MusicBridge_ConnectionChanged(object? sender, EventArgs e)
+    {
+        if (_disposed || Dispatcher.HasShutdownStarted) return;
+        _ = Dispatcher.BeginInvoke(new Action(UpdateMusicMiniBar));
+    }
+
+    private void MusicBridge_PlaybackChanged(object? sender, NeteasePlaybackSnapshot snapshot)
+    {
+        if (_disposed || Dispatcher.HasShutdownStarted) return;
+        _ = Dispatcher.BeginInvoke(new Action(UpdateMusicMiniBar));
+    }
+
+    private void MusicPresentationChanged()
+    {
+        if (_disposed) return;
+        UpdateMusicMiniBar();
+        UpdateHint();
+    }
+
+    private void OpenMusicNowPlaying()
+    {
+        if (_disposed || _playerScreen is not null || _musicBridge?.Snapshot is not { Track: not null }) return;
+        NavigateTo(TvScreenId.Music);
+        if (_currentScreen is TvMusicScreen music) music.OpenNowPlaying();
+    }
+
+    /// <summary>Reflects NetEase state outside the music stage without taking TV focus.</summary>
+    private void UpdateMusicMiniBar()
+    {
+        if (_musicBridge is null) return;
+        var snapshot = _musicBridge.Snapshot;
+        var visible = snapshot is { Track: not null, Phase: not "idle" } && _playerScreen is null && _currentScreen is not TvMusicScreen { IsNowPlaying: true };
+        MusicMiniBar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible || snapshot?.Track is not { } track) return;
+        MusicMiniTitle.Text = track.Name;
+        MusicMiniArtist.Text = track.ArtistLine;
+        var phase = snapshot.Phase;
+        var status = !_musicBridge.IsReady ? AppStrings.Get("tv.music.mini.disconnected") : phase switch
+        {
+            "playing" => AppStrings.Get("tv.music.mini.playing"),
+            "buffering" or "loading" => AppStrings.Get("tv.music.mini.buffering"),
+            "paused" when _musicPausedForLocalPlayback => AppStrings.Get("tv.music.mini.pausedForVideo"),
+            "paused" => AppStrings.Get("tv.music.mini.paused"),
+            _ => AppStrings.Get("tv.music.mini.syncing"),
+        };
+        MusicMiniStatus.Text = status;
+        var position = snapshot.Progress?.PositionMs ?? 0;
+        if (phase == "playing") position += Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - snapshot.ObservedAt);
+        var duration = track.DurationMs;
+        MusicMiniProgress.Value = duration > 0 ? Math.Clamp(position, 0, duration) * 1000.0 / duration : 0;
+        MusicMiniBar.ToolTip = AppStrings.Get("tv.music.mini.openHint");
+        System.Windows.Automation.AutomationProperties.SetName(MusicMiniBar, AppStrings.Get("tv.music.mini.accessible", track.Name, track.ArtistLine, status));
+    }
+
+    private async Task RunMusicCommandAsync(Func<NeteaseMusicBridge, Task> command)
+    {
+        var bridge = _musicBridge;
+        if (bridge is null) return;
+        await _musicCommands.WaitAsync();
+        try
+        {
+            if (_disposed) return;
+            if (!bridge.IsReady) { ShowToast(AppStrings.Get("tv.music.notConnected")); return; }
+            await command(bridge);
+        }
+        catch (Exception error)
+        {
+            if (!_disposed) ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed"));
+        }
+        finally { _musicCommands.Release(); }
+    }
+
+    internal async void ToggleMusicPlayback() => await RunMusicCommandAsync(async bridge =>
+    {
+        var snapshot = bridge.Snapshot;
+        if (snapshot?.Track is null || snapshot.Phase == "idle") { ShowToast(AppStrings.Get("tv.music.noCurrent")); return; }
+        if (snapshot.Phase == "paused") await bridge.SetPausedAsync(false);
+        else if (snapshot.Phase is "playing" or "buffering" or "loading" or "unknown") await bridge.SetPausedAsync(true);
+        else { ShowToast(AppStrings.Get("tv.music.actionFailed")); return; }
+        _musicPausedForLocalPlayback = false;
+        UpdateMusicMiniBar();
+    });
+
+    internal Task SkipMusicAsync(int delta) => RunMusicCommandAsync(async bridge =>
+    {
+        if (delta == 0) return;
+        if (delta > 0) await bridge.NextAsync(); else await bridge.PreviousAsync();
+        _musicPausedForLocalPlayback = false;
+        UpdateMusicMiniBar();
+    });
+
+    /// <summary>One audio owner at a time: TV mpv asks the NetEase engine to pause before decoding starts.</summary>
+    private async Task PauseMusicForLocalPlaybackAsync()
+    {
+        var bridge = _musicBridge;
+        if (bridge?.Snapshot is not { Track: not null } snapshot || snapshot.Phase is not ("playing" or "buffering" or "loading")) return;
+        if (!bridge.IsReady) { ShowToast(AppStrings.Get("tv.music.coordinator.unavailable")); return; }
+        await _musicCommands.WaitAsync();
+        try
+        {
+            if (_disposed) return;
+            var current = bridge.Snapshot;
+            if (current?.Track is null || current.Phase is "paused" or "idle") return;
+            await bridge.SetPausedAsync(true);
+            _musicPausedForLocalPlayback = true;
+            UpdateMusicMiniBar();
+        }
+        catch (Exception error)
+        {
+            ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.coordinator.failed"));
+        }
+        finally { _musicCommands.Release(); }
     }
 
     private void ShowLoading()

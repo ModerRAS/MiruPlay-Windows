@@ -63,6 +63,7 @@ public partial class App : Application, IDisposable
         {
             DemoMode = demo || _tvDemo,
             GamepadDemo = gamepadDemo,
+            EnableMusicBridge = true,
             AutoUpdate = _autoUpdateScheduler,
             ExitRequested = ReturnToDesktop,
         });
