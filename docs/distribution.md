@@ -63,7 +63,7 @@ SDL3 runtime is downloaded on demand by `tools/Get-Sdl3Runtime.ps1` (or already 
 
 ```powershell
 winget install --id JRSoftware.InnoSetup --exact --scope user
-.\tools\Publish-Release.ps1 -Version 0.1.9
+.\tools\Publish-Release.ps1 -Version 0.2.0
 .\tools\Test-ReleaseArtifacts.ps1 -ReleaseDirectory .\artifacts\release
 ```
 
