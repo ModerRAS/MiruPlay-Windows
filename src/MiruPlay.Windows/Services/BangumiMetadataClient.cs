@@ -43,9 +43,7 @@ public sealed class BangumiMetadataClient : IDisposable
             BaseAddress = baseAddress ?? DefaultBaseAddress,
             Timeout = TimeSpan.FromSeconds(20),
         };
-        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
-            "User-Agent",
-            "ModerRAS/MiruPlay-Windows/0.1 (https://github.com/ModerRAS/MiruPlay-Windows)");
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
     }
 
     public async Task<IReadOnlyList<BangumiSearchCandidate>> SearchAsync(

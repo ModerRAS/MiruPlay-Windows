@@ -34,7 +34,7 @@ public sealed class BangumiMetadataClientTests
         Assert.Equal("葬送的芙莉莲", result.TitleCn);
         Assert.Equal("https://bgm.tv/subject/431767", result.DetailUrl);
         Assert.Equal("https://bangumi.test/v0/search/subjects?limit=20", handler.RequestUri?.AbsoluteUri);
-        Assert.Contains("ModerRAS/MiruPlay-Windows/0.1", handler.UserAgent, StringComparison.Ordinal);
+        Assert.Equal(AppVersion.UserAgent, handler.UserAgent);
         Assert.Contains("\"keyword\":\"Frieren\"", handler.Body, StringComparison.Ordinal);
         Assert.Contains("\"type\":[2]", handler.Body, StringComparison.Ordinal);
     }
