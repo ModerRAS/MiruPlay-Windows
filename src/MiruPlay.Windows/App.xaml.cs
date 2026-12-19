@@ -15,7 +15,9 @@ public partial class App : Application, IDisposable
     private MainWindow? _desktopWindow;
     private TvShellWindow? _tvWindow;
     private AutoUpdateScheduler? _autoUpdateScheduler;
+    private XboxModeMonitor? _xboxModeMonitor;
     private bool _tvDemo;
+    private bool _tvEnteredByXboxMode;
     private bool _shuttingDown;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -50,12 +52,25 @@ public partial class App : Application, IDisposable
             HandleAutoUpdateState);
         _desktopWindow.AttachAutoUpdateScheduler(_autoUpdateScheduler);
         _autoUpdateScheduler.Start();
-        if (forceTv) EnterTvMode(tvLaunch.DemoBadge, tvLaunch.GamepadDemo);
+        _xboxModeMonitor = new XboxModeMonitor(
+            new XboxFullScreenExperienceNative(),
+            action => Dispatcher.BeginInvoke(action));
+        _xboxModeMonitor.ActiveChanged += OnXboxModeChanged;
+        var enteredByXboxMode = false;
+        if (!forceTv && _xboxModeMonitor.Start())
+        {
+            forceTv = true;
+            enteredByXboxMode = true;
+        }
+        if (forceTv) EnterTvMode(tvLaunch.DemoBadge, tvLaunch.GamepadDemo, enteredByXboxMode);
         else _desktopWindow.Show();
     }
 
     /// <summary>Hides the desktop shell and opens the borderless TV shell in this process.</summary>
-    internal void EnterTvMode(bool demo = false, bool gamepadDemo = false)
+    internal void EnterTvMode(bool demo = false, bool gamepadDemo = false) =>
+        EnterTvMode(demo, gamepadDemo, enteredByXboxMode: false);
+
+    private void EnterTvMode(bool demo, bool gamepadDemo, bool enteredByXboxMode)
     {
         if (_tvWindow is not null || _shuttingDown) return;
         _desktopWindow?.Hide();
@@ -66,6 +81,7 @@ public partial class App : Application, IDisposable
             AutoUpdate = _autoUpdateScheduler,
             ExitRequested = ReturnToDesktop,
         });
+        _tvEnteredByXboxMode = enteredByXboxMode;
         _tvWindow = shell;
         shell.Closed += (_, _) =>
         {
@@ -77,11 +93,26 @@ public partial class App : Application, IDisposable
 
     private void ReturnToDesktop()
     {
+        _tvEnteredByXboxMode = false;
         _tvWindow = null;
         if (_shuttingDown || _desktopWindow is null) return;
         _desktopWindow.Show();
         _desktopWindow.WindowState = WindowState.Normal;
         _desktopWindow.Activate();
+    }
+
+    private void OnXboxModeChanged(bool active)
+    {
+        if (_shuttingDown) return;
+        if (active)
+        {
+            // Only fill the gap from regular desktop mode; an explicit TV launch or
+            // a manually opened TV session keeps its own exit behavior.
+            if (_tvWindow is null) EnterTvMode(demo: false, gamepadDemo: false, enteredByXboxMode: true);
+            return;
+        }
+        if (!_tvEnteredByXboxMode || _tvWindow is null) return;
+        _tvWindow.ExitTvMode();
     }
 
     private void HandleAutoUpdateState(AutoUpdateState state)
@@ -94,6 +125,8 @@ public partial class App : Application, IDisposable
     protected override void OnExit(ExitEventArgs e)
     {
         _shuttingDown = true;
+        _xboxModeMonitor?.Dispose();
+        _xboxModeMonitor = null;
         _autoUpdateScheduler?.Dispose();
         _autoUpdateScheduler = null;
         Dispose();

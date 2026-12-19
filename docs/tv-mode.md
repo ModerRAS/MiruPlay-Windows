@@ -11,9 +11,12 @@
 | `MiruPlay.exe --tv --tv-demo` | 同上，并在底部中央显示当前按键的大号角标（演示/验键用） |
 | 设置 → 电视模式 → 进入电视模式 | 桌面模式运行时切到电视模式，桌面窗口隐藏 |
 | 设置 → 「启动时进入电视模式」 | 写入 `AppSettings.TvModeEnabled`，下次启动进入电视模式 |
+| Windows Xbox 模式 | 启动时 Xbox 模式已激活，或运行中切入 Xbox 模式（Win+F11）时自动进入电视模式，窗口与回退到桌面由 `XboxModeMonitor` 跟随；仅本次由 Xbox 模式自动拉起时，退出 Xbox 模式会一并回到桌面，显式 `--tv`、设置或手动进入的电视模式不被关闭 |
 
 退出：长按 Back（默认 2 秒，可在设置里调 1000–4000ms）→ 进度条走完后回到桌面模式；或在左侧导航选中「退出」按 OK。
 单按 Back = 逐级返回（关抽屉 → 隐藏 OSD → 退出播放 → 返回上一屏）。
+
+Xbox 模式检测走只读 Win32 API `api-ms-win-gaming-experience-l1-1-0`（`gamingexperience.h`）：先 `RegisterGamingFullScreenExperienceChangeNotification` 注册，再 `IsGamingFullScreenExperienceActive` 查询；系统通知线程回调经 Dispatcher 回到 UI 线程后才切换界面。查询/订阅不要求 MSIX 清单扩展或 LAF 授权；API 集不存在、功能不支持或注册失败时保持桌面/现有启动行为。离开 Xbox 模式时按「是否由 Xbox 自动进入」决定是否退出电视模式。
 
 ## 代码结构（`src/MiruPlay.Windows/Tv/`）
 
