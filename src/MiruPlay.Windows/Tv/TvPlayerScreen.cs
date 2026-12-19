@@ -238,12 +238,28 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
             case TvInputAction.Left:
             case TvInputAction.Right:
                 if (_drawer is not null) { MoveDrawer(action); return true; }
-                if (!_osdVisible) { ShowOsd(enterFocus: true); return true; }
-                if (!_osdFocusMode) { _osdFocusMode = true; _focusRow = 0; _focusIndex = 0; UpdateOsd(); RestartHideTimer(); return true; }
-                MoveFocus(action);
-                UpdateOsd();
-                RestartHideTimer();
-                return true;
+                // Input is layered by what currently owns it. Without a visible
+                // focus ring (hidden OSD or an ambient numeric readout), Left/Right
+                // are immediate remote seek shortcuts and Up/Down reveal the
+                // controls at Play/Pause. Once focused, every direction only moves
+                // the ring; it never seeks behind the user's navigation.
+                switch (TvPlayerInteraction.RouteDirection(action, _osdVisible, _osdFocusMode))
+                {
+                    case TvDirectionRoute.SeekBack:
+                        _ = SeekAsync(TvPlayerInteraction.SeekDeltaMs(TvInputAction.SeekBack));
+                        return true;
+                    case TvDirectionRoute.SeekForward:
+                        _ = SeekAsync(TvPlayerInteraction.SeekDeltaMs(TvInputAction.SeekForward));
+                        return true;
+                    case TvDirectionRoute.EnterFocus:
+                        ShowOsd(enterFocus: true);
+                        return true;
+                    default:
+                        MoveFocus(action);
+                        UpdateOsd();
+                        RestartHideTimer();
+                        return true;
+                }
             case TvInputAction.Select:
                 if (_drawer is not null) { ActivateDrawer(); return true; }
                 if (_osdFocusMode) { ActivateFocus(); return true; }
@@ -253,10 +269,12 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
                 _ = TogglePauseAsync();
                 return true;
             case TvInputAction.SeekBack:
-                _ = SeekAsync(-10_000);
-                return true;
             case TvInputAction.SeekForward:
-                _ = SeekAsync(30_000);
+                // A drawer is a modal focus layer: its arrows, confirm and Back
+                // should not run the timeline hidden underneath it. Dedicated
+                // seek keys and thumbsticks resume as soon as it closes.
+                if (_drawer is not null) return true;
+                _ = SeekAsync(TvPlayerInteraction.SeekDeltaMs(action));
                 return true;
             case TvInputAction.PrevEpisode:
                 _ = PlayRelativeAsync(-1);
@@ -337,8 +355,15 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
         try
         {
             await _session.TogglePauseAsync();
-            _status = AppStrings.Get(_session.IsPaused ? "tv.player.paused" : "tv.player.playing");
-            ShowStatus();
+            // Pause/resume needs no sentence HUD: the button swaps play/pause,
+            // the status glyph makes the clock stop or move, and the already
+            // visible OSD remains pinned while paused. Clearing the previous
+            // seek toast also avoids stacking action feedback over that state.
+            _status = null;
+            _osdVisible = true;
+            UpdateOsd();
+            _osd?.SetVisible(true);
+            RestartHideTimer();
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException)
         {
@@ -449,8 +474,9 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
         if (enterFocus)
         {
             _osdFocusMode = true;
-            _focusRow = 0;
-            _focusIndex = 0;
+            var focus = TvPlayerInteraction.PrimaryFocus;
+            _focusRow = focus.Row;
+            _focusIndex = focus.Index;
         }
         _osd?.SetVisible(true);
         UpdateOsd();
@@ -484,23 +510,9 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
 
     private void MoveFocus(TvInputAction action)
     {
-        switch (action)
-        {
-            case TvInputAction.Up when _focusRow == 1:
-                _focusRow = 0;
-                _focusIndex = Math.Min(_focusIndex, 4);
-                break;
-            case TvInputAction.Down when _focusRow == 0:
-                _focusRow = 1;
-                _focusIndex = Math.Min(_focusIndex, 3);
-                break;
-            case TvInputAction.Left:
-                _focusIndex = Math.Max(0, _focusIndex - 1);
-                break;
-            case TvInputAction.Right:
-                _focusIndex = Math.Min(_focusRow == 0 ? 4 : 3, _focusIndex + 1);
-                break;
-        }
+        var focus = TvPlayerInteraction.MoveFocus(new TvOsdFocus(_focusRow, _focusIndex), action);
+        _focusRow = focus.Row;
+        _focusIndex = focus.Index;
     }
 
     private void ActivateFocus()
@@ -509,28 +521,29 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
         {
             switch (_focusIndex)
             {
-                case 0: _ = PlayRelativeAsync(-1); break;
-                case 1: _ = SeekAsync(-10_000); break;
-                case 2: _ = TogglePauseAsync(); break;
-                case 3: _ = SeekAsync(30_000); break;
-                case 4: _ = PlayRelativeAsync(1); break;
+                case TvPlayerInteraction.PreviousControlIndex: _ = PlayRelativeAsync(-1); break;
+                case TvPlayerInteraction.SeekBackControlIndex: _ = SeekAsync(TvPlayerInteraction.SeekDeltaMs(TvInputAction.SeekBack)); break;
+                case TvPlayerInteraction.PlayPauseControlIndex: _ = TogglePauseAsync(); break;
+                case TvPlayerInteraction.SeekForwardControlIndex: _ = SeekAsync(TvPlayerInteraction.SeekDeltaMs(TvInputAction.SeekForward)); break;
+                case TvPlayerInteraction.NextControlIndex: _ = PlayRelativeAsync(1); break;
             }
             return;
         }
         switch (_focusIndex)
         {
-            case 0: OpenDrawer(DrawerSection.Subtitles); break;
-            case 1: OpenDrawer(DrawerSection.Audio); break;
-            case 2: OpenDrawer(DrawerSection.Speed); break;
-            case 3: OpenDrawer(DrawerSection.Info); break;
+            case TvPlayerInteraction.SubtitlesControlIndex: OpenDrawer(DrawerSection.Subtitles); break;
+            case TvPlayerInteraction.AudioControlIndex: OpenDrawer(DrawerSection.Audio); break;
+            case TvPlayerInteraction.SpeedControlIndex: OpenDrawer(DrawerSection.Speed); break;
+            case TvPlayerInteraction.InfoControlIndex: OpenDrawer(DrawerSection.Info); break;
         }
     }
 
     private void OpenDrawer(DrawerSection section)
     {
         _drawerSection = section;
-        _drawerFocus = 0;
-        _osdFocusMode = false;
+        // -1 asks RebuildDrawer to land on the active choice. Keep the previous
+        // control-row focus so Back returns to the chip that opened the drawer.
+        _drawerFocus = -1;
         _osdVisible = true;
         _osd?.SetVisible(true);
         RebuildDrawer();
@@ -625,7 +638,7 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
                     var info = session.PlaybackInfo;
                     items.Add(new TvOsdDrawerItem(AppStrings.Get("tv.player.info.file"), _episode?.FileName ?? string.Empty));
                     items.Add(new TvOsdDrawerItem(AppStrings.Get("tv.player.info.video"),
-                        string.Join(" · ", new[] { info.Video?.Codec, info.Video?.Width is int w && info.Video?.Height is int h ? $"{w}x{h}" : null, info.Video?.IsHdr == true ? "HDR" : null }
+                        string.Join(" · ", new[] { TvPresentation.ShortTechnicalLabel(info.Video?.Codec), info.Video?.Width is int w && info.Video?.Height is int h ? $"{w}x{h}" : null, info.Video?.IsHdr == true ? "HDR" : null }
                             .Where(value => !string.IsNullOrWhiteSpace(value)))));
                     items.Add(new TvOsdDrawerItem(AppStrings.Get("tv.player.info.audio"), info.AudioCodec ?? string.Empty));
                     items.Add(new TvOsdDrawerItem(AppStrings.Get("tv.player.info.container"), info.ContainerFormat ?? string.Empty));
@@ -636,6 +649,8 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
                 }
                 break;
         }
+        if (_drawerFocus < 0 || _drawerFocus >= _drawerActions.Count)
+            _drawerFocus = TvPlayerInteraction.PreferredDrawerFocus(items);
         if (_drawerFocus >= _drawerActions.Count) _drawerFocus = Math.Max(0, _drawerActions.Count - 1);
         _drawer = new TvOsdDrawer(title, items, _drawerFocus);
     }
@@ -722,7 +737,7 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
         var meta = string.Join("  ·  ", new[]
         {
             _context.MediaSources.Get(_episode?.SourceId ?? 0)?.TypeLabel,
-            info?.Video?.Codec,
+            TvPresentation.ShortTechnicalLabel(info?.Video?.Codec),
             info?.Video?.Width is int width && info.Video?.Height is int height ? $"{width}x{height}" : null,
             info?.Video?.IsHdr == true ? "HDR" : null,
         }.Where(value => !string.IsNullOrWhiteSpace(value)));

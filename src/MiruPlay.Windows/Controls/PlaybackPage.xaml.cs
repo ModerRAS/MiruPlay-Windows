@@ -40,16 +40,31 @@ public sealed class PlaybackPageActionEventArgs(PlaybackPageAction action) : Eve
 public partial class PlaybackPage : UserControl
 {
     private static readonly PlaybackSubtitleOption NoSubtitles = new(null, AppStrings.Get("player.noSubs"));
-    private readonly DispatcherTimer _chromeTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private static readonly TimeSpan VolumePendingGrace = TimeSpan.FromSeconds(2);
+    private readonly DispatcherTimer _chromeTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly DispatcherTimer _osdTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private readonly Stopwatch _activity = Stopwatch.StartNew();
+    private readonly Stopwatch _seekPendingAge = new();
+    private readonly Stopwatch _volumePendingAge = new();
+    private readonly PlaybackPointerArbiter _pointerArbiter = new();
+    private readonly PlaybackWheelAccumulator _wheelAccumulator = new();
     private PlaybackPageViewState? _state;
     private LibrarySeries? _series;
     private LibraryEpisode? _episode;
     private MpvPlaybackQueue? _queue;
+    private PlaybackSeekState _seek = PlaybackSeekState.Initial(0);
+    private long _durationMs;
     private bool _isPresenting;
     private bool _drawerAllowed = true;
-    private bool _chromeVisible = true;
+    private bool _chromeVisible;
+    private bool _pointerOverChrome;
+    private bool _pointerPressedOnChrome;
+    private bool _keyboardNavigating;
+    private bool _volumeDragging;
+    private double? _volumePendingTarget;
+    private bool _windowActive = true;
+    private (double X, double Y, bool LeftButtonDown)? _lastNativePointer;
+    private Window? _hostWindow;
     private long _requestId;
 
     public PlaybackPage()
@@ -57,8 +72,16 @@ public partial class PlaybackPage : UserControl
         InitializeComponent();
         _chromeTimer.Tick += ChromeTimer_Tick;
         _osdTimer.Tick += OsdTimer_Tick;
-        MpvHost.PointerActivity += MpvHost_PointerActivity;
-        MpvHost.VideoDoubleClicked += MpvHost_VideoDoubleClicked;
+        Timeline.ValueChanged += Timeline_ValueChanged;
+        Timeline.LostMouseCapture += Timeline_LostMouseCapture;
+        VolumeSlider.ValueChanged += VolumeSlider_ValueChanged;
+        OverflowVolumeSlider.ValueChanged += VolumeSlider_ValueChanged;
+        VolumeSlider.PreviewMouseLeftButtonDown += VolumeSlider_PreviewMouseLeftButtonDown;
+        OverflowVolumeSlider.PreviewMouseLeftButtonDown += VolumeSlider_PreviewMouseLeftButtonDown;
+        MpvHost.PointerMoved += MpvHost_PointerMoved;
+        MpvHost.PointerLeft += MpvHost_PointerLeft;
+        MpvHost.PointerWheel += MpvHost_PointerWheel;
+        MpvHost.PointerButtonChanged += MpvHost_PointerButtonChanged;
     }
 
     public MpvWindowHost VideoHost => MpvHost;
@@ -82,21 +105,25 @@ public partial class PlaybackPage : UserControl
     public void Present(PlaybackPageViewState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var keepChromeVisibility = _state?.IsFullscreen == state.IsFullscreen;
+        var episodeChanged = _state is null || !ReferenceEquals(_state.Episode, state.Episode);
+        var durationMs = Math.Max(1, state.Transport.DurationMs);
+        var durationChanged = Math.Abs(durationMs - _durationMs) > 100;
         _state = state;
         _series = state.Series;
         _episode = state.Episode;
-        if (!keepChromeVisibility) _chromeVisible = state.IsChromeVisible;
+        _durationMs = durationMs;
 
         _isPresenting = true;
         try
         {
             TitleText.Text = state.Header.Title;
             MediaInfoText.Text = string.IsNullOrWhiteSpace(state.Header.MediaInfo) ? state.Header.FileName : state.Header.MediaInfo;
-            Timeline.Maximum = Math.Max(1, state.Transport.DurationMs);
-            Timeline.Value = Math.Clamp(state.Transport.PositionMs, 0, Timeline.Maximum);
-            ElapsedText.Text = PlaybackPagePresentation.FormatTime(state.Transport.PositionMs);
-            DurationText.Text = PlaybackPagePresentation.FormatTime(state.Transport.DurationMs);
+            Timeline.Maximum = durationMs;
+            if (episodeChanged || durationChanged && !_seek.IsPending)
+                _seek = PlaybackSeekState.Initial(PlaybackSeekState.Normalize(state.Transport.PositionMs, durationMs));
+            else
+                _seek = _seek.Observe(state.Transport.PositionMs, durationMs, _seekPendingAge.Elapsed);
+            UpdateTimelinePresentation();
             PlayPauseText.Text = state.Transport.IsPaused ? AppStrings.Get("wpf.play.play") : AppStrings.Get("wpf.play2.pause");
             PlayPauseIcon.Text = state.Transport.IsPaused ? "\uE768" : "\uE769";
             PreviousButton.IsEnabled = state.Transport.CanPlayPrevious;
@@ -111,20 +138,10 @@ public partial class PlaybackPage : UserControl
             ErrorText.Text = state.Error?.Message ?? string.Empty;
             ErrorPanel.Visibility = state.Error is null ? Visibility.Collapsed : Visibility.Visible;
 
-            SetAudioOptions(AudioTrackSelector, state.Options);
             SetAudioOptions(OverflowAudioTrackSelector, state.Options);
-            SetSubtitleOptions(SubtitleTrackSelector, state.Options);
             SetSubtitleOptions(OverflowSubtitleTrackSelector, state.Options);
-            SetSpeedOptions(SpeedSelector, state.Options);
             SetSpeedOptions(OverflowSpeedSelector, state.Options);
-            VolumeSlider.Value = state.Options.VolumePercent;
-            OverflowVolumeSlider.Value = state.Options.VolumePercent;
-            VolumeText.Text = $"{state.Options.VolumePercent:0}%";
-            var muteGlyph = state.Options.IsMuted || state.Options.VolumePercent <= 0 ? "\uE74F" : "\uE767";
-            MuteIcon.Text = muteGlyph;
-            OverflowMuteIcon.Text = muteGlyph;
-            MuteButton.ToolTip = state.Options.IsMuted ? AppStrings.Get("player.unmute") : AppStrings.Get("player.mute");
-            OverflowMuteButton.ToolTip = MuteButton.ToolTip;
+            UpdateVolumePresentation(state.Options);
 
             EpisodeList.ItemsSource = state.EpisodeGroups;
             QueueSummaryText.Text = AppStrings.Get("wpf.play2.queueSummary", state.EpisodeGroups.Count, state.Episode.DisplayNumber);
@@ -137,6 +154,7 @@ public partial class PlaybackPage : UserControl
         ApplyLayout(state.Layout);
         ApplyFullscreen(state.IsFullscreen);
         UpdatePopupGeometry();
+        UpdateChromeVisibility();
     }
 
     public void Prepare(LibrarySeries? series, MpvPlaybackQueue? queue, LibraryEpisode episode)
@@ -174,7 +192,13 @@ public partial class PlaybackPage : UserControl
     public void ShowCommandError(string message)
     {
         if (_state is null) return;
-        Present(_state with { Error = new(message), IsChromeVisible = true });
+        _volumeDragging = false;
+        _volumePendingTarget = null;
+        _volumePendingAge.Reset();
+        _seek = _seek.Fail();
+        _seekPendingAge.Reset();
+        _activity.Restart();
+        Present(_state with { Error = new(message) });
         RegisterActivity();
         ShowOsd(message);
     }
@@ -182,11 +206,11 @@ public partial class PlaybackPage : UserControl
     public void SetFullscreen(bool fullscreen)
     {
         if (_state is null || _state.IsFullscreen == fullscreen) return;
-        _chromeVisible = true;
+        _activity.Restart();
+        _keyboardNavigating = false;
         Present(_state with
         {
             IsFullscreen = fullscreen,
-            IsChromeVisible = true,
             Layout = PlaybackPagePresentation.ResolveLayout(AvailableWidth(), fullscreen),
         });
     }
@@ -204,16 +228,31 @@ public partial class PlaybackPage : UserControl
         OptionsOverflowPopup.IsOpen = false;
         FullscreenChromePopup.IsOpen = false;
         PlaybackOsdPopup.IsOpen = false;
-        RestoreChromeToWindow();
+        _osdTimer.Stop();
+        _chromeVisible = false;
+        _pointerOverChrome = false;
+        _pointerPressedOnChrome = false;
+        _keyboardNavigating = false;
+        _volumeDragging = false;
+        _volumePendingTarget = null;
+        _volumePendingAge.Reset();
+        _seek = PlaybackSeekState.Initial(0);
+        _seekPendingAge.Reset();
+        _durationMs = 0;
+        MpvHost.IsCursorHiddenByChrome = false;
+        _pointerArbiter.Reset();
+        _wheelAccumulator.Reset();
         _state = null;
         _series = null;
         _episode = null;
         _queue = null;
         EpisodeList.ItemsSource = null;
-        AudioTrackSelector.ItemsSource = null;
-        SubtitleTrackSelector.ItemsSource = null;
+        OverflowAudioTrackSelector.ItemsSource = null;
+        OverflowSubtitleTrackSelector.ItemsSource = null;
         Timeline.Value = 0;
         Timeline.Maximum = 1;
+        ElapsedText.Text = "0:00";
+        DurationText.Text = "0:00";
         ErrorPanel.Visibility = Visibility.Collapsed;
         StatusText.Text = AppStrings.Get("wpf.play.ready");
         StatusText.ToolTip = null;
@@ -259,47 +298,46 @@ public partial class PlaybackPage : UserControl
         selector.SelectedItem = options.Speeds.OrderBy(item => Math.Abs(item.Value - options.Speed)).FirstOrDefault();
     }
 
+    private void UpdateVolumePresentation(PlaybackOptionsViewState options)
+    {
+        var pendingAlive = _volumePendingTarget is double && _volumePendingAge.Elapsed < VolumePendingGrace;
+        if (!_volumeDragging && !pendingAlive)
+        {
+            _volumePendingTarget = null;
+            _volumePendingAge.Reset();
+        }
+        else if (!_volumeDragging && _volumePendingTarget is double pending && Math.Abs(options.VolumePercent - pending) < 0.01)
+        {
+            _volumePendingTarget = null;
+            _volumePendingAge.Reset();
+        }
+
+        if (!_volumeDragging)
+        {
+            var shown = _volumePendingTarget ?? options.VolumePercent;
+            VolumeSlider.Value = shown;
+            OverflowVolumeSlider.Value = shown;
+        }
+
+        var muteGlyph = options.IsMuted || options.VolumePercent <= 0 ? "\uE74F" : "\uE767";
+        MuteIcon.Text = muteGlyph;
+        OverflowMuteIcon.Text = muteGlyph;
+        MuteButton.ToolTip = options.IsMuted ? AppStrings.Get("player.unmute") : AppStrings.Get("player.mute");
+        OverflowMuteButton.ToolTip = MuteButton.ToolTip;
+    }
+
     private void ApplyLayout(PlaybackLayoutProfile layout)
     {
-        InlineOptionsPanel.Visibility = layout.ShowInlineOptions ? Visibility.Visible : Visibility.Collapsed;
-        OptionsOverflowButton.Visibility = layout.ShowInlineOptions ? Visibility.Collapsed : Visibility.Visible;
         EpisodeDrawer.Width = layout.DrawerWidth;
-        TransportPanel.Margin = layout.Mode == PlaybackLayoutMode.Compact ? new Thickness(0) : new Thickness(0);
+        TransportPanel.Margin = new Thickness(0);
     }
 
     private void ApplyFullscreen(bool fullscreen)
     {
-        if (fullscreen)
-        {
-            if (ReferenceEquals(WindowChromeHost.Child, ChromePanel))
-            {
-                WindowChromeHost.Child = null;
-                FullscreenChromePopup.Child = ChromePanel;
-            }
-            WindowHeader.Visibility = Visibility.Collapsed;
-            WindowChromeHost.Visibility = Visibility.Collapsed;
-            Grid.SetRow(VideoBorder, 0);
-            Grid.SetRowSpan(VideoBorder, 3);
-            FullscreenChromePopup.IsOpen = _chromeVisible;
-        }
-        else
-        {
-            RestoreChromeToWindow();
-            WindowHeader.Visibility = Visibility.Visible;
-            WindowChromeHost.Visibility = Visibility.Visible;
-            Grid.SetRow(VideoBorder, 1);
-            Grid.SetRowSpan(VideoBorder, 1);
-        }
-    }
-
-    private void RestoreChromeToWindow()
-    {
-        FullscreenChromePopup.IsOpen = false;
-        if (ReferenceEquals(FullscreenChromePopup.Child, ChromePanel))
-        {
-            FullscreenChromePopup.Child = null;
-            WindowChromeHost.Child = ChromePanel;
-        }
+        // The chrome stays in one Popup in both modes; only the stage geometry changes.
+        WindowHeader.Visibility = fullscreen ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetRow(VideoBorder, fullscreen ? 0 : 1);
+        Grid.SetRowSpan(VideoBorder, fullscreen ? 2 : 1);
     }
 
     private void UpdatePopupGeometry()
@@ -308,11 +346,18 @@ public partial class PlaybackPage : UserControl
         EpisodeDrawer.Height = Math.Max(1, ActualHeight);
         EpisodeDrawerPopup.HorizontalOffset = Math.Max(0, ActualWidth - EpisodeDrawer.Width);
         EpisodeDrawerPopup.VerticalOffset = 0;
-        ChromePanel.Width = Math.Max(1, ActualWidth);
+        var width = Math.Max(1, ActualWidth);
+        ChromePanel.Width = width;
+        ChromePanel.Measure(new Size(width, double.PositiveInfinity));
+        var chromeHeight = ChromePanel.DesiredSize.Height;
+        FullscreenChromePopup.HorizontalOffset = 0;
+        FullscreenChromePopup.VerticalOffset = Math.Max(0, ActualHeight - chromeHeight);
         _ = Dispatcher.BeginInvoke(() =>
         {
+            if (_state is null) return;
+            var measured = ChromePanel.ActualHeight > 0 ? ChromePanel.ActualHeight : ChromePanel.DesiredSize.Height;
             FullscreenChromePopup.HorizontalOffset = 0;
-            FullscreenChromePopup.VerticalOffset = Math.Max(0, ActualHeight - ChromePanel.ActualHeight);
+            FullscreenChromePopup.VerticalOffset = Math.Max(0, ActualHeight - measured);
         }, DispatcherPriority.Loaded);
     }
 
@@ -352,9 +397,9 @@ public partial class PlaybackPage : UserControl
         NextRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private void BackSeek_Click(object sender, RoutedEventArgs e) => RaiseSeek(-10_000, false);
+    private void BackSeek_Click(object sender, RoutedEventArgs e) => SeekBy(-10_000);
 
-    private void ForwardSeek_Click(object sender, RoutedEventArgs e) => RaiseSeek(30_000, false);
+    private void ForwardSeek_Click(object sender, RoutedEventArgs e) => SeekBy(10_000);
 
     private void RaiseSeek(long value, bool absolute)
     {
@@ -410,7 +455,9 @@ public partial class PlaybackPage : UserControl
         ShowOsd(AppStrings.Get("wpf.play2.speedRate", option.DisplayLabel));
     }
 
-    private void Mute_Click(object sender, RoutedEventArgs e)
+    private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
+
+    private void ToggleMute()
     {
         if (_state is null) return;
         var muted = !_state.Options.IsMuted;
@@ -418,7 +465,63 @@ public partial class PlaybackPage : UserControl
         ShowOsd(muted ? AppStrings.Get("wpf.play2.muted") : AppStrings.Get("wpf.play2.volPercent", _state.Options.VolumePercent.ToString("0", CultureInfo.CurrentCulture)));
     }
 
-    private void Volume_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => RaiseVolume(sender);
+    private double CurrentVolumePercent()
+    {
+        if (_state is null) return 0;
+        if (_volumeDragging) return VolumeSlider.Value;
+        return _volumePendingTarget ?? _state.Options.VolumePercent;
+    }
+
+    private void AdjustVolumeBy(double delta)
+    {
+        if (_state is null) return;
+        var target = Math.Clamp(CurrentVolumePercent() + delta, 0, 100);
+        target = Math.Round(target, MidpointRounding.AwayFromZero);
+        _volumePendingTarget = target;
+        _volumePendingAge.Restart();
+        VolumeSlider.Value = target;
+        OverflowVolumeSlider.Value = target;
+        if (_state.Options.IsMuted)
+            RaiseAction(new PlaybackSetMutedAction(false, NextRequestId()));
+        RaiseAction(new PlaybackSetVolumeAction(target, NextRequestId()));
+        ShowOsd(AppStrings.Get("wpf.play2.volPercent", target.ToString("0", CultureInfo.CurrentCulture)));
+    }
+
+    private void VolumeSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_state is null || e.ChangedButton != MouseButton.Left) return;
+        _volumeDragging = true;
+        _volumePendingTarget = null;
+        _volumePendingAge.Reset();
+        _keyboardNavigating = false;
+        _activity.Restart();
+        UpdateChromeVisibility();
+    }
+
+    private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isPresenting || !_volumeDragging || sender is not Slider slider) return;
+        var value = Math.Round(Math.Clamp(slider.Value, 0, 100), MidpointRounding.AwayFromZero);
+        if (!ReferenceEquals(slider, VolumeSlider)) VolumeSlider.Value = value;
+        if (!ReferenceEquals(slider, OverflowVolumeSlider)) OverflowVolumeSlider.Value = value;
+        _activity.Restart();
+        ShowOsd(AppStrings.Get("wpf.play2.volPercent", value.ToString("0", CultureInfo.CurrentCulture)));
+    }
+
+    private void Volume_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not Slider slider) return;
+        _pointerPressedOnChrome = false;
+        if (_volumeDragging)
+        {
+            _volumeDragging = false;
+            _volumePendingTarget = slider.Value;
+            _volumePendingAge.Restart();
+            VolumeSlider.Value = slider.Value;
+            OverflowVolumeSlider.Value = slider.Value;
+        }
+        RaiseVolume(sender);
+    }
 
     private void Volume_PreviewKeyUp(object sender, KeyEventArgs e)
     {
@@ -428,21 +531,133 @@ public partial class PlaybackPage : UserControl
     private void RaiseVolume(object sender)
     {
         if (_isPresenting || sender is not Slider slider) return;
-        RaiseAction(new PlaybackSetVolumeAction(slider.Value, NextRequestId()));
-        ShowOsd(AppStrings.Get("wpf.play2.volPercent", slider.Value.ToString("0", CultureInfo.CurrentCulture)));
+        var value = Math.Round(Math.Clamp(slider.Value, 0, 100), MidpointRounding.AwayFromZero);
+        _volumePendingTarget = value;
+        _volumePendingAge.Restart();
+        VolumeSlider.Value = value;
+        OverflowVolumeSlider.Value = value;
+        RaiseAction(new PlaybackSetVolumeAction(value, NextRequestId()));
+        ShowOsd(AppStrings.Get("wpf.play2.volPercent", value.ToString("0", CultureInfo.CurrentCulture)));
+    }
+
+    private void VolumeSlider_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        _pointerPressedOnChrome = false;
+        RestoreFocusAfterPointer();
+    }
+
+    private void Volume_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => e.Handled = true;
+
+    private void Timeline_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_state is null || e.ChangedButton != MouseButton.Left) return;
+        _keyboardNavigating = false;
+        _seek = PlaybackSeekState.BeginPointer(PlaybackSeekState.Normalize(Timeline.Value, _durationMs));
+        _seekPendingAge.Reset();
+        _activity.Restart();
+    }
+
+    private void Timeline_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isPresenting || _state is null || !_seek.IsPointerHeld) return;
+        _seek = _seek.DragTo(e.NewValue, _durationMs);
+        ElapsedText.Text = PlaybackPagePresentation.FormatTime(_seek.DraftMs);
+        _activity.Restart();
     }
 
     private void Timeline_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_isPresenting) RaiseSeek((long)Timeline.Value, true);
+        if (_state is null || !_seek.IsPointerHeld) return;
+        CompleteTimelinePointer();
+    }
+
+    private void Timeline_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (_state is null || !_seek.IsPointerHeld) return;
+        CompleteTimelinePointer();
+    }
+
+    private void CompleteTimelinePointer()
+    {
+        var (next, submit) = _seek.CompletePointer();
+        _seek = next;
+        UpdateTimelinePresentation();
+        if (submit is not long target) return;
+        _seekPendingAge.Restart();
+        RaiseSeek(target, true);
+        ShowSeekOsd(target);
+        UpdateChromeVisibility();
+    }
+
+    private bool CancelSeekDrag()
+    {
+        if (!_seek.IsPointerHeld) return false;
+        _seek = _seek.CancelPointer();
+        _seekPendingAge.Reset();
+        UpdateTimelinePresentation();
+        if (Timeline.IsMouseCaptureWithin) Mouse.Capture(null);
+        _activity.Restart();
+        UpdateChromeVisibility();
+        return true;
+    }
+
+    private void Timeline_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && CancelSeekDrag()) e.Handled = true;
     }
 
     private void Timeline_PreviewKeyUp(object sender, KeyEventArgs e)
     {
-        if (e.Key is not (Key.Left or Key.Right or Key.Home or Key.End)) return;
-        RaiseSeek((long)Timeline.Value, true);
+        if (_state is null || e.Key is not (Key.Left or Key.Right or Key.Home or Key.End or Key.PageUp or Key.PageDown)) return;
+        var target = PlaybackSeekState.Normalize(Timeline.Value, _durationMs);
+        var previous = _seek.ConfirmedMs;
+        var (next, submitted) = _seek.SubmitKeyboard(target, _durationMs);
+        _seek = next;
+        if (Math.Abs(submitted - previous) < 50)
+        {
+            UpdateTimelinePresentation();
+            e.Handled = true;
+            return;
+        }
+        _seekPendingAge.Restart();
+        UpdateTimelinePresentation();
+        RaiseSeek(submitted, true);
+        ShowSeekOsd(submitted);
         e.Handled = true;
     }
+
+    private void Timeline_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => e.Handled = true;
+
+    private void SeekBy(long deltaMs)
+    {
+        if (_state is null) return;
+        if (_seek.IsPointerHeld)
+        {
+            var (dragged, preview) = _seek.MoveBy(deltaMs, _durationMs, fromPointer: true);
+            _seek = dragged;
+            Timeline.Value = preview;
+            ElapsedText.Text = PlaybackPagePresentation.FormatTime(preview);
+            return;
+        }
+        var (next, target) = _seek.MoveBy(deltaMs, _durationMs);
+        _seek = next;
+        _seekPendingAge.Restart();
+        UpdateTimelinePresentation();
+        RaiseSeek(target, true);
+        ShowSeekOsd(target);
+        UpdateChromeVisibility();
+    }
+
+    private void UpdateTimelinePresentation()
+    {
+        var draft = Math.Clamp(_seek.DraftMs, 0, _durationMs);
+        Timeline.Value = draft;
+        ElapsedText.Text = PlaybackPagePresentation.FormatTime(draft);
+        DurationText.Text = PlaybackPagePresentation.FormatTime(_durationMs);
+    }
+
+    private void ShowSeekOsd(long targetMs) =>
+        ShowOsd(AppStrings.Get("wpf.play2.seekTo", PlaybackPagePresentation.FormatTime(targetMs)));
 
     private void EpisodeDrawer_Click(object sender, RoutedEventArgs e)
     {
@@ -463,8 +678,35 @@ public partial class PlaybackPage : UserControl
 
     private void PlaybackRoot_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        RegisterActivity();
+        _keyboardNavigating = true;
+        // Chinese/Japanese IMEs report letter hotkeys as ImeProcessed. Resolve
+        // the underlying key so media shortcuts do not start a composition.
+        var key = e.Key switch
+        {
+            Key.System when e.SystemKey != Key.None => e.SystemKey,
+            Key.ImeProcessed when e.ImeProcessedKey != Key.None => e.ImeProcessedKey,
+            _ => e.Key,
+        };
+        _pointerArbiter.CancelPending();
+        if (key == Key.Escape && CancelSeekDrag())
+        {
+            RegisterActivity();
+            e.Handled = true;
+            return;
+        }
         var focused = Keyboard.FocusedElement;
+        if (key == Key.Escape && focused is ComboBox { IsDropDownOpen: true })
+        {
+            RegisterActivity();
+            return;
+        }
+        if (key == Key.Escape && DismissTopLayer())
+        {
+            RegisterActivity();
+            e.Handled = true;
+            return;
+        }
+        RegisterActivity();
         var context = focused switch
         {
             TextBoxBase or PasswordBox => PlaybackInputContext.TextEntry,
@@ -474,76 +716,266 @@ public partial class PlaybackPage : UserControl
             _ => PlaybackInputContext.Page,
         };
         var selectionOpen = focused is ComboBox { IsDropDownOpen: true };
-        var decision = PlaybackInputMap.Resolve(e.Key, Keyboard.Modifiers, context, selectionOpen);
+        var decision = PlaybackInputMap.Resolve(key, Keyboard.Modifiers, context, selectionOpen);
         if (!decision.Handled) return;
-
         InputActionRequested?.Invoke(this, new(decision.Command));
-        switch (decision.Command.Action)
+        HandleMappedInput(decision.Command);
+        e.Handled = true;
+    }
+
+    private bool DismissTopLayer()
+    {
+        if (OptionsOverflowPopup.IsOpen)
+        {
+            OptionsOverflowPopup.IsOpen = false;
+            RestoreChromeFocus(OptionsOverflowButton);
+            return true;
+        }
+        if (EpisodeDrawerPopup.IsOpen)
+        {
+            EpisodeDrawerPopup.IsOpen = false;
+            RestoreChromeFocus(EpisodeDrawerButton);
+            return true;
+        }
+        return false;
+    }
+
+    private void RestoreChromeFocus(Control target)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_state is not null && _chromeVisible) target.Focus();
+        }, DispatcherPriority.Input);
+    }
+
+    private void HandleMappedInput(PlaybackInputCommand command)
+    {
+        switch (command.Action)
         {
             case PlaybackInputAction.TogglePlayback:
                 RaiseAction(new PlaybackToggleAction());
+                TogglePlaybackRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case PlaybackInputAction.SeekRelative:
-                RaiseAction(new PlaybackSeekAction(decision.Command.DeltaMs, false));
+                SeekBy(command.DeltaMs);
                 break;
             case PlaybackInputAction.ToggleFullscreen:
                 RaiseAction(new PlaybackToggleFullscreenAction());
+                FullscreenRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case PlaybackInputAction.ExitFullscreen:
                 RaiseAction(new PlaybackExitFullscreenAction());
                 break;
-            case PlaybackInputAction.ToggleMute when _state is not null:
-                RaiseAction(new PlaybackSetMutedAction(!_state.Options.IsMuted, NextRequestId()));
+            case PlaybackInputAction.Back:
+                Back_Click(this, new RoutedEventArgs());
                 break;
-            case PlaybackInputAction.VolumeUp when _state is not null:
-                RaiseAction(new PlaybackSetVolumeAction(Math.Min(100, _state.Options.VolumePercent + 5), NextRequestId()));
+            case PlaybackInputAction.ToggleMute:
+                ToggleMute();
                 break;
-            case PlaybackInputAction.VolumeDown when _state is not null:
-                RaiseAction(new PlaybackSetVolumeAction(Math.Max(0, _state.Options.VolumePercent - 5), NextRequestId()));
+            case PlaybackInputAction.VolumeUp:
+                AdjustVolumeBy(5);
+                break;
+            case PlaybackInputAction.VolumeDown:
+                AdjustVolumeBy(-5);
                 break;
         }
-        e.Handled = true;
     }
 
-    private void PlaybackRoot_PreviewMouseMove(object sender, MouseEventArgs e) => RegisterActivity();
+    private void EpisodeDrawerPopup_Closed(object? sender, EventArgs e) => RegisterActivity();
 
-    private void MpvHost_PointerActivity(object? sender, EventArgs e) => Dispatcher.InvokeAsync(RegisterActivity);
+    private void OptionsOverflowPopup_Closed(object? sender, EventArgs e) => RegisterActivity();
 
-    private void MpvHost_VideoDoubleClicked(object? sender, EventArgs e) => Dispatcher.InvokeAsync(() =>
+    private void ChromePanel_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
-        RegisterActivity();
-        RaiseAction(new PlaybackToggleFullscreenAction());
-        FullscreenRequested?.Invoke(this, EventArgs.Empty);
-    });
+        _pointerArbiter.CancelPending();
+        _keyboardNavigating = false;
+        if (e.ChangedButton == MouseButton.Left) _pointerPressedOnChrome = true;
+        _activity.Restart();
+        UpdateChromeVisibility();
+    }
 
-    private void RegisterActivity()
+    private void ChromePanel_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        _pointerPressedOnChrome = false;
+        _activity.Restart();
+        RestoreFocusAfterPointer();
+        UpdateChromeVisibility();
+    }
+
+    private void ChromePanel_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _pointerOverChrome = true;
+        RegisterActivity();
+    }
+
+    private void ChromePanel_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _pointerOverChrome = false;
+        RegisterActivity(pointer: true);
+    }
+
+    private void ChromePanel_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        // Slider/Thumb hover and capture are tracked by their own interaction state.
+        if (_volumeDragging || _seek.IsPointerHeld || ChromePanel.IsMouseCaptureWithin) return;
+        _pointerPressedOnChrome = false;
+        UpdateChromeVisibility();
+    }
+
+    private void RestoreFocusAfterPointer()
+    {
+        _ = Dispatcher.BeginInvoke(() =>
+        {
+            if (_state is null || _volumeDragging || _seek.IsPointerHeld) return;
+            if (EpisodeDrawerPopup.IsOpen || OptionsOverflowPopup.IsOpen) return;
+            var focused = Keyboard.FocusedElement;
+            if (focused is DependencyObject node && IsInsideChrome(node) && focused is ButtonBase or Slider)
+                PlaybackRoot.Focus();
+        }, DispatcherPriority.Input);
+    }
+
+    private static bool IsInsideChrome(DependencyObject node)
+    {
+        for (var current = node; current is not null; current = System.Windows.Media.VisualTreeHelper.GetParent(current))
+        {
+            if (current is FrameworkElement { Name: "ChromePanel" }) return true;
+            if (current is not System.Windows.Media.Visual) break;
+        }
+        return node is FrameworkElement { Name: "MuteButton" or "PlayPauseButton" or "BackSeekButton" or "ForwardSeekButton" };
+    }
+
+    private void PlaybackRoot_PreviewMouseMove(object sender, MouseEventArgs e) => RegisterActivity(pointer: true);
+    private void ChromePanel_PreviewMouseMove(object sender, MouseEventArgs e) => RegisterActivity(pointer: true);
+
+    private void MpvHost_PointerMoved(object? sender, MpvPointerMovedEventArgs e)
+    {
+        // Windows also delivers WM_MOUSEMOVE for coalesced/no-op samples after
+        // the cursor is hidden. Only a real coordinate or button change is user activity.
+        var current = (e.X, e.Y, e.LeftButtonDown);
+        if (_lastNativePointer == current) return;
+        _lastNativePointer = current;
+        _pointerArbiter.Move(e.X, e.Y, e.LeftButtonDown);
+        _pointerOverChrome = false;
+        RegisterActivity(pointer: true);
+    }
+
+    private void MpvHost_PointerLeft(object? sender, EventArgs e)
+    {
+        _wheelAccumulator.Reset();
+        _lastNativePointer = null;
+        _pointerOverChrome = false;
+        UpdateChromeVisibility();
+    }
+
+    private void MpvHost_PointerWheel(object? sender, MpvWheelChangedEventArgs e)
+    {
+        if (_state is null || !_windowActive || e.Delta == 0) return;
+        var notches = _wheelAccumulator.Add(e.Delta, out var direction);
+        RegisterActivity(pointer: true);
+        if (notches == 0) return;
+        AdjustVolumeBy(direction * Math.Min(notches, 4) * 5);
+    }
+
+    private void MpvHost_PointerButtonChanged(object? sender, MpvPointerButtonChangedEventArgs e)
+    {
+        if (_state is null) return;
+        _lastNativePointer = (e.X, e.Y, e.IsPressed);
+        Keyboard.Focus(PlaybackRoot);
+        var now = Environment.TickCount64;
+        var doubleClickMs = MpvWindowHost.DoubleClickTimeMs;
+        if (e.IsPressed)
+        {
+            var result = _pointerArbiter.Press(e.X, e.Y, now, e.IsDoubleClick, _windowActive, doubleClickMs);
+            ApplyPointerAction(result.Action);
+        }
+        else
+        {
+            _pointerArbiter.Release(now, doubleClickMs);
+        }
+        _pointerOverChrome = false;
+        RegisterActivity(pointer: true);
+    }
+
+    private void ApplyPointerAction(PlaybackPointerAction action)
+    {
+        switch (action)
+        {
+            case PlaybackPointerAction.ToggleFullscreen:
+                RaiseAction(new PlaybackToggleFullscreenAction());
+                FullscreenRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case PlaybackPointerAction.TogglePlayback:
+                RaiseAction(new PlaybackToggleAction());
+                TogglePlaybackRequested?.Invoke(this, EventArgs.Empty);
+                break;
+        }
+    }
+
+    private void RegisterActivity(bool pointer = false)
     {
         _activity.Restart();
-        if (_state?.IsFullscreen == true && !_chromeVisible)
+        if (pointer) _keyboardNavigating = false;
+        UpdateChromeVisibility();
+    }
+
+    private PlaybackChromeContext BuildChromeContext()
+    {
+        var state = _state ?? throw new InvalidOperationException();
+        return new(
+            IsFullscreen: state.IsFullscreen,
+            IsPlaying: state.Transport.IsPlaying,
+            IsPaused: state.Transport.IsPaused,
+            HasError: state.Error is not null,
+            IsDrawerOpen: EpisodeDrawerPopup.IsOpen,
+            IsOverflowOpen: OptionsOverflowPopup.IsOpen,
+            IsSeeking: _seek.IsPointerHeld || _volumeDragging,
+            IsKeyboardFocusWithinChrome: ChromePanel.IsKeyboardFocusWithin,
+            IdleFor: _activity.Elapsed,
+            IsKeyboardNavigating: _keyboardNavigating,
+            IsPointerOverChrome: _pointerOverChrome,
+            IsPointerPressedOnChrome: _pointerPressedOnChrome,
+            IsWindowActive: _windowActive);
+    }
+
+    private void UpdateChromeVisibility()
+    {
+        if (_state is null)
         {
-            _chromeVisible = true;
-            FullscreenChromePopup.IsOpen = true;
-            UpdatePopupGeometry();
+            if (FullscreenChromePopup.IsOpen) FullscreenChromePopup.IsOpen = false;
+            return;
         }
+        var context = BuildChromeContext();
+        var show = PlaybackPagePresentation.ShouldShowChrome(context);
+        if (!show)
+        {
+            if (!FullscreenChromePopup.IsOpen && !_chromeVisible) return;
+            // A mouse click can leave residual WPF focus. Never close the popup
+            // while the control still owns real keyboard navigation focus.
+            if (_keyboardNavigating && ChromePanel.IsKeyboardFocusWithin) return;
+            if (ChromePanel.IsKeyboardFocusWithin)
+            {
+                PlaybackRoot.Focus();
+                if (ChromePanel.IsKeyboardFocusWithin) Keyboard.ClearFocus();
+            }
+            _chromeVisible = false;
+            FullscreenChromePopup.IsOpen = false;
+            MpvHost.IsCursorHiddenByChrome = true;
+            return;
+        }
+        _chromeVisible = true;
+        MpvHost.IsCursorHiddenByChrome = false;
+        UpdatePopupGeometry();
+        if (!FullscreenChromePopup.IsOpen) FullscreenChromePopup.IsOpen = true;
     }
 
     private void ChromeTimer_Tick(object? sender, EventArgs e)
     {
-        if (_state?.IsFullscreen != true) return;
-        var show = PlaybackPagePresentation.ShouldShowChrome(new(
-            IsFullscreen: true,
-            IsPlaying: _state.Transport.IsPlaying,
-            IsPaused: _state.Transport.IsPaused,
-            HasError: _state.Error is not null,
-            IsDrawerOpen: EpisodeDrawerPopup.IsOpen,
-            IsOverflowOpen: OptionsOverflowPopup.IsOpen,
-            IsSeeking: Timeline.IsMouseCaptureWithin,
-            IsKeyboardFocusWithinChrome: ChromePanel.IsKeyboardFocusWithin,
-            IdleFor: _activity.Elapsed));
-        if (show == _chromeVisible) return;
-        _chromeVisible = show;
-        FullscreenChromePopup.IsOpen = show;
-        if (show) UpdatePopupGeometry();
+        UpdateChromeVisibility();
+        if (_state is null || !_windowActive) return;
+        var action = _pointerArbiter.Elapsed(Environment.TickCount64).Action;
+        if (action == PlaybackPointerAction.None) return;
+        ApplyPointerAction(action);
+        RegisterActivity();
     }
 
     private void ShowOsd(string text)
@@ -563,17 +995,63 @@ public partial class PlaybackPage : UserControl
     private void PlaybackRoot_Loaded(object sender, RoutedEventArgs e)
     {
         _chromeTimer.Start();
+        _activity.Restart();
+        _hostWindow = Window.GetWindow(this);
+        if (_hostWindow is not null)
+        {
+            _windowActive = _hostWindow.IsActive;
+            _hostWindow.Activated += HostWindow_Activated;
+            _hostWindow.Deactivated += HostWindow_Deactivated;
+        }
         UpdatePopupGeometry();
+        UpdateChromeVisibility();
+    }
+
+    private void HostWindow_Activated(object? sender, EventArgs e)
+    {
+        _windowActive = true;
+        RegisterActivity();
+    }
+
+    private void HostWindow_Deactivated(object? sender, EventArgs e)
+    {
+        _windowActive = false;
+        _pointerArbiter.Reset();
+        _wheelAccumulator.Reset();
+        _lastNativePointer = null;
+        _pointerOverChrome = false;
+        _pointerPressedOnChrome = false;
+        _keyboardNavigating = false;
+        EpisodeDrawerPopup.IsOpen = false;
+        OptionsOverflowPopup.IsOpen = false;
+        if (_seek.IsPointerHeld) CancelSeekDrag();
+        if (_volumeDragging)
+        {
+            _volumeDragging = false;
+            _volumePendingTarget = null;
+            _volumePendingAge.Reset();
+        }
+        UpdateChromeVisibility();
     }
 
     private void PlaybackRoot_Unloaded(object sender, RoutedEventArgs e)
     {
         _chromeTimer.Stop();
         _osdTimer.Stop();
+        if (_hostWindow is not null)
+        {
+            _hostWindow.Activated -= HostWindow_Activated;
+            _hostWindow.Deactivated -= HostWindow_Deactivated;
+            _hostWindow = null;
+        }
         EpisodeDrawerPopup.IsOpen = false;
         OptionsOverflowPopup.IsOpen = false;
         FullscreenChromePopup.IsOpen = false;
         PlaybackOsdPopup.IsOpen = false;
+        _pointerArbiter.Reset();
+        _wheelAccumulator.Reset();
+        _lastNativePointer = null;
+        _chromeVisible = false;
     }
 
     private void PlaybackRoot_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -585,10 +1063,6 @@ public partial class PlaybackPage : UserControl
         }
         UpdatePopupGeometry();
     }
-
-    private void EpisodeDrawerPopup_Closed(object? sender, EventArgs e) => RegisterActivity();
-
-    private void OptionsOverflowPopup_Closed(object? sender, EventArgs e) => RegisterActivity();
 
     private sealed record PlaybackSubtitleOption(int? TrackId, string DisplayLabel);
 }

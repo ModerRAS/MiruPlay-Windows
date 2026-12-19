@@ -82,4 +82,50 @@ public sealed class PlaybackInputTests
         Assert.False(decision.Handled);
         Assert.Equal(PlaybackInputAction.None, decision.Command.Action);
     }
+
+    [Fact]
+    public void LetterShortcutsUseSymmetricTenSecondSeekAndKeepPlainArrowsAtFive()
+    {
+        var page = PlaybackInputMap.Resolve(Key.K, ModifierKeys.None, PlaybackInputContext.Page);
+        Assert.True(page.Handled);
+        Assert.Equal(PlaybackInputAction.TogglePlayback, page.Command.Action);
+
+        Assert.Equal(-10_000, PlaybackInputMap.Resolve(Key.J, ModifierKeys.None).DeltaMs);
+        Assert.Equal(10_000, PlaybackInputMap.Resolve(Key.L, ModifierKeys.None).DeltaMs);
+        Assert.Equal(-5_000, PlaybackInputMap.Resolve(Key.Left, ModifierKeys.None).DeltaMs);
+        Assert.Equal(5_000, PlaybackInputMap.Resolve(Key.Right, ModifierKeys.None).DeltaMs);
+
+        // Non-native shortcuts still work after clicking a transport button, without stealing Space/Enter.
+        var onButton = PlaybackInputMap.Resolve(Key.K, ModifierKeys.None, PlaybackInputContext.Button);
+        Assert.True(onButton.Handled);
+        Assert.Equal(PlaybackInputAction.TogglePlayback, onButton.Command.Action);
+        var jOnButton = PlaybackInputMap.Resolve(Key.J, ModifierKeys.None, PlaybackInputContext.Button);
+        Assert.Equal(-10_000, jOnButton.Command.DeltaMs);
+        Assert.Equal(10_000, PlaybackInputMap.Resolve(Key.L, ModifierKeys.None, PlaybackInputContext.Slider).Command.DeltaMs);
+    }
+
+    [Fact]
+    public void NativeBackShortcutsAndAltEnterAreDistinctIntents()
+    {
+        Assert.Equal(PlaybackInputAction.Back, PlaybackInputMap.Resolve(Key.Left, ModifierKeys.Alt).Action);
+        Assert.Equal(PlaybackInputAction.Back, PlaybackInputMap.Resolve(Key.Back, ModifierKeys.Alt).Action);
+        Assert.Equal(PlaybackInputAction.Back, PlaybackInputMap.Resolve(Key.Back, ModifierKeys.None).Action);
+        Assert.Equal(PlaybackInputAction.ToggleFullscreen, PlaybackInputMap.Resolve(Key.Enter, ModifierKeys.Alt).Action);
+
+        Assert.Equal(PlaybackInputAction.None, PlaybackInputMap.Resolve(Key.Left, ModifierKeys.Alt, PlaybackInputContext.TextEntry).Command.Action);
+        Assert.Equal(PlaybackInputAction.None, PlaybackInputMap.Resolve(Key.Back, ModifierKeys.None, PlaybackInputContext.SelectionControl).Command.Action);
+    }
+
+    [Fact]
+    public void EscapeNeverDestroysTextEntryAndUnmodifiedExpandControlsOwnTheirKeys()
+    {
+        var text = PlaybackInputMap.Resolve(Key.Escape, ModifierKeys.None, PlaybackInputContext.TextEntry);
+        Assert.False(text.Handled);
+        Assert.Equal(PlaybackInputAction.None, text.Command.Action);
+
+        Assert.Equal(PlaybackInputAction.None, PlaybackInputMap.Resolve(Key.J, ModifierKeys.None, PlaybackInputContext.TextEntry).Command.Action);
+        Assert.Equal(PlaybackInputAction.None, PlaybackInputMap.Resolve(Key.J, ModifierKeys.None, PlaybackInputContext.SelectionControl).Command.Action);
+        Assert.Equal(PlaybackInputAction.VolumeUp, PlaybackInputMap.Resolve(Key.PageUp, ModifierKeys.None).Action);
+        Assert.Equal(PlaybackInputAction.VolumeDown, PlaybackInputMap.Resolve(Key.PageDown, ModifierKeys.None).Action);
+    }
 }

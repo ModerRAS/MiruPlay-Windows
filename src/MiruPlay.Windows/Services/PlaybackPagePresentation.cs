@@ -100,7 +100,17 @@ public sealed record PlaybackChromeContext(
     bool IsOverflowOpen,
     bool IsSeeking,
     bool IsKeyboardFocusWithinChrome,
-    TimeSpan IdleFor);
+    TimeSpan IdleFor,
+    bool IsKeyboardNavigating = false,
+    bool IsPointerOverChrome = false,
+    bool IsPointerPressedOnChrome = false,
+    bool IsWindowActive = true);
+
+public static class PlaybackChromeVisibility
+{
+    /// <summary>Idle time before ambient chrome hides during active playback.</summary>
+    public static readonly TimeSpan AutoHideDelay = TimeSpan.FromSeconds(3);
+}
 
 public sealed record PlaybackOptionChangeState<T>(
     T ConfirmedValue,
@@ -218,16 +228,26 @@ public static class PlaybackPagePresentation
         return new(mode, mode == PlaybackLayoutMode.Wide, Math.Clamp(width - 24, 280, mode == PlaybackLayoutMode.Wide ? 400 : 360));
     }
 
-    public static bool ShouldShowChrome(PlaybackChromeContext context) =>
-        !context.IsFullscreen ||
-        !context.IsPlaying ||
-        context.IsPaused ||
-        context.HasError ||
-        context.IsDrawerOpen ||
-        context.IsOverflowOpen ||
-        context.IsSeeking ||
-        context.IsKeyboardFocusWithinChrome ||
-        context.IdleFor < TimeSpan.FromSeconds(2.5);
+    public static bool ShouldShowChrome(PlaybackChromeContext context)
+    {
+        // An inactive window never hides an open layer or leaves a detached
+        // popup behind. On activation the page explicitly wakes the chrome.
+        if (!context.IsWindowActive) return false;
+
+        // Transient/blocked states always remain operable, even when fullscreen.
+        if (!context.IsPlaying || context.IsPaused || context.HasError ||
+            context.IsDrawerOpen || context.IsOverflowOpen)
+            return true;
+
+        // Real interaction pins the chrome. Residual focus after a mouse click is
+        // deliberately not enough: it only pins while keyboard navigation is active.
+        if (context.IsSeeking || context.IsPointerOverChrome ||
+            context.IsPointerPressedOnChrome ||
+            (context.IsKeyboardNavigating && context.IsKeyboardFocusWithinChrome))
+            return true;
+
+        return context.IdleFor < PlaybackChromeVisibility.AutoHideDelay;
+    }
 
     public static IReadOnlyList<PlaybackEpisodeGroupViewState> BuildEpisodeGroups(
         MpvPlaybackQueue? queue,

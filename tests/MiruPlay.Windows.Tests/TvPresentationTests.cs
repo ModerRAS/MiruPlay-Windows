@@ -53,6 +53,17 @@ public sealed class TvPresentationTests
         Assert.Equal("1x", TvPresentation.FormatSpeed(1));
     }
 
+    [Theory]
+    [InlineData("H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10", "H.264")]
+    [InlineData("hevc / HEVC / H.265", "hevc")]
+    [InlineData("AAC (LC)", "AAC (LC)")]
+    [InlineData("  ", "")]
+    [InlineData(null, "")]
+    public void OsdTechnicalLabelUsesTheFriendlyFirstCodecAlias(string? codec, string expected)
+    {
+        Assert.Equal(expected, TvPresentation.ShortTechnicalLabel(codec));
+    }
+
     [Fact]
     public void MetadataLineCombinesYearGenreEpisodeCountAndWatchedState()
     {
@@ -84,5 +95,28 @@ public sealed class TvPresentationTests
         var titledLine = TvPresentation.EpisodeLine(fromTitle);
         Assert.Equal("第 1 集  ·  第 01 集 标题", titledLine);
         Assert.DoesNotContain("%E7", titledLine, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void OsdTransportAndOptionsUseCompactFluentGlyphs()
+    {
+        // Playing offers Pause as the next action; paused offers Play.
+        Assert.Equal("\uE769", TvOsdPresentation.PlayPauseGlyph(isPaused: false));
+        Assert.Equal("\uE768", TvOsdPresentation.PlayPauseGlyph(isPaused: true));
+        Assert.Equal("\uE892", TvOsdPresentation.PreviousGlyph);
+        Assert.Equal("\uE893", TvOsdPresentation.NextGlyph);
+        // Segoe Fluent Icons' supplied double-triangle rewind / fast-forward pair.
+        Assert.Equal("\uEB9E", TvOsdPresentation.SeekRewindGlyph);
+        Assert.Equal("\uEB9D", TvOsdPresentation.SeekForwardGlyph);
+        Assert.Equal("\uE7F0", TvOsdPresentation.CaptionsGlyph);
+        Assert.Equal("\uE767", TvOsdPresentation.AudioGlyph);
+        Assert.Equal("\uE946", TvOsdPresentation.InformationGlyph);
+        Assert.All(new[]
+        {
+            TvOsdPresentation.PreviousGlyph, TvOsdPresentation.NextGlyph,
+            TvOsdPresentation.SeekRewindGlyph, TvOsdPresentation.SeekForwardGlyph,
+            TvOsdPresentation.PlayGlyph, TvOsdPresentation.PauseGlyph, TvOsdPresentation.CaptionsGlyph,
+            TvOsdPresentation.AudioGlyph, TvOsdPresentation.InformationGlyph,
+        }, glyph => Assert.Single(glyph));
     }
 }

@@ -69,6 +69,7 @@
   <data name="player.back10" xml:space="preserve"><value>Back 10 seconds</value></data>
   <data name="player.toggle" xml:space="preserve"><value>Play or pause</value></data>
   <data name="player.fwd30" xml:space="preserve"><value>Forward 30 seconds</value></data>
+  <data name="player.fwd10" xml:space="preserve"><value>Forward 10 seconds</value></data>
   <data name="player.next" xml:space="preserve"><value>Next</value></data>
   <data name="player.speed" xml:space="preserve"><value>Speed</value></data>
   <data name="player.volume" xml:space="preserve"><value>Volume</value></data>
@@ -817,6 +818,9 @@
   <data name="wpf.play2.subTrack" xml:space="preserve"><value>Subtitles: {0}</value></data>
   <data name="wpf.play2.speedRate" xml:space="preserve"><value>Speed: {0}</value></data>
   <data name="wpf.play2.muted" xml:space="preserve"><value>Muted</value></data>
+  <data name="wpf.play2.paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="wpf.play2.playError" xml:space="preserve"><value>Playback error</value></data>
+  <data name="wpf.play2.seekTo" xml:space="preserve"><value>Seeked to {0}</value></data>
   <data name="wpf.play2.volPercent" xml:space="preserve"><value>Volume {0}%</value></data>
   <data name="wpf.dsp.rewTextFile" xml:space="preserve"><value>REW text file</value></data>
   <data name="wpf.dsp.noBands" xml:space="preserve"><value>REW file has no enabled bands to import.</value></data>
@@ -1260,7 +1264,7 @@
   <data name="tv.player.prev" xml:space="preserve"><value>Previous</value></data>
   <data name="tv.player.next" xml:space="preserve"><value>Next</value></data>
   <data name="tv.player.seekBack" xml:space="preserve"><value>-10s</value></data>
-  <data name="tv.player.seekForward" xml:space="preserve"><value>+30s</value></data>
+  <data name="tv.player.seekForward" xml:space="preserve"><value>+10s</value></data>
   <data name="tv.player.play" xml:space="preserve"><value>Play</value></data>
   <data name="tv.player.pause" xml:space="preserve"><value>Pause</value></data>
   <data name="tv.player.playing" xml:space="preserve"><value>Playing</value></data>
@@ -1269,9 +1273,9 @@
   <data name="tv.player.stopped" xml:space="preserve"><value>Stopped</value></data>
   <data name="tv.player.nextNow" xml:space="preserve"><value>Playing next episode</value></data>
   <data name="tv.player.noAdjacent" xml:space="preserve"><value>No more episodes</value></data>
-  <data name="tv.player.seekBackDone" xml:space="preserve"><value>Rewound {0}s</value></data>
-  <data name="tv.player.seekForwardDone" xml:space="preserve"><value>Forwarded {0}s</value></data>
-  <data name="tv.player.speedSet" xml:space="preserve"><value>Speed {0}</value></data>
+  <data name="tv.player.seekBackDone" xml:space="preserve"><value>-{0}s</value></data>
+  <data name="tv.player.seekForwardDone" xml:space="preserve"><value>+{0}s</value></data>
+  <data name="tv.player.speedSet" xml:space="preserve"><value>{0}</value></data>
   <data name="tv.player.speedValue" xml:space="preserve"><value>Speed {0}</value></data>
   <data name="tv.player.volume" xml:space="preserve"><value>Volume {0}%</value></data>
   <data name="tv.player.muted" xml:space="preserve"><value>Muted</value></data>

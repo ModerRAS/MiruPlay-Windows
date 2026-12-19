@@ -25,3 +25,24 @@ public sealed record TvOsdState
     public string? Status { get; init; }
     public string? NextEpisode { get; init; }
 }
+
+/// <summary>
+/// Iconography for the remote-facing TV HUD. These are Segoe Fluent Icons
+/// codepoints: the transport and option strips stay readable at ten feet
+/// without turning the moving picture into a control legend made of sentences.
+/// </summary>
+public static class TvOsdPresentation
+{
+    public const string PreviousGlyph = "\uE892";
+    public const string SeekRewindGlyph = "\uEB9E";
+    public const string PlayGlyph = "\uE768";
+    public const string PauseGlyph = "\uE769";
+    public const string SeekForwardGlyph = "\uEB9D";
+    public const string NextGlyph = "\uE893";
+    public const string CaptionsGlyph = "\uE7F0";
+    public const string AudioGlyph = "\uE767";
+    public const string InformationGlyph = "\uE946";
+
+    /// <summary>The primary glyph shows the action a select press performs next.</summary>
+    public static string PlayPauseGlyph(bool isPaused) => isPaused ? PlayGlyph : PauseGlyph;
+}
