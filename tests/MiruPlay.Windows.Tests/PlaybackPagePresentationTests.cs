@@ -115,10 +115,10 @@ public sealed class PlaybackPagePresentationTests
     }
 
     [Fact]
-    public void FullscreenChromeOnlyHidesForIdleUnblockedPlayback()
+    public void ChromeHidesForIdleActivePlaybackInBothWindowModes()
     {
         var idlePlaying = new PlaybackChromeContext(
-            IsFullscreen: true,
+            IsFullscreen: false,
             IsPlaying: true,
             IsPaused: false,
             HasError: false,
@@ -126,13 +126,39 @@ public sealed class PlaybackPagePresentationTests
             IsOverflowOpen: false,
             IsSeeking: false,
             IsKeyboardFocusWithinChrome: false,
-            IdleFor: TimeSpan.FromSeconds(2.5));
+            IdleFor: PlaybackChromeVisibility.AutoHideDelay);
 
         Assert.False(PlaybackPagePresentation.ShouldShowChrome(idlePlaying));
+        Assert.False(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsFullscreen = true }));
         Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsPaused = true }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsPlaying = false }));
         Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsDrawerOpen = true }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsOverflowOpen = true }));
         Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { HasError = true }));
-        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IdleFor = TimeSpan.FromSeconds(2.49) }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsSeeking = true }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsPointerOverChrome = true }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IsPointerPressedOnChrome = true }));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(idlePlaying with { IdleFor = TimeSpan.FromMilliseconds(2999) }));
+    }
+
+    [Fact]
+    public void ResidualPointerFocusDoesNotPinChromeButKeyboardNavigationDoes()
+    {
+        var residualFocus = new PlaybackChromeContext(
+            IsFullscreen: false,
+            IsPlaying: true,
+            IsPaused: false,
+            HasError: false,
+            IsDrawerOpen: false,
+            IsOverflowOpen: false,
+            IsSeeking: false,
+            IsKeyboardFocusWithinChrome: true,
+            IdleFor: TimeSpan.FromSeconds(10));
+
+        Assert.False(PlaybackPagePresentation.ShouldShowChrome(residualFocus));
+        Assert.True(PlaybackPagePresentation.ShouldShowChrome(residualFocus with { IsKeyboardNavigating = true }));
+        Assert.False(PlaybackPagePresentation.ShouldShowChrome(residualFocus with { IsWindowActive = false }));
+        Assert.False(PlaybackPagePresentation.ShouldShowChrome(residualFocus with { IsKeyboardNavigating = true, IsKeyboardFocusWithinChrome = false }));
     }
 
     [Fact]

@@ -8,11 +8,10 @@
              SizeChanged="PlaybackRoot_SizeChanged"
              PreviewKeyDown="PlaybackRoot_PreviewKeyDown"
              PreviewMouseMove="PlaybackRoot_PreviewMouseMove">
-    <Grid x:Name="PlaybackRoot" Background="#FF090909">
+<Grid x:Name="PlaybackRoot" Background="#FF090909">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Grid x:Name="WindowHeader" Margin="18,14,18,12">
@@ -45,75 +44,103 @@
             <services:MpvWindowHost x:Name="MpvHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Border>
 
-        <Border x:Name="WindowChromeHost" Grid.Row="2" Background="Transparent">
+        <!-- One temporary chrome surface overlays the video in both windowed and fullscreen playback. -->
+        <Popup x:Name="FullscreenChromePopup"
+               PlacementTarget="{Binding ElementName=PlaybackRoot}"
+               Placement="Relative"
+               AllowsTransparency="True"
+               StaysOpen="True">
             <Border x:Name="ChromePanel"
-                    Background="#F0202020"
+                    Background="#F2181818"
                     BorderBrush="{StaticResource SubtleBorder}"
                     BorderThickness="0,1,0,0"
-                    Padding="16,10,16,12"
+                    Padding="18,10,18,12"
                     PreviewKeyDown="PlaybackRoot_PreviewKeyDown"
-                    PreviewMouseMove="PlaybackRoot_PreviewMouseMove">
+                    PreviewMouseMove="PlaybackRoot_PreviewMouseMove"
+                    PreviewMouseDown="ChromePanel_PreviewMouseDown"
+                    PreviewMouseLeftButtonUp="ChromePanel_PreviewMouseLeftButtonUp"
+                    LostMouseCapture="ChromePanel_LostMouseCapture"
+                    MouseEnter="ChromePanel_MouseEnter"
+                    MouseLeave="ChromePanel_MouseLeave">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="ElapsedText" Text="0:00" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ElapsedText" Text="0:00" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" MinWidth="42" />
                         <Slider x:Name="Timeline"
                                 Grid.Column="1"
                                 Margin="12,0"
                                 Minimum="0"
                                 Maximum="1"
+                                IsMoveToPointEnabled="True"
                                 VerticalAlignment="Center"
+                                PreviewMouseLeftButtonDown="Timeline_PreviewMouseLeftButtonDown"
                                 PreviewMouseLeftButtonUp="Timeline_MouseLeftButtonUp"
+                                LostMouseCapture="Timeline_LostMouseCapture"
+                                SmallChange="5000"
+                                LargeChange="30000"
+                                PreviewKeyDown="Timeline_PreviewKeyDown"
                                 PreviewKeyUp="Timeline_PreviewKeyUp"
+                                PreviewMouseWheel="Timeline_PreviewMouseWheel"
                                 AutomationProperties.Name="{services:Loc wpf.play.progress}" />
-                        <TextBlock x:Name="DurationText" Grid.Column="2" Text="0:00" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DurationText" Grid.Column="2" Text="0:00" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" MinWidth="42" TextAlignment="Right" />
                     </Grid>
 
-                    <DockPanel Grid.Row="1" Margin="0,9,0,0" LastChildFill="False">
-                        <WrapPanel x:Name="TransportPanel" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel x:Name="NavigationPanel" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                             <Button x:Name="PreviousButton" Style="{StaticResource IconButton}" Click="Previous_Click" ToolTip="{services:Loc player.previous}" AutomationProperties.Name="{services:Loc player.previous}">
                                 <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE892;" />
                             </Button>
-                            <Button Style="{StaticResource SecondaryButton}" Margin="7,0,0,0" Padding="11,8" Click="BackSeek_Click" ToolTip="{services:Loc player.back10}" AutomationProperties.Name="{services:Loc player.back10}">
-                                <TextBlock Text="-10" FontWeight="SemiBold" />
+                            <Button x:Name="NextButton" Style="{StaticResource IconButton}" Margin="6,0,0,0" Click="Next_Click" ToolTip="{services:Loc player.next}" AutomationProperties.Name="{services:Loc player.next}">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE893;" />
                             </Button>
-                            <Button x:Name="PlayPauseButton" Style="{StaticResource PrimaryButton}" MinWidth="96" Margin="7,0,0,0" Click="PlayPause_Click" AutomationProperties.Name="{services:Loc player.toggle}">
+                        </StackPanel>
+
+                        <StackPanel x:Name="TransportPanel" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Button x:Name="BackSeekButton" Style="{StaticResource SecondaryButton}" Padding="13,8" Click="BackSeek_Click" ToolTip="{services:Loc player.back10}" AutomationProperties.Name="{services:Loc player.back10}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="PlayPauseIcon" FontFamily="Segoe Fluent Icons" Text="&#xE768;" Margin="0,0,6,0" />
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE892;" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="10" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PlayPauseButton" Style="{StaticResource PrimaryButton}" MinWidth="112" Margin="10,0" Padding="20,9" Click="PlayPause_Click" ToolTip="Space / K" AutomationProperties.Name="{services:Loc player.toggle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="PlayPauseIcon" FontFamily="Segoe Fluent Icons" Text="&#xE768;" Margin="0,0,7,0" />
                                     <TextBlock x:Name="PlayPauseText" Text="{services:Loc wpf.play.play}" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource SecondaryButton}" Margin="7,0,0,0" Padding="11,8" Click="ForwardSeek_Click" ToolTip="{services:Loc player.fwd30}" AutomationProperties.Name="{services:Loc player.fwd30}">
-                                <TextBlock Text="+30" FontWeight="SemiBold" />
+                            <Button x:Name="ForwardSeekButton" Style="{StaticResource SecondaryButton}" Padding="13,8" Click="ForwardSeek_Click" ToolTip="{services:Loc player.fwd10}" AutomationProperties.Name="{services:Loc player.fwd10}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="10" FontWeight="SemiBold" />
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE893;" FontSize="12" Margin="5,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
-                            <Button x:Name="NextButton" Style="{StaticResource IconButton}" Margin="7,0,0,0" Click="Next_Click" ToolTip="{services:Loc player.next}" AutomationProperties.Name="{services:Loc player.next}">
-                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE893;" />
-                            </Button>
-                        </WrapPanel>
+                        </StackPanel>
 
-                        <WrapPanel x:Name="InlineOptionsPanel" DockPanel.Dock="Right" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <ComboBox x:Name="AudioTrackSelector" Width="142" DisplayMemberPath="DisplayLabel" SelectedValuePath="Id" SelectionChanged="AudioTrack_SelectionChanged" ToolTip="{services:Loc player.audio}" AutomationProperties.Name="{services:Loc player.audio}" />
-                            <ComboBox x:Name="SubtitleTrackSelector" Width="142" Margin="7,0,0,0" DisplayMemberPath="DisplayLabel" SelectedValuePath="TrackId" SelectionChanged="SubtitleTrack_SelectionChanged" ToolTip="{services:Loc player.subtitle}" AutomationProperties.Name="{services:Loc player.subtitle}" />
-                            <ComboBox x:Name="SpeedSelector" Width="86" Margin="7,0,0,0" DisplayMemberPath="DisplayLabel" SelectedValuePath="Value" SelectionChanged="Speed_SelectionChanged" ToolTip="{services:Loc player.speed}" AutomationProperties.Name="{services:Loc player.speed}" />
-                            <Button x:Name="MuteButton" Style="{StaticResource IconButton}" Margin="7,0,0,0" Click="Mute_Click" ToolTip="{services:Loc player.mute}" AutomationProperties.Name="{services:Loc wpf.play.toggleMute}">
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="MuteButton" Style="{StaticResource IconButton}" Click="Mute_Click" ToolTip="{services:Loc player.mute}" AutomationProperties.Name="{services:Loc player.mute}">
                                 <TextBlock x:Name="MuteIcon" FontFamily="Segoe Fluent Icons" Text="&#xE767;" />
                             </Button>
-                            <Slider x:Name="VolumeSlider" Width="105" Margin="7,0,0,0" Minimum="0" Maximum="100" PreviewMouseLeftButtonUp="Volume_MouseLeftButtonUp" PreviewKeyUp="Volume_PreviewKeyUp" AutomationProperties.Name="{services:Loc player.volume}" />
-                        </WrapPanel>
-
-                        <Button x:Name="OptionsOverflowButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="12,0,0,0" Click="OptionsOverflow_Click" ToolTip="{services:Loc wpf.play.options}" AutomationProperties.Name="{services:Loc wpf.play.openOptions}">
-                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE712;" />
-                        </Button>
-                    </DockPanel>
+                            <Slider x:Name="VolumeSlider" Width="96" Margin="7,0,0,0" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" IsMoveToPointEnabled="True" VerticalAlignment="Center" PreviewMouseLeftButtonUp="Volume_MouseLeftButtonUp" PreviewKeyUp="Volume_PreviewKeyUp" PreviewMouseWheel="Volume_PreviewMouseWheel" AutomationProperties.Name="{services:Loc player.volume}" />
+                            <Button x:Name="OptionsOverflowButton" Style="{StaticResource IconButton}" Margin="10,0,0,0" Click="OptionsOverflow_Click" ToolTip="{services:Loc wpf.play.options}" AutomationProperties.Name="{services:Loc wpf.play.openOptions}">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE712;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
 
                     <Grid Grid.Row="2" Margin="0,8,0,0">
                         <TextBlock x:Name="StatusText" Text="{services:Loc wpf.play.ready}" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis" />
@@ -124,7 +151,7 @@
                     </Grid>
                 </Grid>
             </Border>
-        </Border>
+        </Popup>
 
         <Popup x:Name="PlaybackOsdPopup"
                PlacementTarget="{Binding ElementName=PlaybackRoot}"
@@ -132,16 +159,10 @@
                AllowsTransparency="True"
                StaysOpen="True"
                IsHitTestVisible="False">
-            <Border Background="#F02C2C2C" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="18,12">
+            <Border Background="#F02C2C2C" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="8" Padding="18,12">
                 <TextBlock x:Name="PlaybackOsdText" FontSize="16" FontWeight="SemiBold" />
             </Border>
         </Popup>
-
-        <Popup x:Name="FullscreenChromePopup"
-               PlacementTarget="{Binding ElementName=PlaybackRoot}"
-               Placement="Relative"
-               AllowsTransparency="True"
-               StaysOpen="True" />
 
         <Popup x:Name="EpisodeDrawerPopup"
                PlacementTarget="{Binding ElementName=PlaybackRoot}"
@@ -150,6 +171,7 @@
                StaysOpen="False"
                Closed="EpisodeDrawerPopup_Closed">
             <Border x:Name="EpisodeDrawer"
+                    PreviewKeyDown="PlaybackRoot_PreviewKeyDown"
                     Width="360"
                     Background="#FA242424"
                     BorderBrush="{StaticResource SubtleBorder}"
@@ -233,7 +255,7 @@
                AllowsTransparency="True"
                StaysOpen="False"
                Closed="OptionsOverflowPopup_Closed">
-            <Border Background="#FC2C2C2C" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="14" Width="300">
+            <Border Background="#FC2C2C2C" BorderBrush="{StaticResource SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="14" Width="300" PreviewKeyDown="PlaybackRoot_PreviewKeyDown">
                 <StackPanel>
                     <TextBlock Text="{services:Loc wpf.play.options}" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <TextBlock Text="{services:Loc player.audio}" Style="{StaticResource SecondaryText}" />

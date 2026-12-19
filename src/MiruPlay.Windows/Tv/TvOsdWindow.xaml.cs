@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -17,8 +18,6 @@ namespace MiruPlay.Windows.Tv;
 /// </summary>
 public sealed partial class TvOsdWindow : Window
 {
-    public const string BackHint = "Back 返回";
-
     private const int GwlExStyle = -20;
     private const long WsExLayered = 0x00080000;
     private const long WsExToolWindow = 0x00000080;
@@ -31,7 +30,6 @@ public sealed partial class TvOsdWindow : Window
     private static readonly IntPtr HwndTopmost = new(-1);
 
     private readonly Border[] _transport;
-    private readonly TextBlock[] _transportText;
     private readonly Border[] _chips;
     private readonly TextBlock[] _chipText;
     private bool _visible;
@@ -50,15 +48,24 @@ public sealed partial class TvOsdWindow : Window
         Mouse.OverrideCursor = System.Windows.Input.Cursors.None;
         InputMethod.SetIsInputMethodEnabled(this, false);
         _transport = [Transport0, Transport1, Transport2, Transport3, Transport4];
-        _transportText = [TransportText0, TransportText1, TransportText2, TransportText3, TransportText4];
         _chips = [Chip0, Chip1, Chip2, Chip3];
         _chipText = [ChipText0, ChipText1, ChipText2, ChipText3];
-        _transportText[0].Text = AppStrings.Get("tv.player.prev");
-        _transportText[1].Text = AppStrings.Get("tv.player.seekBack");
-        _transportText[2].Text = AppStrings.Get("tv.player.pause");
-        _transportText[3].Text = AppStrings.Get("tv.player.seekForward");
-        _transportText[4].Text = AppStrings.Get("tv.player.next");
-        BackHintText.Text = AppStrings.Get("tv.player.back");
+        TransportText0.Text = TvOsdPresentation.PreviousGlyph;
+        TransportText1.Text = TvOsdPresentation.SeekRewindGlyph;
+        TransportText3.Text = TvOsdPresentation.SeekForwardGlyph;
+        TransportText4.Text = TvOsdPresentation.NextGlyph;
+        // Remote-facing controls are glyphs. Localized wording stays in the
+        // opened option sheets and in accessible names, never as a persistent caption wall.
+        _chipText[0].Text = TvOsdPresentation.CaptionsGlyph;
+        _chipText[1].Text = TvOsdPresentation.AudioGlyph;
+        _chipText[3].Text = TvOsdPresentation.InformationGlyph;
+        AutomationProperties.SetName(Transport0, AppStrings.Get("tv.player.prev"));
+        AutomationProperties.SetName(Transport1, AppStrings.Get("tv.player.seekBack"));
+        AutomationProperties.SetName(Transport3, AppStrings.Get("tv.player.seekForward"));
+        AutomationProperties.SetName(Transport4, AppStrings.Get("tv.player.next"));
+        AutomationProperties.SetName(Chip0, AppStrings.Get("tv.player.drawer.subtitles"));
+        AutomationProperties.SetName(Chip1, AppStrings.Get("tv.player.drawer.audio"));
+        AutomationProperties.SetName(Chip3, AppStrings.Get("tv.player.drawer.info"));
         SourceInitialized += OsdWindow_SourceInitialized;
         Loaded += (_, _) =>
         {
@@ -80,20 +87,23 @@ public sealed partial class TvOsdWindow : Window
         SetPanelVisible(true);
         TitleText.Text = state.Title;
         SubtitleText.Text = state.Subtitle;
-        MetaText.Text = state.MetaLine;
         ElapsedText.Text = TvPresentation.FormatTime(state.PositionMs);
         DurationText.Text = TvPresentation.FormatTime(state.DurationMs);
         TimelineBar.Maximum = Math.Max(1, state.DurationMs);
         TimelineBar.Value = Math.Clamp(state.PositionMs, 0, TimelineBar.Maximum);
-        _transportText[2].Text = AppStrings.Get(state.IsPaused ? "tv.player.play" : "tv.player.pause");
-        _chipText[0].Text = AppStrings.Get("tv.player.subtitleValue", state.SubtitleLabel);
-        _chipText[1].Text = AppStrings.Get("tv.player.audioValue", state.AudioLabel);
-        _chipText[2].Text = AppStrings.Get("tv.player.speedValue", state.SpeedLabel);
-        _chipText[3].Text = AppStrings.Get("tv.player.info");
+        TransportText2.Text = TvOsdPresentation.PlayPauseGlyph(state.IsPaused);
+        _chipText[2].Text = TvPresentation.FormatSpeed(state.Speed);
+        AutomationProperties.SetName(Transport2, AppStrings.Get(state.IsPaused ? "tv.player.play" : "tv.player.pause"));
+        AutomationProperties.SetName(Chip0, AppStrings.Get("tv.player.subtitleValue", state.SubtitleLabel));
+        AutomationProperties.SetName(Chip1, AppStrings.Get("tv.player.audioValue", state.AudioLabel));
+        AutomationProperties.SetName(Chip2, AppStrings.Get("tv.player.speedValue", state.SpeedLabel));
+        AutomationProperties.SetName(Chip3, AppStrings.Get("tv.player.info"));
         StatusText.Text = state.Status ?? state.NextEpisode ?? string.Empty;
         StatusPill.Visibility = string.IsNullOrEmpty(StatusText.Text) ? Visibility.Collapsed : Visibility.Visible;
 
-        foreach (var item in _transport) ResetFocus(item);
+        // The cyan primary surface is the ambient anchor while playing. Once the
+        // remote enters focus mode, only the focused control gets the emphasis.
+        foreach (var item in _transport) ResetFocus(item, emphasizePrimary: !state.FocusVisible);
         foreach (var item in _chips) ResetFocus(item);
         if (state.FocusVisible)
         {
@@ -194,6 +204,7 @@ public sealed partial class TvOsdWindow : Window
         _drawerSignature = signature;
         DrawerList.Children.Clear();
         var focusableIndex = 0;
+        Border? focusedRow = null;
         for (var index = 0; index < drawer.Items.Count; index++)
         {
             var item = drawer.Items[index];
@@ -225,8 +236,11 @@ public sealed partial class TvOsdWindow : Window
             rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var label = new TextBlock
             {
-                Text = item.Label,
+                // A checkmark keeps the active option identifiable even while the
+                // focus border is on a different row.
+                Text = item.IsSelected ? "\u2713  " + item.Label : item.Label,
                 FontSize = 19,
+                FontWeight = item.IsSelected ? FontWeights.SemiBold : FontWeights.Normal,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Foreground = item.IsSelected ? (Brush)FindResource("TvAccentBrush") : (Brush)FindResource("TvTextBrush"),
             };
@@ -244,25 +258,53 @@ public sealed partial class TvOsdWindow : Window
                 rowGrid.Children.Add(value);
             }
             row.Child = rowGrid;
+            if (focused) focusedRow = row;
             DrawerList.Children.Add(row);
+        }
+        // The layered OSD is never hit-testable and long track lists often exceed
+        // the drawer. Keep the remote focus on screen as it walks down the list.
+        if (focusedRow is { } target)
+        {
+            _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (DrawerPanel.Visibility == Visibility.Visible) target.BringIntoView();
+            }));
         }
     }
 
-    private void ResetFocus(Border border)
+    private static readonly Brush PrimaryRestForeground = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0D));
+
+    private void ResetFocus(Border border, bool emphasizePrimary = false)
     {
-        border.Background = Brushes.Transparent;
+        var primary = emphasizePrimary && ReferenceEquals(border, _transport[2]);
+        border.Background = primary ? (Brush)FindResource("TvAccentBrush") : Brushes.Transparent;
         border.BorderBrush = Brushes.Transparent;
         border.RenderTransform = Transform.Identity;
-        if (border.Child is TextBlock text) text.Foreground = (Brush)FindResource("TvTextSecondaryBrush");
+        border.Effect = null;
+        SetInk(border.Child, primary ? PrimaryRestForeground : (Brush)FindResource("TvTextSecondaryBrush"));
     }
 
     private void ApplyFocus(Border border)
     {
-        border.Background = new SolidColorBrush(Color.FromRgb(0x2C, 0x2C, 0x36));
+        border.Background = (Brush)FindResource("TvSurfaceHoverBrush");
         border.BorderBrush = (Brush)FindResource("TvAccentBrush");
-        border.RenderTransform = new ScaleTransform(1.05, 1.05);
+        border.RenderTransform = new ScaleTransform(1.06, 1.06);
         border.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 14, ShadowDepth = 0, Opacity = 0.7 };
-        if (border.Child is TextBlock text) text.Foreground = (Brush)FindResource("TvTextBrush");
+        SetInk(border.Child, (Brush)FindResource("TvTextBrush"));
+    }
+
+    private static void SetInk(DependencyObject? root, Brush brush)
+    {
+        if (root is TextBlock text)
+        {
+            text.Foreground = brush;
+            return;
+        }
+        if (root is not Panel panel) return;
+        foreach (var child in panel.Children)
+        {
+            if (child is DependencyObject node) SetInk(node, brush);
+        }
     }
 
     [DllImport("imm32.dll")]

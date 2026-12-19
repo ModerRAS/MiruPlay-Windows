@@ -869,6 +869,9 @@ public partial class MainWindow : Window, IAsyncDisposable
             {
                 ShowPlaybackPage(series, _activePlaybackQueue, episode);
                 UpdateLayout();
+                // Focus moves off the collapsed page that owned the Play button.
+                // Put it on the playback transport so Space/K/J/L work immediately.
+                PlaybackPageView.FocusInitial();
                 PlaybackPageView.VideoHost.ValidateForMpv();
                 windowHandle = PlaybackPageView.VideoHost.Handle;
             }
@@ -916,6 +919,9 @@ public partial class MainWindow : Window, IAsyncDisposable
                 session.AudioTracksChanged += ActiveSession_AudioTracksChanged;
                 session.PlaybackInfoChanged += ActiveSession_PlaybackInfoChanged;
                 PlaybackPageView.UpdateSession(session);
+                // libmpv may take native focus while its child HWND is created.
+                // Hand it back after the session has attached and controls are open.
+                if (IsActive) PlaybackPageView.FocusInitial();
                 _ = RefreshAfterPlaybackAsync(session, episode, launchGeneration);
             }
             return true;
@@ -1550,7 +1556,7 @@ public partial class MainWindow : Window, IAsyncDisposable
                     SetFullscreen(!_isFullscreen);
                     break;
                 case PlaybackExitFullscreenAction:
-                    await ExecutePlaybackInputAsync(new(PlaybackInputAction.ExitFullscreen));
+                    if (_isFullscreen) SetFullscreen(false);
                     break;
                 case PlaybackPreviousAction:
                     if (_activePlaybackQueue?.Previous() is { } previous) await PlayEpisodeAsync(previous, showErrorDialog: false);
@@ -1599,7 +1605,6 @@ public partial class MainWindow : Window, IAsyncDisposable
         if (command.Action == PlaybackInputAction.ExitFullscreen)
         {
             if (_isFullscreen) SetFullscreen(false);
-            else await LeavePlaybackAsync();
             return;
         }
 

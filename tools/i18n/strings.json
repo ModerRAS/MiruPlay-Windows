@@ -455,6 +455,13 @@
     "en-US": "Forward 30 seconds",
     "en-GB": "Forward 30 seconds"
   },
+  "player.fwd10": {
+    "zh-CN": "前进 10 秒",
+    "zh-TW": "前進 10 秒",
+    "zh-HK": "前進 10 秒",
+    "en-US": "Forward 10 seconds",
+    "en-GB": "Forward 10 seconds"
+  },
   "player.next": {
     "zh-CN": "下一集",
     "zh-TW": "下一集",
@@ -5691,6 +5698,27 @@
     "en-US": "Muted",
     "en-GB": "Muted"
   },
+  "wpf.play2.paused": {
+    "zh-CN": "已暂停",
+    "zh-TW": "已暫停",
+    "zh-HK": "已暫停",
+    "en-US": "Paused",
+    "en-GB": "Paused"
+  },
+  "wpf.play2.playError": {
+    "zh-CN": "播放出错",
+    "zh-TW": "播放出錯",
+    "zh-HK": "播放出錯",
+    "en-US": "Playback error",
+    "en-GB": "Playback error"
+  },
+  "wpf.play2.seekTo": {
+    "zh-CN": "已跳转至 {0}",
+    "zh-TW": "已跳轉至 {0}",
+    "zh-HK": "已跳轉至 {0}",
+    "en-US": "Seeked to {0}",
+    "en-GB": "Seeked to {0}"
+  },
   "wpf.play2.volPercent": {
     "zh-CN": "音量 {0}%",
     "zh-TW": "音量 {0}%",
@@ -8793,11 +8821,11 @@
     "en-GB": "-10s"
   },
   "tv.player.seekForward": {
-    "zh-CN": "+30 秒",
-    "zh-TW": "+30 秒",
-    "zh-HK": "+30 秒",
-    "en-US": "+30s",
-    "en-GB": "+30s"
+    "zh-CN": "+10 秒",
+    "zh-TW": "+10 秒",
+    "zh-HK": "+10 秒",
+    "en-US": "+10s",
+    "en-GB": "+10s"
   },
   "tv.player.play": {
     "zh-CN": "播放",
@@ -8856,25 +8884,25 @@
     "en-GB": "No more episodes"
   },
   "tv.player.seekBackDone": {
-    "zh-CN": "后退 {0} 秒",
-    "zh-TW": "后退 {0} 秒",
-    "zh-HK": "后退 {0} 秒",
-    "en-US": "Rewound {0}s",
-    "en-GB": "Rewound {0}s"
+    "zh-CN": "-{0} 秒",
+    "zh-TW": "-{0} 秒",
+    "zh-HK": "-{0} 秒",
+    "en-US": "-{0}s",
+    "en-GB": "-{0}s"
   },
   "tv.player.seekForwardDone": {
-    "zh-CN": "前进 {0} 秒",
-    "zh-TW": "前进 {0} 秒",
-    "zh-HK": "前进 {0} 秒",
-    "en-US": "Forwarded {0}s",
-    "en-GB": "Forwarded {0}s"
+    "zh-CN": "+{0} 秒",
+    "zh-TW": "+{0} 秒",
+    "zh-HK": "+{0} 秒",
+    "en-US": "+{0}s",
+    "en-GB": "+{0}s"
   },
   "tv.player.speedSet": {
-    "zh-CN": "播放速度 {0}",
-    "zh-TW": "播放速度 {0}",
-    "zh-HK": "播放速度 {0}",
-    "en-US": "Speed {0}",
-    "en-GB": "Speed {0}"
+    "zh-CN": "{0}",
+    "zh-TW": "{0}",
+    "zh-HK": "{0}",
+    "en-US": "{0}",
+    "en-GB": "{0}"
   },
   "tv.player.speedValue": {
     "zh-CN": "倍速 {0}",

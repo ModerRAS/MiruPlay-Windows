@@ -29,14 +29,18 @@ public sealed class TvAppContext : IAsyncDisposable
     private readonly PlaybackProgressStore _progressStore;
     private readonly MediaSourceRegistry _mediaSources;
 
-    public TvAppContext(string? settingsPath = null, string? stateDatabasePath = null)
+    public TvAppContext(
+        string? settingsPath = null,
+        string? stateDatabasePath = null,
+        DirectoryLibraryIndex? directoryIndex = null)
     {
         _settingsStore = new AppSettingsStore(settingsPath);
         _progressStore = new PlaybackProgressStore(stateDatabasePath);
         Settings = _settingsStore.Load();
         _mediaSources = new MediaSourceRegistry(
             () => Settings,
-            updated => { Settings = updated; });
+            updated => { Settings = updated; },
+            directoryIndex: directoryIndex);
         _ = WarmRifeStatusAsync();
     }
 
@@ -299,4 +303,17 @@ public static class TvPresentation
 
     public static string FormatSpeed(double speed) =>
         speed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";
+
+    /// <summary>
+    /// libmpv exposes decoder aliases separated by slashes (for example
+    /// "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10"). A 10-foot metadata line
+    /// only needs the first, familiar codec name; full track descriptions stay
+    /// in the playback diagnostics.
+    /// </summary>
+    public static string ShortTechnicalLabel(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+        var first = value.Split(['/', '|', ';', '·', '，', '、'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        return first ?? string.Empty;
+    }
 }

@@ -66,13 +66,22 @@ public sealed class PlaybackControlsTests
             window.Show();
             try
             {
-                // Settle layout: responsive visibility below depends on the real window
-                // size, and small/headless screens resolve a narrower mode than Wide.
+                // Settle layout: the control overlay is hosted by one Popup over the video,
+                // while all other controls live only in the options overflow.
                 Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-                var inlinePanel = (FrameworkElement)playback.FindName("InlineOptionsPanel");
-                var overflowButton = (FrameworkElement)playback.FindName("OptionsOverflowButton");
-                var inlineVisible = inlinePanel.Visibility == Visibility.Visible;
-                Assert.NotEqual(inlineVisible, overflowButton.Visibility == Visibility.Visible);
+                var root = (Grid)playback.FindName("PlaybackRoot");
+                var stagePopup = (System.Windows.Controls.Primitives.Popup)playback.FindName("FullscreenChromePopup");
+                var chrome = (Border)playback.FindName("ChromePanel");
+                var overflowButton = (Button)playback.FindName("OptionsOverflowButton");
+                Assert.Same(chrome, stagePopup.Child);
+                Assert.Equal(2, root.RowDefinitions.Count);
+                Assert.Contains(stagePopup, root.Children.Cast<UIElement>()); // popup is not an in-flow Grid row
+                Assert.Null(playback.FindName("WindowChromeHost"));
+                Assert.Null(playback.FindName("InlineOptionsPanel"));
+                Assert.Equal(Visibility.Visible, overflowButton.Visibility);
+                Assert.NotNull(playback.FindName("OverflowSpeedSelector"));
+                Assert.NotNull((Button)playback.FindName("BackSeekButton"));
+                Assert.NotNull((Button)playback.FindName("ForwardSeekButton"));
                 var actions = new List<PlaybackPageAction>();
                 playback.ActionRequested += (_, e) => actions.Add(e.Action);
 
@@ -82,18 +91,8 @@ public sealed class PlaybackControlsTests
                 Assert.False(space.Handled);
                 Assert.Empty(actions);
 
-                var audio = (ComboBox)playback.FindName("SpeedSelector");
-                if (inlineVisible)
-                {
-                    audio.Focus(); // Best effort: headless CI agents may not grant OS focus.
-                    Assert.True(audio.IsVisible && audio.IsEnabled && audio.Focusable);
-                }
-                else
-                {
-                    Assert.False(audio.IsVisible);
-                }
-                // F11/Escape resolve identically in Button and SelectionControl contexts here;
-                // the SelectionControl key matrix itself is owned by PlaybackInputTests.
+                // F11 keeps its global semantics; Escape requests only "exit fullscreen",
+                // leaving MainWindow to decide (and no-op when already windowed).
                 var f11 = RaisePreviewKey(playback, window, Key.F11);
                 Assert.True(f11.Handled);
                 Assert.IsType<PlaybackToggleFullscreenAction>(Assert.Single(actions));
@@ -102,6 +101,13 @@ public sealed class PlaybackControlsTests
                 var escape = RaisePreviewKey(playback, window, Key.Escape);
                 Assert.True(escape.Handled);
                 Assert.IsType<PlaybackExitFullscreenAction>(Assert.Single(actions));
+
+                actions.Clear();
+                var forward = RaisePreviewKey(playback, window, Key.Right);
+                Assert.True(forward.Handled);
+                var seek = Assert.IsType<PlaybackSeekAction>(Assert.Single(actions));
+                Assert.True(seek.IsAbsolute);
+                Assert.True(seek.ValueMs > 0);
 
                 actions.Clear();
                 Assert.NotEqual(0, GetWindowLong(playback.VideoHost.Handle, -16) & 0x0100); // SS_NOTIFY receives native double clicks.

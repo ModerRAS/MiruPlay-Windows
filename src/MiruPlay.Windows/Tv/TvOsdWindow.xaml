@@ -18,116 +18,122 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/MiruPlay;component/Tv/TvTheme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Ghost icon buttons: the picture stays primary and a remote only needs to see the focused glyph. -->
             <Style x:Key="OsdButton" TargetType="Border">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="3" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="18,10" />
-                <Setter Property="Margin" Value="5,0" />
+                <Setter Property="CornerRadius" Value="999" />
+                <Setter Property="Padding" Value="0" />
                 <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
             </Style>
         </ResourceDictionary>
     </Window.Resources>
 
     <Grid x:Name="RootLayer" Opacity="0" IsHitTestVisible="False">
-        <!-- top bar -->
-        <Grid VerticalAlignment="Top" Margin="68,48,68,0" IsHitTestVisible="False">
+        <!-- A title is useful context. Technical metadata and key legends are not. -->
+        <Grid VerticalAlignment="Top" Margin="76,52,76,0" IsHitTestVisible="False">
             <StackPanel HorizontalAlignment="Left">
-                <TextBlock x:Name="TitleText" FontSize="30" FontWeight="SemiBold" />
-                <TextBlock x:Name="SubtitleText" FontSize="17" Margin="0,5,0,0"
+                <TextBlock x:Name="TitleText" FontSize="32" FontWeight="SemiBold" />
+                <TextBlock x:Name="SubtitleText" FontSize="18" Margin="0,5,0,0"
                            Foreground="{StaticResource TvTextSecondaryBrush}" />
-            </StackPanel>
-            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                <Border Background="#990B0B0D" CornerRadius="8" Padding="12,7" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock x:Name="MetaText" FontSize="16" VerticalAlignment="Center"
-                               Foreground="{StaticResource TvTextSecondaryBrush}" />
-                </Border>
-                <Border Background="#B3121216" CornerRadius="8" Padding="14,7" VerticalAlignment="Center">
-                    <TextBlock x:Name="BackHintText" FontSize="16" IsHitTestVisible="False" />
-                </Border>
             </StackPanel>
         </Grid>
 
-        <!-- bottom control panel -->
-        <Border x:Name="BottomPanel" VerticalAlignment="Bottom" Margin="68,0,68,56"
-                Background="#F0121216" CornerRadius="16" Padding="34,22,30,18"
-                BorderBrush="#26FFFFFF" BorderThickness="1" IsHitTestVisible="False">
+        <!-- Soft scrim rather than a boxed dashboard. Only the moving picture, time, glyphs and focus. -->
+        <Border x:Name="BottomPanel" VerticalAlignment="Bottom" Padding="92,118,92,42"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#000B0B0D" Offset="0" />
+                    <GradientStop Color="#9E0B0B0D" Offset="0.38" />
+                    <GradientStop Color="#EB0B0B0D" Offset="0.76" />
+                    <GradientStop Color="#FA0B0B0D" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
             <StackPanel>
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="4,0,4,24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="ElapsedText" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <ProgressBar x:Name="TimelineBar" Grid.Column="1" Height="6" Margin="20,0"
+                    <TextBlock x:Name="ElapsedText" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="TimelineBar" Grid.Column="1" Height="4" Margin="24,0"
                                  Style="{StaticResource TvProgressBar}" Maximum="1" Value="0" VerticalAlignment="Center" />
-                    <TextBlock x:Name="DurationText" Grid.Column="2" FontSize="19" VerticalAlignment="Center"
+                    <TextBlock x:Name="DurationText" Grid.Column="2" FontSize="21" VerticalAlignment="Center"
                                Foreground="{StaticResource TvTextSecondaryBrush}" />
                 </Grid>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Border x:Name="Transport0" Style="{StaticResource OsdButton}">
-                            <TextBlock x:Name="TransportText0" FontSize="19" VerticalAlignment="Center" />
-                        </Border>
-                        <Border x:Name="Transport1" Style="{StaticResource OsdButton}">
-                            <TextBlock x:Name="TransportText1" FontSize="19" VerticalAlignment="Center" />
-                        </Border>
-                        <Border x:Name="Transport2" Style="{StaticResource OsdButton}" Padding="22,8">
-                            <TextBlock x:Name="TransportText2" FontSize="24" VerticalAlignment="Center" />
-                        </Border>
-                        <Border x:Name="Transport3" Style="{StaticResource OsdButton}">
-                            <TextBlock x:Name="TransportText3" FontSize="19" VerticalAlignment="Center" />
-                        </Border>
-                        <Border x:Name="Transport4" Style="{StaticResource OsdButton}">
-                            <TextBlock x:Name="TransportText4" FontSize="19" VerticalAlignment="Center" />
-                        </Border>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Border x:Name="Chip0" Style="{StaticResource OsdButton}" Padding="16,9" Margin="4,0">
-                            <TextBlock x:Name="ChipText0" FontSize="17" VerticalAlignment="Center"
-                                       Foreground="{StaticResource TvTextSecondaryBrush}" />
-                        </Border>
-                        <Border x:Name="Chip1" Style="{StaticResource OsdButton}" Padding="16,9" Margin="4,0">
-                            <TextBlock x:Name="ChipText1" FontSize="17" VerticalAlignment="Center"
-                                       Foreground="{StaticResource TvTextSecondaryBrush}" />
-                        </Border>
-                        <Border x:Name="Chip2" Style="{StaticResource OsdButton}" Padding="16,9" Margin="4,0">
-                            <TextBlock x:Name="ChipText2" FontSize="17" VerticalAlignment="Center"
-                                       Foreground="{StaticResource TvTextSecondaryBrush}" />
-                        </Border>
-                        <Border x:Name="Chip3" Style="{StaticResource OsdButton}" Padding="16,9" Margin="4,0">
-                            <TextBlock x:Name="ChipText3" FontSize="17" VerticalAlignment="Center"
-                                       Foreground="{StaticResource TvTextSecondaryBrush}" />
-                        </Border>
-                    </StackPanel>
-                </Grid>
+
+                <!-- Primary actions: glyphs only, with one larger anchored play/pause control. -->
+                <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Border x:Name="Transport0" Style="{StaticResource OsdButton}" Width="72" Height="72" Margin="6,0">
+                        <TextBlock x:Name="TransportText0" Text="&#xE892;" FontFamily="Segoe Fluent Icons" FontSize="39"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border x:Name="Transport1" Style="{StaticResource OsdButton}" Width="108" Height="72" Margin="4,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- Official paired Fluent media glyphs; adjacent 10s is the committed seek step. -->
+                            <TextBlock x:Name="TransportText1" Text="&#xEB9E;" FontFamily="Segoe Fluent Icons" FontSize="31" VerticalAlignment="Center" />
+                            <TextBlock x:Name="TransportNumber1" Text="10" FontSize="18" FontWeight="SemiBold" Margin="6,1,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="Transport2" Style="{StaticResource OsdButton}" Width="96" Height="96" Margin="16,0">
+                        <TextBlock x:Name="TransportText2" Text="&#xE769;" FontFamily="Segoe Fluent Icons" FontSize="44"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border x:Name="Transport3" Style="{StaticResource OsdButton}" Width="108" Height="72" Margin="4,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="TransportNumber3" Text="10" FontSize="18" FontWeight="SemiBold" Margin="0,1,6,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="TransportText3" Text="&#xEB9D;" FontFamily="Segoe Fluent Icons" FontSize="31" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="Transport4" Style="{StaticResource OsdButton}" Width="72" Height="72" Margin="6,0">
+                        <TextBlock x:Name="TransportText4" Text="&#xE893;" FontFamily="Segoe Fluent Icons" FontSize="39"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Quiet secondary strip: CC, speaker, live speed value, info. Full words live in the opened drawer. -->
+                <StackPanel x:Name="OptionsRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <Border x:Name="Chip0" Style="{StaticResource OsdButton}" Width="62" Height="54" Margin="5,0">
+                        <TextBlock x:Name="ChipText0" Text="&#xE7F0;" FontFamily="Segoe Fluent Icons" FontSize="32"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border x:Name="Chip1" Style="{StaticResource OsdButton}" Width="62" Height="54" Margin="5,0">
+                        <TextBlock x:Name="ChipText1" Text="&#xE767;" FontFamily="Segoe Fluent Icons" FontSize="34"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border x:Name="Chip2" Style="{StaticResource OsdButton}" MinWidth="68" Height="54" Margin="5,0">
+                        <TextBlock x:Name="ChipText2" Text="1x" FontSize="26" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border x:Name="Chip3" Style="{StaticResource OsdButton}" Width="62" Height="54" Margin="5,0">
+                        <TextBlock x:Name="ChipText3" Text="&#xE946;" FontFamily="Segoe Fluent Icons" FontSize="34"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </Border>
 
-        <!-- right drawer -->
-        <Border x:Name="DrawerPanel" HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="500"
-                Margin="0,24,24,24" Background="#F2121216" CornerRadius="16"
+        <!-- Options are content-sized, like a normal TV side sheet; only actual lists get long. -->
+        <Border x:Name="DrawerPanel" HorizontalAlignment="Right" VerticalAlignment="Center" Width="440"
+                Margin="0,0,40,0" Background="#F2121216" CornerRadius="24" Padding="30,26,20,24"
                 BorderBrush="#26FFFFFF" BorderThickness="1" IsHitTestVisible="False" Visibility="Collapsed">
-            <DockPanel Margin="32,28,24,24">
-                <TextBlock x:Name="DrawerTitle" DockPanel.Dock="Top" FontSize="26" FontWeight="SemiBold"
-                           Margin="0,0,0,16" />
-                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+            <DockPanel>
+                <TextBlock x:Name="DrawerTitle" DockPanel.Dock="Top" FontSize="25" FontWeight="SemiBold"
+                           Margin="6,0,0,14" />
+                <ScrollViewer x:Name="DrawerScroll" MaxHeight="720" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="DrawerList" />
                 </ScrollViewer>
             </DockPanel>
         </Border>
 
-        <!-- transient status -->
+        <!-- Transient, short action feedback. Pause/resume is communicated by the play glyph and frozen clock. -->
         <Border x:Name="StatusPill" HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="#E6121216" CornerRadius="12" Padding="28,14" Visibility="Collapsed"
+                Background="#E6121216" CornerRadius="24" Padding="26,12" Visibility="Collapsed"
                 Margin="0,0,0,120" IsHitTestVisible="False">
-            <TextBlock x:Name="StatusText" FontSize="24" />
+            <TextBlock x:Name="StatusText" FontSize="23" FontWeight="SemiBold" />
         </Border>
 
         <!-- error layer -->
