@@ -1879,4 +1879,38 @@
   <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP 通告間隔（ms）</value></data>
   <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP 鎖定逾時（ms）</value></data>
   <data name="playback.aes67OutputDelay" xml:space="preserve"><value>輸出延遲補償（ms）</value></data>
+  <data name="tv.music.hub.discover" xml:space="preserve"><value>為你推薦</value></data>
+  <data name="tv.music.hub.dailyMeta" xml:space="preserve"><value>{0} 首 · 每天為你更新</value></data>
+  <data name="tv.music.hub.radar.title" xml:space="preserve"><value>私人雷達</value></data>
+  <data name="tv.music.hub.radar.subtitle" xml:space="preserve"><value>根據你的口味生成專屬歌單</value></data>
+  <data name="tv.music.hub.radarUnavailable" xml:space="preserve"><value>私人雷達歌單暫不可用，請稍後重試</value></data>
+  <data name="tv.music.hub.roam.title" xml:space="preserve"><value>私人漫遊</value></data>
+  <data name="tv.music.hub.roam.subtitle" xml:space="preserve"><value>從喜歡的歌出發，連續推薦下一首</value></data>
+  <data name="tv.music.hub.roam.loading" xml:space="preserve"><value>正在開啟私人漫遊…</value></data>
+  <data name="tv.music.hub.roam.failedTitle" xml:space="preserve"><value>私人漫遊沒有開始播放</value></data>
+  <data name="tv.music.hub.search.subtitle" xml:space="preserve"><value>輸入關鍵詞查找歌曲</value></data>
+  <data name="tv.music.hub.collections" xml:space="preserve"><value>我的收藏</value></data>
+  <data name="tv.music.hub.liked.title" xml:space="preserve"><value>我喜歡的音樂</value></data>
+  <data name="tv.music.hub.likedMeta" xml:space="preserve"><value>{0} 首 · 你的紅心收藏</value></data>
+  <data name="tv.music.liked.loading" xml:space="preserve"><value>正在讀取喜歡的音樂…</value></data>
+  <data name="tv.music.liked.count" xml:space="preserve"><value>已載入 {0} / 共 {1} 首</value></data>
+  <data name="tv.music.liked.empty" xml:space="preserve"><value>還沒有喜歡的歌曲。在網易雲或 Now Playing 中點亮紅心後會出現在這裡。</value></data>
+  <data name="tv.music.hub.created.title" xml:space="preserve"><value>我建立的歌單</value></data>
+  <data name="tv.music.hub.subscribed.title" xml:space="preserve"><value>收藏的歌單</value></data>
+  <data name="tv.music.hub.sectionMeta" xml:space="preserve"><value>{0} 個歌單 · {1}</value></data>
+  <data name="tv.music.hub.expanded" xml:space="preserve"><value>已展開 · 按 OK 收起</value></data>
+  <data name="tv.music.hub.collapsed" xml:space="preserve"><value>已摺疊 · 按 OK 展開</value></data>
+  <data name="tv.music.hub.createdMore" xml:space="preserve"><value>顯示更多建立的歌單 · 已顯示 {0} / {1}</value></data>
+  <data name="tv.music.hub.subscribedMore" xml:space="preserve"><value>顯示更多收藏的歌單 · 已顯示 {0} / {1}</value></data>
+  <data name="tv.music.hub.error.title" xml:space="preserve"><value>讀取你的音樂主頁失敗</value></data>
+  <data name="tv.music.hub.error.detail" xml:space="preserve"><value>每日推薦、搜尋和私人漫遊仍可使用。按 OK 重試讀取我的收藏與歌單。</value></data>
+  <data name="tv.music.hub.loading" xml:space="preserve"><value>正在讀取你的網易雲主頁…</value></data>
+  <data name="tv.music.hub.trackCount" xml:space="preserve"><value>{0} 首歌曲</value></data>
+  <data name="tv.music.hub.playlistMeta" xml:space="preserve"><value>{0} · {1} 首</value></data>
+  <data name="tv.music.hub.likedAccessible" xml:space="preserve"><value>我喜歡的音樂，{0} 首，打開歌曲列表</value></data>
+  <data name="tv.music.hub.createdAccessible" xml:space="preserve"><value>我建立的歌單，{0} 個，{1}</value></data>
+  <data name="tv.music.hub.subscribedAccessible" xml:space="preserve"><value>收藏的歌單，{0} 個，{1}</value></data>
+  <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>還沒有自己建立的歌單。</value></data>
+  <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>還沒有收藏的歌單。</value></data>
+  <data name="tv.music.mode.roam" xml:space="preserve"><value>私人漫遊</value></data>
 </root>

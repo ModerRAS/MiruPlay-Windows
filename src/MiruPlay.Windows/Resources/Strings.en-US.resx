@@ -1879,4 +1879,38 @@
   <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP interval (ms)</value></data>
   <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP lock timeout (ms)</value></data>
   <data name="playback.aes67OutputDelay" xml:space="preserve"><value>Output delay compensation (ms)</value></data>
+  <data name="tv.music.hub.discover" xml:space="preserve"><value>For you</value></data>
+  <data name="tv.music.hub.dailyMeta" xml:space="preserve"><value>{0} songs · refreshed daily</value></data>
+  <data name="tv.music.hub.radar.title" xml:space="preserve"><value>Personal Radar</value></data>
+  <data name="tv.music.hub.radar.subtitle" xml:space="preserve"><value>A personal playlist shaped by your taste</value></data>
+  <data name="tv.music.hub.radarUnavailable" xml:space="preserve"><value>Personal Radar is unavailable right now. Please try again.</value></data>
+  <data name="tv.music.hub.roam.title" xml:space="preserve"><value>Private Roam</value></data>
+  <data name="tv.music.hub.roam.subtitle" xml:space="preserve"><value>Endless recommendations starting from songs you like</value></data>
+  <data name="tv.music.hub.roam.loading" xml:space="preserve"><value>Starting Private Roam…</value></data>
+  <data name="tv.music.hub.roam.failedTitle" xml:space="preserve"><value>Private Roam did not start</value></data>
+  <data name="tv.music.hub.search.subtitle" xml:space="preserve"><value>Enter keywords to find songs</value></data>
+  <data name="tv.music.hub.collections" xml:space="preserve"><value>Your collection</value></data>
+  <data name="tv.music.hub.liked.title" xml:space="preserve"><value>Liked songs</value></data>
+  <data name="tv.music.hub.likedMeta" xml:space="preserve"><value>{0} songs · your hearted tracks</value></data>
+  <data name="tv.music.liked.loading" xml:space="preserve"><value>Loading liked songs…</value></data>
+  <data name="tv.music.liked.count" xml:space="preserve"><value>Loaded {0} of {1} songs</value></data>
+  <data name="tv.music.liked.empty" xml:space="preserve"><value>No liked songs yet. Songs you heart in NetEase or Now Playing will appear here.</value></data>
+  <data name="tv.music.hub.created.title" xml:space="preserve"><value>Playlists I created</value></data>
+  <data name="tv.music.hub.subscribed.title" xml:space="preserve"><value>Saved playlists</value></data>
+  <data name="tv.music.hub.sectionMeta" xml:space="preserve"><value>{0} playlists · {1}</value></data>
+  <data name="tv.music.hub.expanded" xml:space="preserve"><value>Expanded · OK to collapse</value></data>
+  <data name="tv.music.hub.collapsed" xml:space="preserve"><value>Collapsed · OK to expand</value></data>
+  <data name="tv.music.hub.createdMore" xml:space="preserve"><value>Show more created playlists · {0} of {1} shown</value></data>
+  <data name="tv.music.hub.subscribedMore" xml:space="preserve"><value>Show more saved playlists · {0} of {1} shown</value></data>
+  <data name="tv.music.hub.error.title" xml:space="preserve"><value>Couldn’t load your music home</value></data>
+  <data name="tv.music.hub.error.detail" xml:space="preserve"><value>Daily, Search and Private Roam still work. Press OK to retry loading your collection and playlists.</value></data>
+  <data name="tv.music.hub.loading" xml:space="preserve"><value>Loading your NetEase home…</value></data>
+  <data name="tv.music.hub.trackCount" xml:space="preserve"><value>{0} songs</value></data>
+  <data name="tv.music.hub.playlistMeta" xml:space="preserve"><value>{0} · {1} songs</value></data>
+  <data name="tv.music.hub.likedAccessible" xml:space="preserve"><value>Liked songs, {0} tracks, open list</value></data>
+  <data name="tv.music.hub.createdAccessible" xml:space="preserve"><value>Playlists I created, {0} playlists, {1}</value></data>
+  <data name="tv.music.hub.subscribedAccessible" xml:space="preserve"><value>Saved playlists, {0} playlists, {1}</value></data>
+  <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>You haven’t created any playlists yet.</value></data>
+  <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>You haven’t saved any playlists yet.</value></data>
+  <data name="tv.music.mode.roam" xml:space="preserve"><value>Private Roam</value></data>
 </root>

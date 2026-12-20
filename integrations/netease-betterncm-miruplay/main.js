@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PROTOCOL = 1;
-  const VERSION = '0.2.0';
+  const VERSION = '0.3.0';
   const DEFAULT_ENDPOINT = 'ws://127.0.0.1:9979/netease';
   const VERIFIED_APP = '3.1.41.205564';
   const VERIFIED_EXPORTS = Object.freeze({ search: 'Y', daily: 'hi', playlists: 'jh', playlistDetail: 'mi', songDetail: 'ji' });
@@ -67,7 +67,15 @@
     const progress = playId && progressByPlayId && progressByPlayId.get(playId);
     const positionMs = progress && progress.playId === playId ? Math.max(0, Math.round(progress.positionMs)) : null;
     const controls = readControls(storeState, curId);
-    return { revision, observedAt: now, phase, track, playId: playId || null, progress: positionMs == null ? null : { positionMs, sampledAt: progress.sampledAt }, queue: { index, total: q.length, canGoNext: index >= 0 && index + 1 < q.length, canGoPrevious: index > 0 }, mode: asString(p.playingMode) || null, context: context && track ? { id: context.id, title: context.title } : null, liked: controls.liked, volume: controls.volume };
+    const mode = asString(p.playingMode);
+    const roaming = mode === 'playFm';
+    const privateFm = (storeState && storeState.fmPlaying && storeState.fmPlaying.privateFm) || {};
+    const roamIndex = Math.max(0, Math.trunc(Number(privateFm.currentIndex) || 0));
+    const roamTotal = Math.max(roamIndex + 1, Array.isArray(privateFm.fmTracks) ? privateFm.fmTracks.length : 0);
+    const queue = roaming ? { index: roamIndex, total: roamTotal, canGoNext: true, canGoPrevious: roamIndex > 0 }
+      : { index, total: q.length, canGoNext: index >= 0 && index + 1 < q.length, canGoPrevious: index > 0 };
+    const effectiveContext = roaming ? { id: 'roam', title: '私人漫游' } : context;
+    return { revision, observedAt: now, phase, track, playId: playId || null, progress: positionMs == null ? null : { positionMs, sampledAt: progress.sampledAt }, queue, mode: mode || null, context: effectiveContext && track ? { id: effectiveContext.id, title: effectiveContext.title } : null, liked: controls.liked, volume: controls.volume };
   }
   function normalizeError(error) { if (error instanceof BridgeError) return { code: error.code, message: error.message, retryable: error.retryable }; return { code: 'INTERNAL', message: '桥接操作失败，请查看网易云和 MiruPlay 的状态', retryable: true }; }
 
@@ -153,7 +161,7 @@
     if (!runtime.ready || !runtime.api) return; if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
     if (typeof WebSocket === 'undefined') { runtime.error = 'WEBSOCKET_UNAVAILABLE'; return; }
     try { socket = new WebSocket(endpoint); } catch (_) { socket = null; scheduleReconnect(); return; }
-    socket.onopen = () => { reconnectDelay = 600; send({ v: PROTOCOL, type: 'hello', role: 'netease-betterncm', pluginVersion: VERSION, runtime: { adapter: runtime.adapter, appVersion: runtime.version, verifiedBuild: runtime.version === VERIFIED_APP }, capabilities: ['playback.setPaused', 'playback.next', 'playback.previous', 'playback.playCollection', 'playback.playInQueue', 'playback.setMode', 'playback.seek', 'playback.setVolume', 'playback.setLiked', 'lyrics.get', 'queue.page', 'catalog.daily', 'catalog.playlists', 'catalog.playlistTracks', 'catalog.search'] }); lastFingerprint = ''; schedulePublish(true); };
+    socket.onopen = () => { reconnectDelay = 600; send({ v: PROTOCOL, type: 'hello', role: 'netease-betterncm', pluginVersion: VERSION, runtime: { adapter: runtime.adapter, appVersion: runtime.version, verifiedBuild: runtime.version === VERIFIED_APP }, capabilities: ['playback.setPaused', 'playback.next', 'playback.previous', 'playback.playRoam', 'playback.playCollection', 'playback.playInQueue', 'playback.setMode', 'playback.seek', 'playback.setVolume', 'playback.setLiked', 'lyrics.get', 'queue.page', 'catalog.home', 'catalog.liked', 'catalog.daily', 'catalog.playlists', 'catalog.playlistTracks', 'catalog.search'] }); lastFingerprint = ''; schedulePublish(true); };
     socket.onmessage = (event) => { let message; try { message = JSON.parse(String(event.data)); } catch (_) { return; } onMessage(message); };
     socket.onclose = () => { socket = null; scheduleReconnect(); };
     socket.onerror = () => { try { socket && socket.close(); } catch (_) {} };
@@ -169,6 +177,7 @@
         case 'playback.setPaused': return commandSetPaused(params.paused === true);
         case 'playback.next': return commandJump(1);
         case 'playback.previous': return commandJump(-1);
+        case 'playback.playRoam': return commandPlayRoam();
         case 'playback.setMode': return commandSetMode(params);
         case 'playback.seek': return commandSeek(params);
         case 'playback.setVolume': return commandSetVolume(params);
@@ -178,6 +187,8 @@
         case 'playback.playInQueue': return commandPlayInQueue(params);
         case 'queue.page': return commandQueuePage(params);
         case 'catalog.daily': return commandDaily();
+        case 'catalog.home': return commandHome();
+        case 'catalog.liked': return commandLiked(params);
         case 'catalog.playlists': return commandPlaylists(params);
         case 'catalog.playlistTracks': return commandPlaylistTracks(params);
         case 'catalog.search': return commandSearch(params);
@@ -206,12 +217,20 @@
   }
   async function commandJump(flag) {
     requireTrackAndApi(); const before = currentState(); const prev = before.playing.playId || ''; const prevId = asString(before.playing.curPlaying && before.playing.curPlaying.resourceId);
+    if (asString(before.playing.playingMode) === 'playFm') {
+      const fm = (before.fmPlaying && before.fmPlaying.privateFm) || {};
+      if (flag < 0 && !(Number(fm.currentIndex) > 0)) throw new BridgeError('QUEUE_BOUNDARY', '已经是私人漫游的上一首边界', false);
+      runtime.selector.dispatch({ type: flag > 0 ? 'fmPlaying/playNext' : 'fmPlaying/playPre', payload: {} });
+      const deadline = Date.now() + 3400; while (Date.now() < deadline) { await sleep(70); const s = currentState(); const p = s.playing || {}; const id = asString(p.curPlaying && p.curPlaying.resourceId); const nextFm = (s.fmPlaying && s.fmPlaying.privateFm) || {}; if ((p.playId && p.playId !== prev) || (id && id !== prevId) || Number(nextFm.currentIndex) !== Number(fm.currentIndex)) { await sleep(120); return describePlayback(); } }
+      throw new BridgeError('TIMEOUT', '私人漫游未能切换歌曲，请稍后重试', true);
+    }
     runtime.selector.dispatch({ type: 'playingList/jump2Track', payload: { flag, type: 'call', triggerScene: 'miniBar' } });
     const deadline = Date.now() + 2600; while (Date.now() < deadline) { await sleep(70); const s = currentState().playing || {}; const id = asString(s.curPlaying && s.curPlaying.resourceId); if ((s.playId && s.playId !== prev) || (id && id !== prevId)) { await sleep(80); return describePlayback(); } }
     throw new BridgeError('QUEUE_BOUNDARY', flag > 0 ? '已经是播放队列的最后一首' : '已经是播放队列的第一首', false);
   }
   async function commandSetMode(params) {
     const mode = normalizeMode(params.mode); if (!mode) throw new BridgeError('INVALID_ARGUMENT', '无效的播放模式');
+    if (asString((currentState().playing || {}).playingMode) === 'playFm') throw new BridgeError('NOT_AVAILABLE', '私人漫游播放中暂不支持切换循环模式', false);
     const before = currentState().playing || {}; if (before.playingMode === mode) return describePlayback();
     runtime.selector.dispatch({ type: 'playing/switchPlayingMode', payload: { playingMode: mode, triggerScene: 'miniBar', HeartBeatFlage: false } });
     const deadline = Date.now() + 2200; while (Date.now() < deadline) { await sleep(55); const s = currentState().playing || {}; if (s.playingMode === mode) { await sleep(90); return describePlayback(); } }
@@ -250,6 +269,38 @@
   async function apiCall(label, fn) { try { return await fn(); } catch (error) { if (error instanceof BridgeError) throw error; throw new BridgeError('UPSTREAM_UNAVAILABLE', label + '请求失败，请检查网络或稍后重试', true); } }
   function guardCode(response, label) { if (!response || typeof response !== 'object') throw new BridgeError('UPSTREAM_ERROR', label + '返回了无法识别的数据'); const code = response.code; if (code != null && Number(code) !== 200) { if (Number(code) === 301) throw new BridgeError('AUTH_REQUIRED', '请先在网易云音乐中登录'); throw new BridgeError('UPSTREAM_REJECTED', label + '未成功（' + asString(code) + '）', true); } return response; }
   async function songDetails(ids) { const api = runtime.api; const out = []; for (let i = 0; i < ids.length; i += SONG_CHUNK) { const slice = ids.slice(i, i + SONG_CHUNK); const chunk = await apiCall('歌曲详情', () => api[VERIFIED_EXPORTS.songDetail]({ c: JSON.stringify(slice.map(id => ({ id: String(id) }))) }, {})); const arr = asNativeArray(chunk); if (!arr) throw new BridgeError('UPSTREAM_ERROR', '歌曲详情返回了无法识别的数据'); out.push(...arr); } return out; }
+  async function commandPlayRoam() {
+    const before = currentState(); const fm = (before.fmPlaying && before.fmPlaying.privateFm) || {};
+    const current = fm.current || (Array.isArray(fm.fmTracks) ? fm.fmTracks[Number(fm.currentIndex) || 0] : null);
+    if (!current || current.id == null) throw new BridgeError('ROAM_UNAVAILABLE', '私人漫游暂时没有可播放的推荐，请稍后重试', true);
+    runtime.selector.dispatch({ type: 'async:action/doAction', payload: { actionId: 'playFm', data: { resource: current, resourceType: 'fmTrack', from: { scene: 'fm', action: 'play', needOpenVinylPage: false } } } });
+    const deadline = Date.now() + 5200; while (Date.now() < deadline) { await sleep(90); const s = currentState().playing || {}; if (s.playingMode === 'playFm' && s.curTrack && s.playingState === 2) { context = { id: 'roam', title: '私人漫游' }; await sleep(100); schedulePublish(true); return describePlayback(); } }
+    throw new BridgeError('PLAYBACK_NOT_STARTED', '私人漫游没有开始播放，请稍后重试', true);
+  }
+  async function commandHome() {
+    let st = currentState(); let hr = st['async:hostResource'] || {}; let home = st['page:homePage'] || {};
+    for (let i = 0; i < 12 && (!Array.isArray(hr.createPlaylist) || !Array.isArray(hr.favPlaylist)); i++) { await sleep(140); st = currentState(); hr = st['async:hostResource'] || {}; }
+    if (!Array.isArray(hr.createPlaylist) || !Array.isArray(hr.favPlaylist)) throw new BridgeError('UPSTREAM_UNAVAILABLE', '网易云主页数据尚未加载，请稍后重试', true);
+    const createdRaw = hr.createPlaylist, subscribedRaw = hr.favPlaylist;
+    const created = createdRaw.filter(x => x && !x.subscribed && Number(x.specialType) !== 5).map(normalizePlaylist).filter(x => x.id);
+    const subscribed = subscribedRaw.filter(x => x && x.subscribed === true).map(normalizePlaylist).filter(x => x.id);
+    const likedRaw = createdRaw.find(x => x && Number(x.specialType) === 5);
+    const radarRaw = home.radarBlock && Array.isArray(home.radarBlock.playlists) ? home.radarBlock.playlists : [];
+    const radar = radarRaw.map(normalizePlaylist).filter(x => x.id);
+    const feature = Array.isArray(home.featureRecommendResources) ? home.featureRecommendResources.find(x => x && x.moduleType === 'radar' && /^\d+$/.test(asString(x.resourceId))) : null;
+    const primaryRadarId = feature ? asString(feature.resourceId) : (radar[0] ? radar[0].id : '');
+    if (primaryRadarId) { const at = radar.findIndex(x => x.id === primaryRadarId); if (at > 0) radar.unshift(radar.splice(at, 1)[0]); }
+    const likeIds = Array.isArray(hr.likeTrackIds) ? hr.likeTrackIds : [];
+    return { radarTitle: '私人雷达', radarPlaylists: radar, primaryRadarId, likedCount: likeIds.length, likedCoverUrl: httpsUrl(likedRaw && (likedRaw.coverImgUrl || likedRaw.coverUrl)), createdPlaylists: created, subscribedPlaylists: subscribed };
+  }
+  async function commandLiked(params) {
+    const hr = currentState()['async:hostResource'] || {}; const ids = (Array.isArray(hr.likeTrackIds) ? hr.likeTrackIds : []).map(asString).filter(id => /^\d+$/.test(id));
+    const offset = clampInt(params.offset, 0, 1000000, 0), limit = clampInt(params.limit, 1, 50, 50); const pageIds = ids.slice(offset, offset + limit);
+    const native = pageIds.length ? (await songDetails(pageIds)).filter(x => x && x.id != null) : [];
+    const existing = catalogTracks.get('liked');
+    if (offset === 0) cacheTracks('liked', native); else if (existing && existing.tracks.length === offset) existing.tracks.push(...native); else cacheTracks('liked', native);
+    return { handle: 'liked', title: '我喜欢的音乐', tracks: native.map(normalizeTrack).filter(Boolean), offset, nextOffset: offset + pageIds.length, total: ids.length, hasMore: offset + pageIds.length < ids.length };
+  }
   async function commandDaily() { const api = runtime.api; const r = await apiCall('每日推荐', () => api[VERIFIED_EXPORTS.daily]({}, { uid: currentState().host.uid })); if (!r || !Array.isArray(r.recommend)) { guardCode(r, '每日推荐'); throw new BridgeError('UPSTREAM_ERROR', '没有取得每日推荐内容'); } const native = r.recommend.filter(x => x && x.id != null); cacheTracks('daily', native); return { handle: 'daily', title: '每日推荐', tracks: native.map(normalizeTrack).filter(Boolean), total: native.length }; }
   async function commandPlaylists(params) { const api = runtime.api; const offset = clampInt(params.offset, 0, 1000000, 0), limit = clampInt(params.limit, 1, 100, 50); const r = await apiCall('歌单列表', () => api[VERIFIED_EXPORTS.playlists]({ uid: currentState().host.uid, limit, offset, includeVideo: true }, {})); guardCode(r, '歌单列表'); const raw = Array.isArray(r.playlist) ? r.playlist : []; const items = raw.map(normalizePlaylist).filter(x => x.id); return { items, offset, nextOffset: offset + raw.length, hasMore: r.more === true && raw.length > 0 }; }
   async function loadPlaylistMeta(id) { if (playlistCache.has(id)) return playlistCache.get(id); const api = runtime.api; const r = await apiCall('歌单详情', () => api[VERIFIED_EXPORTS.playlistDetail]({ id }, { uid: currentState().host.uid })); guardCode(r, '歌单详情'); const p = r.playlist; if (!p || !Array.isArray(p.trackIds)) throw new BridgeError('PLAYLIST_UNAVAILABLE', '此歌单暂时无法读取曲目'); const entry = { id, meta: normalizePlaylist(Object.assign({}, p, { id: p.id || id })), ids: p.trackIds.map(x => asString(x && x.id != null ? x.id : x)).filter(Boolean) }; playlistCache.set(id, entry); if (playlistCache.size > 24) playlistCache.delete(playlistCache.keys().next().value); return entry; }
@@ -258,6 +309,7 @@
   async function ensureFullPlaylist(entry) { const handle = 'playlist:' + entry.id; const cached = catalogTracks.get(handle); if (cached && cached.tracks.length >= entry.ids.length) return cached.tracks; const target = entry.ids.slice(0, MAX_CONTEXT_TRACKS); const native = await songDetails(target); cacheTracks(handle, native); return native; }
   async function commandPlayCollection(params) { const handle = asString(params.handle); const startId = asString(params.startTrackId); if (!startId) throw new BridgeError('INVALID_ARGUMENT', '缺少起始歌曲'); let native = null; let contextLabel = '网易云播放队列';
     if (handle === 'daily') { contextLabel = '每日推荐'; if (!catalogTracks.has('daily')) await commandDaily(); native = catalogTracks.get('daily') && catalogTracks.get('daily').tracks; if (!native || !native.length) { await commandDaily(); native = catalogTracks.get('daily') && catalogTracks.get('daily').tracks; } }
+    else if (handle === 'liked') { const entry = catalogTracks.get('liked'); if (!entry || !entry.tracks.length) throw new BridgeError('COLLECTION_EXPIRED', '喜欢的歌曲已刷新，请重新打开后重试'); contextLabel = '我喜欢的音乐'; native = entry.tracks; }
     else if (handle.startsWith('playlist:')) { const id = handle.slice('playlist:'.length); if (!/^\d+$/.test(id)) throw new BridgeError('INVALID_ARGUMENT', '歌单编号无效'); const entry = await loadPlaylistMeta(id); contextLabel = entry.meta.name; native = await ensureFullPlaylist(entry); }
     else if (handle.startsWith('search:')) { const c = catalogTracks.get(handle); if (!c) throw new BridgeError('COLLECTION_EXPIRED', '搜索结果已过期，请重新搜索'); contextLabel = '搜索结果'; native = c.tracks; }
     else throw new BridgeError('COLLECTION_EXPIRED', '播放内容不可用，请刷新后重试');

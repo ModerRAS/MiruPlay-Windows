@@ -32,6 +32,8 @@ public sealed record NeteaseLyrics(string TrackId, IReadOnlyList<NeteaseLyricLin
 public sealed record NeteasePlaylist(string Id, string Name, string CoverUrl, string Creator, int TrackCount, bool Subscribed);
 public sealed record NeteasePlaylistPage(IReadOnlyList<NeteasePlaylist> Items, int Offset, int NextOffset, bool HasMore);
 public sealed record NeteaseDailyMusic(string Handle, string Title, IReadOnlyList<NeteaseTrack> Tracks, int Total);
+public sealed record NeteaseHome(string RadarTitle, IReadOnlyList<NeteasePlaylist> RadarPlaylists, string PrimaryRadarId, int LikedCount, string LikedCoverUrl, IReadOnlyList<NeteasePlaylist> CreatedPlaylists, IReadOnlyList<NeteasePlaylist> SubscribedPlaylists);
+public sealed record NeteaseLikedPage(string Handle, string Title, IReadOnlyList<NeteaseTrack> Tracks, int Offset, int NextOffset, int Total, bool HasMore);
 public sealed record NeteaseSearchPage(string Handle, string Query, IReadOnlyList<NeteaseTrack> Tracks, int Offset, int NextOffset, int Total, bool HasMore);
 public sealed record NeteasePlaylistTracks(string Handle, NeteasePlaylist Playlist, IReadOnlyList<NeteaseTrack> Tracks, int Offset, int NextOffset, int Total, bool HasMore);
 public sealed record NeteaseQueuePage(IReadOnlyList<NeteaseQueueTrack> Tracks, int Offset, int NextOffset, int Total, int CurrentIndex);
@@ -204,6 +206,7 @@ public sealed class NeteaseMusicBridge : IAsyncDisposable
     public async Task<NeteasePlaybackSnapshot> SetPausedAsync(bool paused, CancellationToken cancellationToken = default) => await SendAsync<NeteasePlaybackSnapshot>("playback.setPaused", new { paused }, TimeSpan.FromSeconds(6), cancellationToken).ConfigureAwait(false);
     public Task<NeteasePlaybackSnapshot> NextAsync(CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.next", new { }, TimeSpan.FromSeconds(6), cancellationToken);
     public Task<NeteasePlaybackSnapshot> PreviousAsync(CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.previous", new { }, TimeSpan.FromSeconds(6), cancellationToken);
+    public Task<NeteasePlaybackSnapshot> PlayPrivateRoamAsync(CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.playRoam", new { }, TimeSpan.FromSeconds(9), cancellationToken);
     public Task<NeteasePlaybackSnapshot> SetModeAsync(string mode, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.setMode", new { mode }, TimeSpan.FromSeconds(6), cancellationToken);
     public Task<NeteasePlaybackSnapshot> SeekAsync(long positionMs, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.seek", new { positionMs }, TimeSpan.FromSeconds(6), cancellationToken);
     public Task<NeteasePlaybackSnapshot> SetVolumeAsync(double volume, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.setVolume", new { volume }, TimeSpan.FromSeconds(6), cancellationToken);
@@ -213,6 +216,8 @@ public sealed class NeteaseMusicBridge : IAsyncDisposable
     public Task<NeteasePlaybackSnapshot> PlayInQueueAsync(string trackId, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaybackSnapshot>("playback.playInQueue", new { trackId }, TimeSpan.FromSeconds(8), cancellationToken);
     public Task<NeteaseQueuePage> GetQueuePageAsync(int offset, int limit, CancellationToken cancellationToken = default) => SendAsync<NeteaseQueuePage>("queue.page", new { offset, limit }, TimeSpan.FromSeconds(8), cancellationToken);
     public Task<NeteaseDailyMusic> GetDailyAsync(CancellationToken cancellationToken = default) => SendAsync<NeteaseDailyMusic>("catalog.daily", new { }, TimeSpan.FromSeconds(15), cancellationToken);
+    public Task<NeteaseHome> GetHomeAsync(CancellationToken cancellationToken = default) => SendAsync<NeteaseHome>("catalog.home", new { }, TimeSpan.FromSeconds(15), cancellationToken);
+    public Task<NeteaseLikedPage> GetLikedAsync(int offset, int limit, CancellationToken cancellationToken = default) => SendAsync<NeteaseLikedPage>("catalog.liked", new { offset, limit }, TimeSpan.FromSeconds(25), cancellationToken);
     public Task<NeteasePlaylistPage> GetPlaylistsAsync(int offset, int limit, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaylistPage>("catalog.playlists", new { offset, limit }, TimeSpan.FromSeconds(15), cancellationToken);
     public Task<NeteaseSearchPage> SearchAsync(string query, int offset, int limit, CancellationToken cancellationToken = default) => SendAsync<NeteaseSearchPage>("catalog.search", new { query, offset, limit }, TimeSpan.FromSeconds(15), cancellationToken);
     public Task<NeteasePlaylistTracks> GetPlaylistTracksAsync(string playlistId, int offset, int limit, CancellationToken cancellationToken = default) => SendAsync<NeteasePlaylistTracks>("catalog.playlistTracks", new { playlistId, offset, limit }, TimeSpan.FromSeconds(15), cancellationToken);
