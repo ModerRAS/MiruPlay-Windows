@@ -94,6 +94,12 @@ try {
     )) {
         if (-not (Test-Path (Join-Path $portableDirectory $required))) { throw "Portable package is missing $required" }
     }
+    $versionPattern = '^' + [regex]::Escape([string]$manifest.appVersion) + '(\+|$)'
+    $portableDll = Join-Path $portableDirectory 'MiruPlay.dll'
+    $portableProductVersion = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($portableDll).ProductVersion
+    if ($portableProductVersion -notmatch $versionPattern) {
+        throw "Portable MiruPlay.dll version '$portableProductVersion' does not match release version $($manifest.appVersion)."
+    }
     if (Test-Path (Join-Path $portableDirectory 'runtime\enhance')) {
         throw 'Portable package must not contain runtime/enhance; the RIFE pack is a separate importable archive.'
     }
@@ -144,6 +150,12 @@ try {
         if ($installer.ExitCode -ne 0) { throw "Installer exited with code $($installer.ExitCode)." }
         $installedExecutable = Join-Path $installDirectory 'MiruPlay.exe'
         if (-not (Test-Path $installedExecutable)) { throw 'Silent installation did not install MiruPlay.exe.' }
+        $installedDll = Join-Path $installDirectory 'MiruPlay.dll'
+        if (-not (Test-Path $installedDll)) { throw 'Silent installation did not install MiruPlay.dll.' }
+        $installedProductVersion = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($installedDll).ProductVersion
+        if ($installedProductVersion -notmatch $versionPattern) {
+            throw "Installed MiruPlay.dll version '$installedProductVersion' does not match release version $($manifest.appVersion)."
+        }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\libmpv\libmpv-2.dll'))) { throw 'Silent installation did not install the libmpv runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\sdl3\SDL3.dll'))) { throw 'Silent installation did not install the SDL3 runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\shaders\anime4k\Anime4K_Clamp_Highlights.glsl'))) { throw 'Silent installation did not install the Anime4K shaders.' }

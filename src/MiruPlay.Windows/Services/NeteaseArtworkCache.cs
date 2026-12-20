@@ -11,12 +11,18 @@ public sealed class NeteaseArtworkCache : IDisposable
 {
     private const int MaxImageBytes = 5 * 1024 * 1024;
     private const int MaxCachedImages = 160;
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private readonly HttpClient _http;
     private readonly SemaphoreSlim _downloadGate = new(3, 3);
     private readonly ConcurrentDictionary<string, Task<ImageSource?>> _images = new(StringComparer.Ordinal);
     private readonly CancellationTokenSource _lifetime = new();
 
-    public NeteaseArtworkCache() { _http.DefaultRequestHeaders.UserAgent.ParseAdd("MiruPlay/0.1"); }
+    public NeteaseArtworkCache() : this(new HttpClientHandler()) { }
+
+    internal NeteaseArtworkCache(HttpMessageHandler handler)
+    {
+        _http = new HttpClient(handler, disposeHandler: true) { Timeout = TimeSpan.FromSeconds(10) };
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
+    }
 
     public static bool IsAllowedArtworkUri(string? value)
     {

@@ -28,7 +28,7 @@ public sealed partial class TvMazeMetadataClient : IDisposable
             BaseAddress = baseAddress ?? new Uri("https://api.tvmaze.com/"),
             Timeout = TimeSpan.FromSeconds(20),
         };
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("MiruPlay-Windows/1.0");
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
     }
 
     public async Task<IReadOnlyList<TvMazeSearchCandidate>> SearchAsync(

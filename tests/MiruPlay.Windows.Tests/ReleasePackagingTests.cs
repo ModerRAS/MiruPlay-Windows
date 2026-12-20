@@ -30,6 +30,20 @@ public sealed class ReleasePackagingTests
     }
 
     [Fact]
+    public void ResolvedReleaseVersionIsStampedIntoThePublishedApplicationAndValidated()
+    {
+        var root = FindRepositoryRoot();
+        var publish = File.ReadAllText(Path.Combine(root, "tools", "Publish-Release.ps1"));
+        var ci = File.ReadAllText(Path.Combine(root, ".github", "workflows", "ci.yml"));
+        var validator = File.ReadAllText(Path.Combine(root, "tools", "Test-ReleaseArtifacts.ps1"));
+        Assert.Contains("$parameters = @{ Version = $version }", ci, StringComparison.Ordinal);
+        Assert.Contains(".\\tools\\Publish-Release.ps1 @parameters", ci, StringComparison.Ordinal);
+        Assert.Contains("-p:Version=$Version", publish, StringComparison.Ordinal);
+        Assert.Contains("$portableProductVersion -notmatch $versionPattern", validator, StringComparison.Ordinal);
+        Assert.Contains("$installedProductVersion -notmatch $versionPattern", validator, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void EnhancementPackWorkflowKeepsReleaseNotesHereStringInsideTheRunBlock()
     {
         var workflow = File.ReadAllLines(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "enhancement-pack.yml"));

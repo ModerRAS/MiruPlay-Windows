@@ -144,6 +144,10 @@ artifact validation and signing policy as a tag push.
    remain at the previous values. For a higher minor/major version or to synchronize those tracked
    declarations, merge a release-prep PR first; the next trigger picks up its higher project version
    automatically without any manual version input.
+   `Publish-Release.ps1` passes that resolved version to `dotnet publish` as `-p:Version=<resolved>`,
+   so the shipped assembly, file metadata, window version and every public HTTP `User-Agent` report the
+   resolved release version even when the declared project version still names the previous release.
+   `Test-ReleaseArtifacts.ps1` verifies the packaged `MiruPlay.dll` carries the resolved version.
 6. After it succeeds, verify the release page and confirm the printed `headSha` of the CI run matches
    `master`. The workflow uses the repository's normal signing-secret policy described below.
 7. For a locally created annotated tag instead, `git push origin vX.Y.Z` triggers the same build and

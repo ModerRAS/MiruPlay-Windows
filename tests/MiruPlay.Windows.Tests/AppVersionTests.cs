@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http;
 using System.Text.RegularExpressions;
 using MiruPlay.Windows.Services;
 
@@ -22,6 +24,16 @@ public sealed class AppVersionTests
         Assert.Equal(AppVersion.UserAgent, BangumiOAuthConstants.UserAgent);
     }
 
+    [Fact]
+    public async Task NeteaseArtworkRequestsUseTheRunningVersion()
+    {
+        var handler = new RecordingHandler();
+        using var cache = new NeteaseArtworkCache(handler);
+
+        Assert.Null(await cache.LoadAsync("https://p1.music.126.net/cover.jpg"));
+        Assert.Equal(AppVersion.UserAgent, handler.UserAgent);
+    }
+
     private static string FindRepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -32,5 +44,16 @@ public sealed class AppVersionTests
                 return directory.FullName;
         }
         throw new DirectoryNotFoundException("Could not locate the repository root.");
+    }
+
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        public string UserAgent { get; private set; } = string.Empty;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            UserAgent = request.Headers.UserAgent.ToString();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest));
+        }
     }
 }

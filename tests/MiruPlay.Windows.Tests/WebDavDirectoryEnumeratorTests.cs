@@ -28,6 +28,8 @@ public sealed class WebDavDirectoryEnumeratorTests
         Assert.Equal(12, file.SizeBytes);
         Assert.NotEmpty(progress.Values);
         Assert.All(handler.Authorizations, value => Assert.Equal(expectedAuthorization, value));
+        Assert.NotEmpty(handler.UserAgents);
+        Assert.All(handler.UserAgents, value => Assert.Equal(AppVersion.UserAgent, value));
     }
 
     [Fact]
@@ -53,6 +55,8 @@ public sealed class WebDavDirectoryEnumeratorTests
         Assert.Equal(3, file.EpisodeMetadata?.Episode);
         Assert.Equal(2, handler.NfoRequests);
         Assert.All(handler.Authorizations, value => Assert.Equal("Basic YWxpY2U6c2VjcmV0", value));
+        Assert.NotEmpty(handler.UserAgents);
+        Assert.All(handler.UserAgents, value => Assert.Equal(AppVersion.UserAgent, value));
     }
 
     [Fact]
@@ -91,6 +95,7 @@ public sealed class WebDavDirectoryEnumeratorTests
     private sealed class DirectoryHandler(string? expectedAuthorization, bool includeOutsideResponse = false, string? nfo = null) : HttpMessageHandler
     {
         public List<string?> Authorizations { get; } = [];
+        public List<string> UserAgents { get; } = [];
         public int NfoRequests { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
@@ -98,6 +103,7 @@ public sealed class WebDavDirectoryEnumeratorTests
             CancellationToken cancellationToken)
         {
             Authorizations.Add(request.Headers.Authorization?.ToString());
+            UserAgents.Add(request.Headers.UserAgent.ToString());
             if (expectedAuthorization is not null)
                 Assert.Equal(expectedAuthorization, request.Headers.Authorization?.ToString());
             var path = request.RequestUri!.AbsolutePath;

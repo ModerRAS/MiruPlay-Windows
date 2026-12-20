@@ -315,7 +315,7 @@ public sealed class WebDavMlipClient : IDisposable
     private static HttpRequestMessage CreateRequest(HttpMethod method, Uri uri, MediaSourceCredential? credential)
     {
         var request = new HttpRequestMessage(method, uri);
-        request.Headers.UserAgent.ParseAdd("MiruPlay-Windows/1.0");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
         if (credential is { IsEmpty: false })
         {
             var value = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{credential.Username}:{credential.Password}"));
