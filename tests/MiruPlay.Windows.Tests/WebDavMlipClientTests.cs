@@ -242,15 +242,21 @@ public sealed class WebDavMlipClientTests : IDisposable
         var requestLine = await reader.ReadLineAsync();
         string? line;
         string? authorization = null;
+        string? userAgent = null;
         while (!string.IsNullOrEmpty(line = await reader.ReadLineAsync()))
         {
             if (line.StartsWith("Authorization:", StringComparison.OrdinalIgnoreCase))
             {
                 authorization = line["Authorization:".Length..].Trim();
             }
+            if (line.StartsWith("User-Agent:", StringComparison.OrdinalIgnoreCase))
+            {
+                userAgent = line["User-Agent:".Length..].Trim();
+            }
         }
         Assert.Equal("GET /dav/posters/one.png HTTP/1.1", requestLine);
         Assert.Equal(expectedAuthorization, authorization);
+        Assert.Equal(AppVersion.UserAgent, userAgent);
         var header = Encoding.ASCII.GetBytes(
             $"HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: {artwork.Length}\r\nConnection: close\r\n\r\n");
         await stream.WriteAsync(header);

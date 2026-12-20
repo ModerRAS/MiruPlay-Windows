@@ -30,6 +30,20 @@ public sealed class ReleasePackagingTests
     }
 
     [Fact]
+    public void ResolvedReleaseVersionIsStampedIntoThePublishedApplicationAndValidated()
+    {
+        var root = FindRepositoryRoot();
+        var publish = File.ReadAllText(Path.Combine(root, "tools", "Publish-Release.ps1"));
+        var ci = File.ReadAllText(Path.Combine(root, ".github", "workflows", "ci.yml"));
+        var validator = File.ReadAllText(Path.Combine(root, "tools", "Test-ReleaseArtifacts.ps1"));
+        Assert.Contains("$parameters = @{ Version = $version }", ci, StringComparison.Ordinal);
+        Assert.Contains(".\\tools\\Publish-Release.ps1 @parameters", ci, StringComparison.Ordinal);
+        Assert.Contains("-p:Version=$Version", publish, StringComparison.Ordinal);
+        Assert.Contains("$portableProductVersion -notmatch $versionPattern", validator, StringComparison.Ordinal);
+        Assert.Contains("$installedProductVersion -notmatch $versionPattern", validator, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void EnhancementPackWorkflowKeepsReleaseNotesHereStringInsideTheRunBlock()
     {
         var workflow = File.ReadAllLines(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "enhancement-pack.yml"));
@@ -71,7 +85,7 @@ public sealed class ReleasePackagingTests
         Assert.Contains("if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)", workflow, StringComparison.Ordinal);
         Assert.Contains("if ($null -eq $latest -or $candidate -gt $latest)", workflow, StringComparison.Ordinal);
         Assert.Contains("Project.PropertyGroup.VersionPrefix", workflow, StringComparison.Ordinal);
-        Assert.Contains("MiruPlay-Windows/$version (Windows)", workflow, StringComparison.Ordinal);
+        Assert.DoesNotContain("BangumiOAuthClient.cs", workflow, StringComparison.Ordinal);
         Assert.Contains("if ($existingTag.Count -gt 0)", workflow, StringComparison.Ordinal);
         Assert.Contains("if ($env:GITHUB_REF -ne 'refs/heads/master')", workflow, StringComparison.Ordinal);
         Assert.Contains("gh release create $tag @files --target $env:GITHUB_SHA --title \"MiruPlay $tag\" --generate-notes", workflow, StringComparison.Ordinal);

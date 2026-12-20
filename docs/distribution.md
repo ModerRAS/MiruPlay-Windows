@@ -129,10 +129,10 @@ artifact validation and signing policy as a tag push.
 2. Before restore/build, `tools/Resolve-ReleaseVersion.ps1` reads `VersionPrefix` from the project
    and the newest stable `vMAJOR.MINOR.PATCH` tag from `origin`. A project version newer than that
    tag is treated as a prepared release bump and used as-is after confirming that the installer's
-   `AppVersion`/`VersionNumeric`, the public client UserAgent, and the `Publish-Release.ps1` default
-   all agree. Otherwise it advances the newest tag's patch (`v0.1.9` → `0.1.10`) and never reuses
-   or overwrites an existing version. Only `master` can publish; validation builds from other
-   refs are allowed but cannot create a Release.
+   `AppVersion`/`VersionNumeric` and the `Publish-Release.ps1` default all agree. Otherwise it
+   advances the newest tag's patch (`v0.1.9` → `0.1.10`) and never reuses or overwrites an existing
+   version. Only `master` can publish; validation builds from other refs are allowed but cannot
+   create a Release.
 3. `build-test`, the mandatory `libmpv-integration` job, then `package` build the installer, portable
    and symbols archives, manifests and checksums from that commit using the resolved `-Version`.
    `Test-ReleaseArtifacts.ps1` must pass before the `contents: write` publish step can run.
@@ -144,6 +144,10 @@ artifact validation and signing policy as a tag push.
    remain at the previous values. For a higher minor/major version or to synchronize those tracked
    declarations, merge a release-prep PR first; the next trigger picks up its higher project version
    automatically without any manual version input.
+   `Publish-Release.ps1` passes that resolved version to `dotnet publish` as `-p:Version=<resolved>`,
+   so the shipped assembly, file metadata, window version and every public HTTP `User-Agent` report the
+   resolved release version even when the declared project version still names the previous release.
+   `Test-ReleaseArtifacts.ps1` verifies the packaged `MiruPlay.dll` carries the resolved version.
 6. After it succeeds, verify the release page and confirm the printed `headSha` of the CI run matches
    `master`. The workflow uses the repository's normal signing-secret policy described below.
 7. For a locally created annotated tag instead, `git push origin vX.Y.Z` triggers the same build and

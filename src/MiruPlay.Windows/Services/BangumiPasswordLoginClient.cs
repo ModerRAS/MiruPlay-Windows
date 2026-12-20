@@ -69,13 +69,13 @@ public sealed class BangumiPasswordLoginClient : IBangumiPasswordLoginApi, IDisp
 
     public BangumiPasswordLoginClient(
         string baseUrl = DefaultBaseUrl,
-        string userAgent = BangumiOAuthConstants.UserAgent,
+        string? userAgent = null,
         HttpMessageHandler? handler = null,
         Func<long>? clockMillis = null,
         Func<int>? captchaSuffix = null)
     {
         _baseUri = new Uri(baseUrl.TrimEnd('/') + "/", UriKind.Absolute);
-        _userAgent = userAgent;
+        _userAgent = userAgent ?? BangumiOAuthConstants.UserAgent;
         _clockMillis = clockMillis ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         _captchaSuffix = captchaSuffix ?? (() => Random.Shared.Next(1, 7));
         _httpClient = handler is null

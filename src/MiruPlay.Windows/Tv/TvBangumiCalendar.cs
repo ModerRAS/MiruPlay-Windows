@@ -87,7 +87,7 @@ public sealed class TvBangumiCalendarService : IDisposable
         {
             Timeout = TimeSpan.FromSeconds(20),
         };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("MiruPlay/0.1 (+https://github.com/ModerRAS/MiruPlay-Windows)");
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
         _cachePath = cachePath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "MiruPlay", "cache", "bangumi-calendar.json");

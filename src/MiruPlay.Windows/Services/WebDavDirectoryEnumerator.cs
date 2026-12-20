@@ -128,7 +128,7 @@ public sealed class WebDavDirectoryEnumerator : IDisposable
         const int maximumBytes = 4 * 1024 * 1024;
         var uri = new Uri(root, string.Join('/', relativePath.Split('/').Select(Uri.EscapeDataString)));
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-        request.Headers.UserAgent.ParseAdd("MiruPlay-Windows/1.0");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
         if (credential is { IsEmpty: false })
             request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
                 Convert.ToBase64String(Encoding.UTF8.GetBytes($"{credential.Username}:{credential.Password}")));
@@ -191,7 +191,7 @@ public sealed class WebDavDirectoryEnumerator : IDisposable
         int depth = 1)
     {
         using var request = new HttpRequestMessage(new HttpMethod("PROPFIND"), directory);
-        request.Headers.UserAgent.ParseAdd("MiruPlay-Windows/1.0");
+        request.Headers.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
         request.Headers.Add("Depth", depth == 0 ? "0" : "1");
         if (credential is { IsEmpty: false })
         {

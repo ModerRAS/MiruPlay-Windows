@@ -19,6 +19,7 @@ public sealed class TmdbMetadataClientTests
         var results = await client.SearchAsync("Frieren", "read-token", 2023, 99);
 
         var result = Assert.Single(results);
+        Assert.Equal(AppVersion.UserAgent, handler.UserAgent);
         Assert.Equal(209867, result.Id);
         Assert.Equal("TMDB", result.Provider);
         Assert.Equal("https://image.tmdb.org/t/p/w500/poster.jpg", result.PosterUrl);
@@ -44,6 +45,7 @@ public sealed class TmdbMetadataClientTests
         public int RequestCount { get; private set; }
         public Uri? RequestUri { get; private set; }
         public string Authorization { get; private set; } = string.Empty;
+        public string UserAgent { get; private set; } = string.Empty;
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
@@ -52,6 +54,7 @@ public sealed class TmdbMetadataClientTests
             RequestCount++;
             RequestUri = request.RequestUri;
             Authorization = request.Headers.Authorization?.ToString() ?? string.Empty;
+            UserAgent = request.Headers.UserAgent.ToString();
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(responseBody, Encoding.UTF8, "application/json"),

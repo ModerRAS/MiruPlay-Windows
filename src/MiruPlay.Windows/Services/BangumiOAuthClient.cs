@@ -9,7 +9,7 @@ public static class BangumiOAuthConstants
     public const string AuthorizeUrl = "https://bgm.tv/oauth/authorize";
     public const string TokenUrl = "https://bgm.tv/oauth/access_token";
     public const string UserInfoUrl = "https://api.bgm.tv/v0/me";
-    public const string UserAgent = "ModerRAS/MiruPlay-Windows/0.2.0 (Windows) (https://github.com/ModerRAS/MiruPlay-Windows)";
+    public static string UserAgent { get; } = AppVersion.UserAgent;
     public const int DefaultCallbackPort = 13712;
     public const string CallbackPath = "/callback";
 

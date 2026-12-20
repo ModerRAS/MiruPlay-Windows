@@ -68,10 +68,6 @@ jobs:
                 -not $installerNumeric.Success -or $installerNumeric.Groups[1].Value -ne "$version.0") {
               throw "Prepared version $version must be declared consistently in installer\MiruPlay.iss."
             }
-            $oauthPath = Join-Path $env:GITHUB_WORKSPACE 'src\MiruPlay.Windows\Services\BangumiOAuthClient.cs'
-            if (-not (Get-Content -Raw -LiteralPath $oauthPath).Contains("MiruPlay-Windows/$version (Windows)")) {
-              throw "Prepared version $version must be declared consistently in the public client UserAgent."
-            }
             $publishScript = Get-Content -Raw -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'tools\Publish-Release.ps1')
             $defaultDeclaration = "[string]`$Version = '$version',"
             if (-not $publishScript.Contains($defaultDeclaration)) {

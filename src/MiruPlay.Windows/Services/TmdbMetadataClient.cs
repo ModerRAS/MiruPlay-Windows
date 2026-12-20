@@ -28,9 +28,7 @@ public sealed class TmdbMetadataClient : IDisposable
             BaseAddress = baseAddress ?? new Uri("https://api.themoviedb.org/3/"),
             Timeout = TimeSpan.FromSeconds(20),
         };
-        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
-            "User-Agent",
-            "ModerRAS/MiruPlay-Windows/0.1 (https://github.com/ModerRAS/MiruPlay-Windows)");
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", AppVersion.UserAgent);
     }
 
     public async Task<IReadOnlyList<TmdbSearchCandidate>> SearchAsync(
