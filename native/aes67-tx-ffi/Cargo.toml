@@ -12,4 +12,4 @@ name = "aes67_tx_ffi"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-aes67-tx = { path = "../vendor/aes67-tx" }
+aes67-tx = "=0.1.0"

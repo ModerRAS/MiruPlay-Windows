@@ -1,12 +1,12 @@
 param(
     [string]$Destination = (Join-Path $PSScriptRoot '..\runtime\libmpv'),
-    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-aes67-0.42.0-miruplay.4.zip')
+    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-aes67-0.42.0-miruplay.5.zip')
 )
 
 $ErrorActionPreference = 'Stop'
-$expectedArchiveHash = '2fb43cd94a1c3392ccf3429c6a1dfb6f26a6fe134c86011a99d8e8a2ab408a51'
-$expectedLibraryHash = '30e337059f07123511f446b6ced9ddaa18c8710c27828a22c7bf52d57f285f0a'
-$expectedBridgeHash = 'cb72b0756f7a813ebfce99b98844e035c9994c8e891da2357334afd3d79ca6b6'
+$expectedArchiveHash = 'eb5ac476797dd1a8890d9d026ee4682e17d1da3d11857513d05ecdb40d5f5d55'
+$expectedLibraryHash = '6781f21ff688f3119fe00ac2e4b16b05d57f79aaf7e35a08b856b64bede42e2f'
+$expectedBridgeHash = 'fa2a710baf50f9381d2fcdadf8c19831fa7b0bd4036d6621ad9605d0ab333c0e'
 $expectedDllCount = 140
 $archive = [System.IO.Path]::GetFullPath($ArchivePath)
 $destination = [System.IO.Path]::GetFullPath($Destination)

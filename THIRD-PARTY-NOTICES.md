@@ -16,9 +16,10 @@ The runtime DLLs remain the property of their respective upstream projects and a
 ## aes67-tx (native AES67 output bridge)
 
 - Project: aes67-tx 0.1.0
-- Upstream source: https://github.com/ModerRAS/aes67-tx/tree/v0.1.0 (commit `a33a4cfb2e137ca419b7ba0971722c5ae5c883808d646194bae56fb8837210cd`)
-- License: Apache License 2.0; the source copy and license text are kept in `native/vendor/aes67-tx/`.
-- Usage: vendored as the transport engine for the custom `ao=aes67` output. The AES67-enabled runtime ships the bridge DLL beside `libmpv-2.dll`; this notice and the vendored license must accompany redistributions.
+- Upstream source: https://github.com/ModerRAS/aes67-tx/tree/v0.1.0
+- Crates.io package: https://crates.io/crates/aes67-tx/0.1.0 (direct exact-version dependency of the bridge; checksum pinned in `native/aes67-tx-ffi/Cargo.lock`)
+- License: Apache License 2.0; the license text is included as `licenses/Apache-2.0.txt` in the release.
+- Usage: resolved directly from crates.io and statically linked into the bridge as the transport engine for the custom `ao=aes67` output. The AES67-enabled runtime ships the bridge DLL beside `libmpv-2.dll`; this notice and the Apache-2.0 license text must accompany redistributions.
 
 ## RIFE frame interpolation enhancement pack (optional, separately distributed)
 

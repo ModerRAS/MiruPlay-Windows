@@ -18,7 +18,7 @@ public sealed class BundledLibMpvRuntimeTests
         Assert.Equal(0, client.SetOptionString("vid", "no"));
         Assert.Equal(0, client.Initialize());
 
-        Assert.Contains("aes67-miruplay.4", client.GetPropertyString("mpv-version"));
+        Assert.Contains("aes67-miruplay.5", client.GetPropertyString("mpv-version"));
         var devices = client.GetPropertyNode("audio-device-list")?.ArrayValue;
         Assert.NotNull(devices);
         Assert.Contains(devices, device => device.MapValue?["name"]?.StringValue == "aes67");

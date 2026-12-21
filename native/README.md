@@ -5,17 +5,17 @@ This tree contains the Windows-only native parts for MiruPlay's optional AES67 /
 ## Pieces
 
 - `aes67-tx-ffi/`: Rust `cdylib` exposing the stable C ABI in `include/aes67_tx_ffi.h`.
-- `vendor/aes67-tx/`: unmodified source of `aes67-tx` 0.1.0 at commit `a33a4cfb2e137ca419b7ba0971722c5ae5c883808d646194bae56fb8837210cd` (Apache-2.0; its LICENSE is kept). Vendoring keeps the build offline and pinned.
+- `aes67-tx` 0.1.0 is a direct, exact-version crates.io dependency of the bridge (`aes67-tx = "=0.1.0"`). `aes67-tx-ffi/Cargo.lock` pins the registry checksum; no source copy is vendored in this repository. The crate is Apache-2.0; the release includes `licenses/Apache-2.0.txt` and `THIRD-PARTY-NOTICES.md`.
 - `mpv/ao_aes67.c`: pull AO for mpv `bcde6b93cc`. It accepts mono/stereo/5.1/7.1, asks mpv for 48 kHz interleaved float32, reads 480-frame blocks with `ao_read_data(..., pad_silence=true)`, and submits every block to aes67-tx. Paused/EOF blocks are silence and keep the same frame timeline. mpv's existing DSP/loudness filter chain runs before this AO.
 - `mpv/aes67-registration.patch`: adds the source to Meson's Windows block and registers `audio_out_aes67` in mpv's static AO table.
-- `runtime-dist/miruplay-libmpv-aes67-0.42.0-miruplay.4.zip`: built runtime payload. It contains `libmpv-2.dll`, `aes67_tx_ffi.dll`, and 138 MSYS2 UCRT64 dependency DLLs (140 DLLs total).
+- `runtime-dist/miruplay-libmpv-aes67-0.42.0-miruplay.5.zip`: built runtime payload. It contains `libmpv-2.dll`, `aes67_tx_ffi.dll`, and 138 MSYS2 UCRT64 dependency DLLs (140 DLLs total).
 
 ## Runtime payload and hashes
 
-- Archive SHA-256: `2fb43cd94a1c3392ccf3429c6a1dfb6f26a6fe134c86011a99d8e8a2ab408a51`
-- `libmpv-2.dll` SHA-256: `30e337059f07123511f446b6ced9ddaa18c8710c27828a22c7bf52d57f285f0a`
-- `aes67_tx_ffi.dll` SHA-256: `cb72b0756f7a813ebfce99b98844e035c9994c8e891da2357334afd3d79ca6b6`
-- mpv version string: `mpv v0.42.0-aes67-miruplay.4`; FFmpeg runtime version 9.1.
+- Archive SHA-256: `eb5ac476797dd1a8890d9d026ee4682e17d1da3d11857513d05ecdb40d5f5d55`
+- `libmpv-2.dll` SHA-256: `6781f21ff688f3119fe00ac2e4b16b05d57f79aaf7e35a08b856b64bede42e2f`
+- `aes67_tx_ffi.dll` SHA-256: `fa2a710baf50f9381d2fcdadf8c19831fa7b0bd4036d6621ad9605d0ab333c0e`
+- mpv version string: `mpv v0.42.0-aes67-miruplay.5`; FFmpeg runtime version 9.1.
 
 `tools/Get-LibMpvRuntime.ps1` verifies the archive and both principal DLLs, extracts all 140 DLLs into `runtime/libmpv`, and fails on a missing or unexpected payload. `tools/Publish-Release.ps1` checks the same hashes and DLL count again in the publish output. MiruPlay's `LibMpvNativeApi` temporarily adds the runtime directory to the process DLL search path while loading libmpv, so private dependencies beside it resolve without changing the machine PATH.
 
@@ -24,8 +24,8 @@ This tree contains the Windows-only native parts for MiruPlay's optional AES67 /
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
 $env:RUSTFLAGS = '-C target-feature=+crt-static'
-cargo test --offline --manifest-path native/aes67-tx-ffi/Cargo.toml --lib
-cargo build --offline --release --manifest-path native/aes67-tx-ffi/Cargo.toml
+cargo test --manifest-path native/aes67-tx-ffi/Cargo.toml --lib
+cargo build --release --manifest-path native/aes67-tx-ffi/Cargo.toml
 ```
 
 Output: `native/aes67-tx-ffi/target/release/aes67_tx_ffi.dll`. The static CRT keeps its dependencies to Windows system/UCRT API-set DLLs. Deploy it next to the custom `libmpv-2.dll`; the AO resolves it relative to the module containing libmpv, never from a random working-directory DLL. `--ao-aes67-library=<path>` is only a diagnostic override.
@@ -37,7 +37,7 @@ The payload was built from the pinned mpv `bcde6b93cc` source in an MSYS2 UCRT64
 ```text
 git apply native/mpv/aes67-registration.patch
 copy native/mpv/ao_aes67.c audio/out/ao_aes67.c
-# The build used MPV_VERSION=0.42.0-aes67-miruplay.4 for runtime identification.
+# The build used MPV_VERSION=0.42.0-aes67-miruplay.5 for runtime identification.
 meson setup build-aes67-ucrt --backend=ninja --buildtype=release -Dgpl=true -Dlibmpv=true -Dcplayer=false -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled -Dtests=false --wrap-mode=nodownload
 ninja -C build-aes67-ucrt
 ```
