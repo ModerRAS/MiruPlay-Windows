@@ -127,7 +127,8 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private Border _npLyricsPanel = null!;
     private StackPanel _npLyricsList = null!;
     private ScrollViewer _npLyricsScroll = null!;
-    private const double LyricTopBreathingRoom = 280;
+    private const double LyricTopBreathingRoom = 340;
+    private const double LyricViewportFocus = 320;
     private readonly List<(NeteaseLyricLine Line, Border Row, TextBlock Main, TextBlock? Translation)> _lyricViews = [];
     private readonly Dictionary<string, NeteaseLyrics> _lyricCache = [];
     private readonly HashSet<string> _lyricFailed = [];
@@ -882,65 +883,85 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     }
     private void BuildNowPlayingUi()
     {
-        _nowPlayingRoot.Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0D));
-        _npBackdrop = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.42, Effect = new BlurEffect { Radius = 70, KernelType = KernelType.Gaussian }, IsHitTestVisible = false }; RenderOptions.SetBitmapScalingMode(_npBackdrop, BitmapScalingMode.LowQuality); _nowPlayingRoot.Children.Add(_npBackdrop);
-        _nowPlayingRoot.Children.Add(new Border { Background = new LinearGradientBrush(Color.FromArgb(0x50, 0x0B, 0x0B, 0x0D), Color.FromArgb(0xF2, 0x0B, 0x0B, 0x0D), new Point(0, 0.2), new Point(1, 1)) });
-        var layout = new Grid { Margin = new Thickness(60, 40, 60, 28) }; layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); _nowPlayingRoot.Children.Add(layout);
-        var artFrame = new Border { Width = 400, Height = 400, CornerRadius = new CornerRadius(20), Background = Res("TvSurfaceAltBrush"), ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Effect = new DropShadowEffect { BlurRadius = 48, ShadowDepth = 14, Opacity = 0.55, Color = Colors.Black } };
-        var artHost = new Grid(); _npArtwork = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(_npArtwork, BitmapScalingMode.HighQuality); _npArtGlyph = Label("♪", 126, Res("TvTextMutedBrush")); _npArtGlyph.HorizontalAlignment = HorizontalAlignment.Center; _npArtGlyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(_npArtGlyph); artHost.Children.Add(_npArtwork); artFrame.Child = artHost; layout.Children.Add(artFrame);
-        _npChrome.Margin = new Thickness(48, 8, 0, 0); Grid.SetColumn(_npChrome, 1); layout.Children.Add(_npChrome); _npChrome.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _nowPlayingRoot.Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0D));
+        // The cover colours the whole stage, then falls back into a quiet dark room. Every layer below
+        // belongs to this one Now Playing surface; the lyrics are never framed as a second window.
+        _npBackdrop = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.58, Effect = new BlurEffect { Radius = 112, KernelType = KernelType.Gaussian }, IsHitTestVisible = false }; RenderOptions.SetBitmapScalingMode(_npBackdrop, BitmapScalingMode.LowQuality); _nowPlayingRoot.Children.Add(_npBackdrop);
+        var ambient = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0.82) };
+        ambient.GradientStops.Add(new GradientStop(Color.FromArgb(0xA6, 0x0A, 0x0A, 0x0D), 0)); ambient.GradientStops.Add(new GradientStop(Color.FromArgb(0xDE, 0x0A, 0x0A, 0x0D), 0.48)); ambient.GradientStops.Add(new GradientStop(Color.FromArgb(0xF7, 0x0A, 0x0A, 0x0D), 1));
+        _nowPlayingRoot.Children.Add(new Border { Background = ambient, IsHitTestVisible = false });
+        var footShade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+        footShade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x08, 0x08, 0x0A), 0)); footShade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x08, 0x08, 0x0A), 0.68)); footShade.GradientStops.Add(new GradientStop(Color.FromArgb(0xAD, 0x08, 0x08, 0x0B), 1));
+        _nowPlayingRoot.Children.Add(new Border { Background = footShade, IsHitTestVisible = false });
 
-        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        _npStatus = Label(AppStrings.Get("tv.music.now.paused"), 19, Res("TvAccentBrush"), FontWeights.SemiBold); info.Children.Add(_npStatus);
-        _npTitle = Label(string.Empty, 46, Res("TvTextBrush"), FontWeights.Bold, wrap: true); _npTitle.MaxHeight = 132; _npTitle.Margin = new Thickness(0, 8, 0, 0); _npTitle.TextTrimming = TextTrimming.CharacterEllipsis; info.Children.Add(_npTitle);
-        _npArtist = Label(string.Empty, 28, Res("TvTextBrush"), FontWeights.SemiBold); _npArtist.Margin = new Thickness(0, 12, 0, 0); info.Children.Add(_npArtist);
-        _npAlbum = Label(string.Empty, 21, Res("TvTextSecondaryBrush")); _npAlbum.Margin = new Thickness(0, 8, 0, 0); info.Children.Add(_npAlbum);
-        _npContext = Label(string.Empty, 17, Res("TvTextMutedBrush")); _npContext.Margin = new Thickness(0, 7, 0, 0); info.Children.Add(_npContext);
-        info.Margin = new Thickness(0, 0, 36, 0); info.VerticalAlignment = VerticalAlignment.Center;
-        var hero = new Grid { VerticalAlignment = VerticalAlignment.Stretch }; hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); hero.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); hero.Children.Add(info);
+        var layout = new Grid { Margin = new Thickness(52, 27, 56, 22) }; layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(580) }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); _nowPlayingRoot.Children.Add(layout);
 
-        // Lyrics stay beside the track for the whole Now Playing view. The panel is not an overlay,
-        // a focus stop, or something that only appears after pressing a lyrics button.
-        _npLyricsPanel = new Border { Width = 624, VerticalAlignment = VerticalAlignment.Stretch, Background = new SolidColorBrush(Color.FromArgb(0xDD, 0x11, 0x11, 0x17)), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18), Padding = new Thickness(28, 22, 18, 18), ClipToBounds = true };
+        // A record-wallet portrait rather than a square thumbnail: the artwork sits in a large on-stage vinyl.
+        // This is ambient album art, built from native WPF shapes, and shares the room with the text column.
+        var stage = new Grid { Width = 568, Height = 568, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        var rimBrush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        rimBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x3B, 0x39, 0x43), 0)); rimBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x12, 0x12, 0x17), 0.48)); rimBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x28, 0x25, 0x2E), 0.78)); rimBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x0D, 0x0D, 0x11), 1));
+        var recordRim = new System.Windows.Shapes.Ellipse { Width = 560, Height = 560, Fill = rimBrush, Stroke = new SolidColorBrush(Color.FromArgb(0x42, 0xFF, 0xFF, 0xFF)), StrokeThickness = 1.25, Effect = new DropShadowEffect { BlurRadius = 64, ShadowDepth = 16, Opacity = 0.72, Color = Colors.Black } }; stage.Children.Add(recordRim);
+        var recordBrush = new RadialGradientBrush { Center = new Point(0.48, 0.46), GradientOrigin = new Point(0.32, 0.23), RadiusX = 0.78, RadiusY = 0.78 };
+        recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x3A, 0x38, 0x43), 0)); recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x22, 0x21, 0x29), 0.22)); recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x16, 0x16, 0x1C), 0.5)); recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x1D, 0x1C, 0x24), 0.72)); recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x0C, 0x0C, 0x10), 0.91)); recordBrush.GradientStops.Add(new GradientStop(Color.FromRgb(0x25, 0x23, 0x2B), 1));
+        stage.Children.Add(new System.Windows.Shapes.Ellipse { Width = 550, Height = 550, Fill = recordBrush, IsHitTestVisible = false });
+        for (var groove = 0; groove < 22; groove++)
+        {
+            var diameter = 386 + groove * 7.3; var alpha = (byte)(groove % 3 == 0 ? 32 : 18);
+            stage.Children.Add(new System.Windows.Shapes.Ellipse { Width = diameter, Height = diameter, Stroke = new SolidColorBrush(Color.FromArgb(alpha, 0xFF, 0xFF, 0xFF)), StrokeThickness = 1, IsHitTestVisible = false });
+        }
+        var glint = new LinearGradientBrush { StartPoint = new Point(0.12, 0.08), EndPoint = new Point(0.88, 0.92) };
+        glint.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF), 0)); glint.GradientStops.Add(new GradientStop(Color.FromArgb(0x17, 0xFF, 0xFF, 0xFF), 0.35)); glint.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF), 0.56)); glint.GradientStops.Add(new GradientStop(Color.FromArgb(0x0A, 0xFF, 0xFF, 0xFF), 0.88)); glint.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF), 1));
+        stage.Children.Add(new System.Windows.Shapes.Ellipse { Width = 544, Height = 544, Fill = glint, IsHitTestVisible = false });
+        stage.Children.Add(new System.Windows.Shapes.Ellipse { Width = 364, Height = 364, Stroke = new SolidColorBrush(Color.FromArgb(0x32, 0xFF, 0xFF, 0xFF)), StrokeThickness = 1, IsHitTestVisible = false });
+        var artFrame = new Border { Width = 344, Height = 344, CornerRadius = new CornerRadius(172), Background = Res("TvSurfaceAltBrush"), BorderBrush = new SolidColorBrush(Color.FromArgb(0x2A, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(1), ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 3, Opacity = 0.58, Color = Colors.Black } };
+        var artHost = new Grid { Clip = new EllipseGeometry(new Point(171, 171), 170.5, 170.5) }; _npArtwork = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(_npArtwork, BitmapScalingMode.HighQuality); _npArtGlyph = Label("♪", 108, Res("TvTextMutedBrush")); _npArtGlyph.HorizontalAlignment = HorizontalAlignment.Center; _npArtGlyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(_npArtGlyph); artHost.Children.Add(_npArtwork); artFrame.Child = artHost; stage.Children.Add(artFrame); layout.Children.Add(stage);
+
+        _npChrome.Margin = new Thickness(60, 2, 0, 0); Grid.SetColumn(_npChrome, 1); layout.Children.Add(_npChrome); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); _npChrome.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 22) };
+        _npStatus = Label(AppStrings.Get("tv.music.now.paused"), 18, Res("TvAccentBrush"), FontWeights.SemiBold); info.Children.Add(_npStatus);
+        _npTitle = Label(string.Empty, 44, Res("TvTextBrush"), FontWeights.Bold, wrap: true); _npTitle.MaxHeight = 118; _npTitle.Margin = new Thickness(0, 7, 0, 0); _npTitle.TextTrimming = TextTrimming.CharacterEllipsis; info.Children.Add(_npTitle);
+        _npArtist = Label(string.Empty, 26, Res("TvTextBrush"), FontWeights.SemiBold); _npArtist.Margin = new Thickness(0, 10, 0, 0); info.Children.Add(_npArtist);
+        _npAlbum = Label(string.Empty, 20, Res("TvTextSecondaryBrush")); _npAlbum.Margin = new Thickness(0, 6, 0, 0); info.Children.Add(_npAlbum);
+        _npContext = Label(string.Empty, 17, Res("TvTextMutedBrush")); _npContext.Margin = new Thickness(0, 5, 0, 0); info.Children.Add(_npContext); Grid.SetRow(info, 0); _npChrome.Children.Add(info);
+
+        // The lyric column is open typography on the same surface as the track: no card, opaque fill,
+        // outline, separate heading bar, or focus layer. It stays present for the whole Now Playing view.
+        _npLyricsPanel = new Border { Width = 760, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Stretch, Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(0), Padding = new Thickness(0), ClipToBounds = true };
         AutomationProperties.SetName(_npLyricsPanel, AppStrings.Get("tv.music.lyrics.title"));
-        var lyricGrid = new Grid(); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); lyricGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var lyricHeading = new Grid { Margin = new Thickness(6, 0, 10, 12) }; lyricHeading.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); lyricHeading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var lyricHeadingLeft = new StackPanel { Orientation = Orientation.Horizontal }; lyricHeadingLeft.Children.Add(new Border { Width = 4, Height = 22, CornerRadius = new CornerRadius(2), Background = Res("TvAccentBrush"), Margin = new Thickness(0, 0, 12, 0) }); lyricHeadingLeft.Children.Add(Label(AppStrings.Get("tv.music.lyrics.title"), 26, Res("TvTextBrush"), FontWeights.SemiBold)); lyricHeading.Children.Add(lyricHeadingLeft);
-        var lyricSync = Label(AppStrings.Get("tv.music.lyrics.auto"), 15, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); lyricSync.HorizontalAlignment = HorizontalAlignment.Right; lyricSync.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(lyricSync, 1); lyricHeading.Children.Add(lyricSync); lyricGrid.Children.Add(lyricHeading);
         _npLyricsList = new StackPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
-        _npLyricsScroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), CanContentScroll = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = _npLyricsList }; Grid.SetRow(_npLyricsScroll, 1); lyricGrid.Children.Add(_npLyricsScroll);
-        var lyricFade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0, 0, 0), 0)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0, 0, 0), 0.075)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0, 0, 0), 0.925)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0, 0, 0), 1)); _npLyricsScroll.OpacityMask = lyricFade;
-        _npLyricsPanel.Child = lyricGrid; Grid.SetColumn(_npLyricsPanel, 1); hero.Children.Add(_npLyricsPanel); Grid.SetRow(hero, 0); _npChrome.Children.Add(hero);
+        _npLyricsScroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), CanContentScroll = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch, Content = _npLyricsList };
+        var lyricFade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0, 0, 0), 0)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0, 0, 0), 0.07)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0, 0, 0), 0.9)); lyricFade.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0, 0, 0), 1)); _npLyricsScroll.OpacityMask = lyricFade;
+        _npLyricsPanel.Child = _npLyricsScroll; Grid.SetRow(_npLyricsPanel, 1); _npChrome.Children.Add(_npLyricsPanel);
         var seekGrid = new Grid { Margin = new Thickness(0, 4, 0, 0) }; seekGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); seekGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _npProgress = new ProgressBar { Style = TvTheme.Style(this, "TvProgressBar"), Height = 10, Minimum = 0, Maximum = 1000, Value = 0 }; seekGrid.Children.Add(_npProgress);
         var times = new Grid { Margin = new Thickness(0, 10, 0, 0) }; _npPosition = Label("00:00", 19, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npDuration = Label("00:00", 19, Res("TvTextSecondaryBrush")); _npDuration.HorizontalAlignment = HorizontalAlignment.Right; times.Children.Add(_npPosition); times.Children.Add(_npDuration); Grid.SetRow(times, 1); seekGrid.Children.Add(times);
-        _npSeek = new Button { Content = seekGrid, Style = TvTheme.Style(this, "TvRowButton"), Height = 92, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 18, 0, 0), FocusVisualStyle = null }; SetName(_npSeek, AppStrings.Get("tv.music.control.seek")); Grid.SetRow(_npSeek, 1); _npChrome.Children.Add(_npSeek);
+        _npSeek = new Button { Content = seekGrid, Style = TvTheme.Style(this, "TvRowButton"), Height = 92, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 18, 0, 0), FocusVisualStyle = null }; SetName(_npSeek, AppStrings.Get("tv.music.control.seek")); Grid.SetRow(_npSeek, 2); _npChrome.Children.Add(_npSeek);
 
         // The primary button's focused halo needs about 12 px on either side. Keep enough gutter for it
         // to grow into, not over, its neighbours while the whole row still fits the Now Playing column.
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         _npPrevious = HeroButton(AppStrings.Get("tv.music.control.previous"), AppStrings.Get("tv.music.control.previous"), "TvChipButton", 104, 50, 17, new Thickness(0, 0, 14, 0));
-        _npPlayPause = HeroButton(AppStrings.Get("tv.music.control.pause"), AppStrings.Get("tv.music.control.playPause"), "TvPrimaryButton", 164, 60, 21, new Thickness(0, 0, 14, 0));
-        _npNext = HeroButton(AppStrings.Get("tv.music.control.next"), AppStrings.Get("tv.music.control.next"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 12, 0));
+        _npPlayPause = HeroButton(AppStrings.Get("tv.music.control.pause"), AppStrings.Get("tv.music.control.pause"), "TvPrimaryButton", 156, 58, 20, new Thickness(0, 0, 16, 0));
+        _npNext = HeroButton(AppStrings.Get("tv.music.control.next"), AppStrings.Get("tv.music.control.next"), "TvChipButton", 104, 50, 17, new Thickness(0, 0, 12, 0));
         _npQueue = HeroButton(AppStrings.Get("tv.music.control.queue"), AppStrings.Get("tv.music.control.queue"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 12, 0));
-        _npMode = HeroButton(ModeLabel("playCycle"), AppStrings.Get("tv.music.control.mode"), "TvChipButton", 152, 50, 17, new Thickness(0, 0, 12, 0));
-        _npLike = HeroButton(AppStrings.Get("tv.music.control.like"), AppStrings.Get("tv.music.control.like"), "TvChipButton", 120, 50, 17, new Thickness(0, 0, 12, 0));
-        _npVolumeDown = HeroButton(AppStrings.Get("tv.music.control.volumeDown"), AppStrings.Get("tv.music.control.volumeDown"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 12, 0));
-        _npVolumeReadout = Label("—", 17, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npVolumeReadout.Width = 68; _npVolumeReadout.TextAlignment = TextAlignment.Center; _npVolumeReadout.VerticalAlignment = VerticalAlignment.Center; _npVolumeReadout.ToolTip = AppStrings.Get("tv.music.volume.hint");
-        _npVolumeUp = HeroButton(AppStrings.Get("tv.music.control.volumeUp"), AppStrings.Get("tv.music.control.volumeUp"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 0, 0));
+        _npMode = HeroButton(ModeLabel("playCycle"), AppStrings.Get("tv.music.control.mode"), "TvChipButton", 144, 50, 17, new Thickness(0, 0, 10, 0));
+        _npLike = HeroButton(AppStrings.Get("tv.music.control.like"), AppStrings.Get("tv.music.control.like"), "TvChipButton", 112, 50, 17, new Thickness(0, 0, 10, 0));
+        _npVolumeDown = HeroButton(AppStrings.Get("tv.music.control.volumeDown"), AppStrings.Get("tv.music.control.volumeDown"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 10, 0));
+        _npVolumeReadout = Label("—", 17, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npVolumeReadout.Width = 64; _npVolumeReadout.TextAlignment = TextAlignment.Center; _npVolumeReadout.VerticalAlignment = VerticalAlignment.Center; _npVolumeReadout.ToolTip = AppStrings.Get("tv.music.volume.hint");
+        _npVolumeUp = HeroButton(AppStrings.Get("tv.music.control.volumeUp"), AppStrings.Get("tv.music.control.volumeUp"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 0, 0));
         _npPrevious.Click += async (_, _) => await _shell.SkipMusicAsync(-1); _npNext.Click += async (_, _) => await _shell.SkipMusicAsync(1); _npPlayPause.Click += (_, _) => _shell.ToggleMusicPlayback(); _npQueue.Click += (_, _) => _ = OpenQueueAsync();
         _npMode.Click += (_, _) => _ = CycleModeAsync(); _npLike.Click += (_, _) => _ = ToggleLikedAsync(); _npVolumeDown.Click += (_, _) => _ = AdjustVolumeAsync(-0.05); _npVolumeUp.Click += (_, _) => _ = AdjustVolumeAsync(0.05);
         _npVolumeDown.ToolTip = AppStrings.Get("tv.music.volume.hint"); _npVolumeUp.ToolTip = AppStrings.Get("tv.music.volume.hint");
-        controls.Children.Add(_npPrevious); controls.Children.Add(_npPlayPause); controls.Children.Add(_npNext); controls.Children.Add(_npQueue); controls.Children.Add(_npMode); controls.Children.Add(_npLike); controls.Children.Add(_npVolumeDown); controls.Children.Add(_npVolumeReadout); controls.Children.Add(_npVolumeUp); Grid.SetRow(controls, 2); _npChrome.Children.Add(controls);
-        _npHint = Label(AppStrings.Get("tv.music.now.hint"), 16, Res("TvTextMutedBrush")); _npHint.Margin = new Thickness(2, 14, 0, 0); _npHint.TextTrimming = TextTrimming.None; Grid.SetRow(_npHint, 3); _npChrome.Children.Add(_npHint);
+        controls.Children.Add(_npPrevious); controls.Children.Add(_npPlayPause); controls.Children.Add(_npNext); controls.Children.Add(_npQueue); controls.Children.Add(_npMode); controls.Children.Add(_npLike); controls.Children.Add(_npVolumeDown); controls.Children.Add(_npVolumeReadout); controls.Children.Add(_npVolumeUp); Grid.SetRow(controls, 3); _npChrome.Children.Add(controls);
+        _npHint = Label(AppStrings.Get("tv.music.now.hint"), 16, Res("TvTextMutedBrush")); _npHint.Margin = new Thickness(2, 14, 0, 0); _npHint.TextTrimming = TextTrimming.None; Grid.SetRow(_npHint, 4); _npChrome.Children.Add(_npHint);
 
         _npDrawer = new Border { Width = 740, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, Background = new SolidColorBrush(Color.FromArgb(0xF7, 0x15, 0x15, 0x1B)), BorderBrush = Res("TvBorderBrush"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18, 0, 0, 18), Padding = new Thickness(34, 34, 26, 26), Visibility = Visibility.Collapsed, Effect = new DropShadowEffect { BlurRadius = 46, ShadowDepth = 0, Opacity = 0.7 } };
         var drawerGrid = new Grid(); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); drawerGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); _npDrawerTitle = Label(AppStrings.Get("tv.music.queue.title"), 32, Res("TvTextBrush"), FontWeights.SemiBold); drawerGrid.Children.Add(_npDrawerTitle);
         _npDrawerSubtitle = Label(string.Empty, 17, Res("TvTextSecondaryBrush")); _npDrawerSubtitle.Margin = new Thickness(0, 7, 0, 0); Grid.SetRow(_npDrawerSubtitle, 1); drawerGrid.Children.Add(_npDrawerSubtitle);
         _npDrawerScroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = _npDrawerList, Margin = new Thickness(0, 18, 0, 0) }; Grid.SetRow(_npDrawerScroll, 2); drawerGrid.Children.Add(_npDrawerScroll); _npDrawer.Child = drawerGrid; _nowPlayingRoot.Children.Add(_npDrawer);
-
     }
-
     private void UpdateNowPlayingHint()
     {
         if (_npHint is null) return; _npHint.Text = AppStrings.Get(_view == MusicView.NowPlaying && ActiveZone?.Id == "npSeek" ? "tv.music.seek.hint" : "tv.music.now.hint");
@@ -1016,18 +1037,19 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         if (_lyricLoading || _lyricError || _lyrics is null || _lyrics.Lines.Count == 0)
         {
             var message = _lyricLoading ? AppStrings.Get("tv.music.lyrics.loading") : _lyricError ? AppStrings.Get("tv.music.lyrics.unavailable") : AppStrings.Get("tv.music.lyrics.empty");
-            _npLyricsList.Children.Add(new Border { Padding = new Thickness(16, 34, 16, 0), Child = Label(message, 23, Res("TvTextSecondaryBrush"), wrap: true) }); return;
+            _npLyricsList.Children.Add(new Border { Padding = new Thickness(2, 54, 0, 0), Child = Label(message, 24, Res("TvTextSecondaryBrush"), wrap: true) }); return;
         }
         _npLyricsList.Children.Add(new Border { Height = LyricTopBreathingRoom, IsHitTestVisible = false });
         foreach (var line in _lyrics.Lines)
         {
-            var main = new TextBlock { Text = line.Text, FontSize = 23, FontWeight = FontWeights.Normal, Foreground = Res("TvTextSecondaryBrush"), TextWrapping = TextWrapping.Wrap, LineHeight = 34 };
+            var main = new TextBlock { Text = line.Text, FontSize = 26, FontWeight = FontWeights.Normal, Foreground = Res("TvTextSecondaryBrush"), TextWrapping = TextWrapping.Wrap, LineHeight = 39 };
             var content = new StackPanel(); content.Children.Add(main); TextBlock? translation = null;
             if (!string.IsNullOrWhiteSpace(line.Translation))
             {
-                translation = new TextBlock { Text = line.Translation, FontSize = 17, Foreground = Res("TvTextMutedBrush"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0), LineHeight = 27 }; content.Children.Add(translation);
+                translation = new TextBlock { Text = line.Translation, FontSize = 19, Foreground = Res("TvTextMutedBrush"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), LineHeight = 29 }; content.Children.Add(translation);
             }
-            var row = new Border { Child = content, Background = Brushes.Transparent, CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 9, 10, 9) }; _npLyricsList.Children.Add(row); _lyricViews.Add((line, row, main, translation));
+            // A lyric row is only text. There is deliberately no selection chip, card, or painted row background.
+            var row = new Border { Child = content, Background = Brushes.Transparent, CornerRadius = new CornerRadius(0), Padding = new Thickness(2, 12, 0, 12), Opacity = 0.16 }; _npLyricsList.Children.Add(row); _lyricViews.Add((line, row, main, translation));
         }
         _npLyricsList.Children.Add(new Border { Height = LyricTopBreathingRoom, IsHitTestVisible = false });
         UpdateInlineLyrics(EffectiveNowPlayingPosition(_bridge.Snapshot));
@@ -1043,11 +1065,14 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private void UpdateFullLyricsHighlight(int index)
     {
         if (index < 0 || index >= _lyricViews.Count) return; var changed = _activeLyricIndex != index; _activeLyricIndex = index;
-        var activeBackground = Res("TvAccentSoftBrush");
         for (var i = 0; i < _lyricViews.Count; i++)
         {
-            var active = i == index; var view = _lyricViews[i]; view.Row.Background = active ? activeBackground : Brushes.Transparent; view.Main.Foreground = Res(active ? "TvAccentBrush" : "TvTextSecondaryBrush"); view.Main.FontSize = active ? 29 : 23; view.Main.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal; view.Main.LineHeight = active ? 42 : 34;
-            if (view.Translation is not null) { view.Translation.Foreground = Res(active ? "TvTextBrush" : "TvTextMutedBrush"); view.Translation.FontSize = active ? 19 : 17; view.Translation.LineHeight = active ? 29 : 27; }
+            var active = i == index; var view = _lyricViews[i];
+            // Keep the poem on the same surface at every beat. Distance dims neighbouring lines continuously;
+            // only size, weight and a white foreground move to the current line. Never draw a selection card.
+            view.Row.Opacity = active ? 1d : Math.Max(0.16, Math.Pow(0.76, Math.Abs(i - index))); view.Row.Background = Brushes.Transparent;
+            view.Main.Foreground = Res(active ? "TvTextBrush" : "TvTextSecondaryBrush"); view.Main.FontSize = active ? 33 : 26; view.Main.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal; view.Main.LineHeight = active ? 50 : 39;
+            if (view.Translation is not null) { view.Translation.Foreground = Res(active ? "TvTextBrush" : "TvTextMutedBrush"); view.Translation.FontSize = active ? 21 : 19; view.Translation.LineHeight = active ? 32 : 29; }
         }
         if (changed && _view == MusicView.NowPlaying) _ = Dispatcher.BeginInvoke(new Action(() => ScrollLyricIntoView(index)), DispatcherPriority.Loaded);
     }
@@ -1057,7 +1082,8 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         try
         {
             var top = _lyricViews[index].Row.TranslatePoint(new Point(0, 0), _npLyricsList).Y; var viewport = _npLyricsScroll.ViewportHeight; if (viewport <= 0) return;
-            var anchor = Math.Clamp(viewport * 0.34, 150, 230); var target = Math.Max(0, top - anchor); _lyricScrollTarget = target;
+            // Reading stays on the lower half of the open column, with room for what is being sung next.
+            var anchor = Math.Clamp(viewport * 0.46, 210, LyricViewportFocus); var target = Math.Max(0, top - anchor); _lyricScrollTarget = target;
             var from = _npLyricsScroll.VerticalOffset; BeginAnimation(LyricScrollOffsetProperty, null); SetCurrentValue(LyricScrollOffsetProperty, from);
             BeginAnimation(LyricScrollOffsetProperty, new DoubleAnimation(from, target, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
