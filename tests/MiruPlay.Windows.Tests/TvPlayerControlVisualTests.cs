@@ -1,0 +1,180 @@
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using MiruPlay.Windows.Tv;
+
+namespace MiruPlay.Windows.Tests;
+
+/// <summary>
+/// Regression coverage for the TV music player chrome. Focus animation is a
+/// render transform, so it must fit inside the gutters reserved by the real row.
+/// </summary>
+[Collection("WpfUi")]
+public sealed class TvPlayerControlVisualTests
+{
+    [Fact]
+    public void DisabledPlayerButtonsAreVisiblyDistinctFromEnabledOnes()
+    {
+        RunOnSta(() =>
+        {
+            WpfTestHost.EnsureStarted();
+            var root = new Border();
+            TvTheme.Apply(root);
+            var accent = ((SolidColorBrush)TvTheme.Resource(root, "TvAccentBrush")).Color;
+            var surface = ((SolidColorBrush)TvTheme.Resource(root, "TvSurfaceAltBrush")).Color;
+
+            var chip = Mount(root, "TvChipButton", enabled: true);
+            var disabledChip = Mount(root, "TvChipButton", enabled: false);
+            Assert.Equal(1d, chip.Opacity);
+            Assert.True(disabledChip.Opacity <= 0.45, $"Disabled chip opacity {disabledChip.Opacity} is too close to enabled");
+            Assert.Equal(0d, Named<Border>(disabledChip, "Ring").Opacity);
+            Assert.Equal(surface, BrushColor(Named<Border>(chip, "Bg")));
+            Assert.Equal(surface, BrushColor(Named<Border>(disabledChip, "Bg")));
+
+            // "Active but unavailable" (for example the fixed mode in private roam) must not look enabled.
+            var activeChip = Mount(root, "TvChipButton", enabled: true, tag: "active");
+            var disabledActiveChip = Mount(root, "TvChipButton", enabled: false, tag: "active");
+            Assert.Equal(BrushColor(Named<Border>(activeChip, "Bg")), BrushColor(Named<Border>(disabledActiveChip, "Bg")));
+            Assert.Equal(1d, activeChip.Opacity);
+            Assert.True(disabledActiveChip.Opacity <= 0.45, $"Disabled active chip opacity {disabledActiveChip.Opacity} is too close to enabled");
+
+            var primary = Mount(root, "TvPrimaryButton", enabled: true);
+            var disabledPrimary = Mount(root, "TvPrimaryButton", enabled: false);
+            Assert.Equal(accent, BrushColor(Named<Border>(primary, "Bg")));
+            Assert.Equal(surface, BrushColor(Named<Border>(disabledPrimary, "Bg")));
+            Assert.True(disabledPrimary.Opacity < primary.Opacity);
+            Assert.Equal(0d, Named<Border>(disabledPrimary, "Ring").Opacity);
+        });
+    }
+
+    [Fact]
+    public void NowPlayingFocusHalosFitInsideReservedGuttersWithoutIntersectingNeighbours()
+    {
+        RunOnSta(() =>
+        {
+            WpfTestHost.EnsureStarted();
+            var directory = Path.Combine(Path.GetTempPath(), "miruplay-player-layout-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var settingsPath = Path.Combine(directory, "settings.json");
+            File.WriteAllText(settingsPath, """{"MediaSourceSchemaVersion":1,"MediaSources":[]}""");
+            var context = new TvAppContext(settingsPath, Path.Combine(directory, "state.db"));
+            var shell = new TvShellWindow(new TvShellOptions { Context = context, LoadLibrary = false, EnableMusicBridge = true });
+            try
+            {
+                shell.InitializeForSmokeTest();
+                Pump();
+                shell.SimulateAction(TvInputAction.Left);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Select);
+                Pump();
+                var music = Assert.IsType<TvMusicScreen>(shell.CurrentScreen);
+                var buttons = music.NowPlayingButtonsForTest;
+                Assert.Equal(9, buttons.Count);
+
+                // Each button owns its layout slot. A focused template scales its
+                // background and adds the ring outside that background, so the
+                // visible extent can be wider than Width without changing layout.
+                var slots = new List<(double Left, double Right, double FocusOverflow, string Label)>();
+                var cursor = 0d;
+                foreach (var button in buttons)
+                {
+                    Assert.True(double.IsFinite(button.Width) && button.Width > 0, $"Missing width for {button} ");
+                    button.ApplyTemplate();
+                    var ring = Named<Border>(button, "Ring");
+                    var scale = FocusScale(button);
+                    Assert.True(scale > 1, $"Missing focus scale for {button} ");
+                    var ringOverflow = Math.Max(0, -ring.Margin.Left);
+                    var focusedWidth = (button.Width + 2 * ringOverflow) * scale;
+                    var overflow = (focusedWidth - button.Width) / 2;
+                    var left = cursor + button.Margin.Left;
+                    var right = left + button.Width;
+                    slots.Add((left, right, overflow, button.Content?.ToString() ?? button.Name));
+                    cursor = right + button.Margin.Right;
+                }
+
+                // The 1080p Now Playing column provides 1280 px for this row.
+                Assert.True(cursor <= 1280, $"Now Playing controls need {cursor} px, exceeding the 1280 px column");
+                for (var i = 1; i < slots.Count; i++)
+                {
+                    var left = slots[i - 1];
+                    var right = slots[i];
+                    var gap = right.Left - left.Right;
+                    Assert.True(gap > left.FocusOverflow + 0.5, $"{left.Label} focus halo crosses the {gap:F1} px gutter by {left.FocusOverflow - gap:F1} px");
+                    Assert.True(gap > right.FocusOverflow + 0.5, $"{right.Label} focus halo crosses the {gap:F1} px gutter by {right.FocusOverflow - gap:F1} px");
+                }
+
+                // The two buttons flanking Play previously collided with its larger halo.
+                var play = slots[1];
+                var beforePlay = play.Left - slots[0].Right;
+                var afterPlay = slots[2].Left - play.Right;
+                Assert.True(beforePlay >= 14, $"Previous-to-Play gutter is only {beforePlay} px");
+                Assert.True(afterPlay >= 14, $"Play-to-Next gutter is only {afterPlay} px");
+            }
+            finally
+            {
+                shell.Dispose();
+                Pump();
+                try { Directory.Delete(directory, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        });
+    }
+
+    [Fact]
+    public void MusicNowPlayingHasNoAmbientAutoHideTimer()
+    {
+        var instanceFields = typeof(TvMusicScreen).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        Assert.DoesNotContain(instanceFields, field => field.Name.Contains("ambient", StringComparison.OrdinalIgnoreCase));
+        var timers = instanceFields.Where(field => typeof(DispatcherTimer).IsAssignableFrom(field.FieldType)).Select(field => field.Name).ToArray();
+        Assert.Equal(["_progressTimer"], timers);
+    }
+
+    private static Button Mount(Border root, string style, bool enabled, string? tag = null)
+    {
+        var button = new Button { Width = 180, Height = 56, Style = TvTheme.Style(root, style), IsEnabled = enabled, Tag = tag };
+        root.Child = button;
+        root.Measure(new Size(1920, 1080));
+        root.Arrange(new Rect(0, 0, 1920, 1080));
+        root.UpdateLayout();
+        button.ApplyTemplate();
+        return button;
+    }
+
+    private static T Named<T>(Button button, string name) where T : class
+    {
+        return Assert.IsType<T>(button.Template.FindName(name, button));
+    }
+
+    private static Color BrushColor(Border border) => Assert.IsType<SolidColorBrush>(border.Background).Color;
+
+    private static double FocusScale(Button button)
+    {
+        var template = Assert.IsType<ControlTemplate>(button.Template);
+        var trigger = Assert.Single(template.Triggers.OfType<Trigger>(), item => item.Property == UIElement.IsKeyboardFocusedProperty && Equals(item.Value, true));
+        var storyboard = Assert.Single(trigger.EnterActions.OfType<BeginStoryboard>()).Storyboard;
+        var animations = storyboard.Children.OfType<DoubleAnimation>().Where(item => Storyboard.GetTargetName(item) == "Scale").ToArray();
+        Assert.Equal(2, animations.Length);
+        Assert.Equal(animations[0].To, animations[1].To);
+        return Assert.IsType<double>(animations[0].To);
+    }
+
+    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+
+    private static void RunOnSta(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try { action(); }
+            catch (Exception error) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "TV player visual test timed out");
+        Assert.Null(failure);
+    }
+}

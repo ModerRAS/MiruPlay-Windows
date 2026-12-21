@@ -149,7 +149,10 @@
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource TvSurfaceAltBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource TvTextMutedBrush}" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="0" />
+                            <Setter Property="Opacity" Value="0.72" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -202,6 +205,7 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -229,7 +233,7 @@
                                 BorderBrush="{StaticResource TvBorderBrush}" BorderThickness="1" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                           HorizontalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-4" CornerRadius="27" BorderThickness="3"
+                        <Border x:Name="Ring" Margin="-3" CornerRadius="27" BorderThickness="3"
                                 BorderBrush="{StaticResource TvAccentBrush}" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -241,8 +245,8 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.12" />
-                                        <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.12" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -256,6 +260,10 @@
                             </Trigger.ExitActions>
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{StaticResource TvTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
