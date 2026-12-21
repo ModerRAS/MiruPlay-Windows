@@ -6,7 +6,7 @@ const core = require('../main.js');
 
 test('protocol and verified exports are stable', () => {
   assert.equal(core.PROTOCOL, 1);
-  assert.equal(core.VERSION, '0.2.0');
+  assert.equal(core.VERSION, '0.3.0');
   assert.equal(core.VERIFIED_APP, '3.1.41.205564');
   assert.deepEqual({ ...core.VERIFIED_EXPORTS }, { search: 'Y', daily: 'hi', playlists: 'jh', playlistDetail: 'mi', songDetail: 'ji' });
 });
@@ -108,6 +108,22 @@ test('reads authoritative like and app volume without fabricating availability',
   const unknown = core.makeSnapshot(state, new Map(), 2, null, 200);
   assert.equal(unknown.liked, null);
   assert.equal(unknown.volume, null);
+});
+
+test('projects private roam as a playable mode with real FM history boundaries', () => {
+  const state = { playing: { playingState: 2, playId: 'fm-2', playingMode: 'playFm', curTrack: { id: 'fm-track', name: 'Roam Song', artists: [{ id: '1', name: 'Artist' }] }, curPlaying: { resourceId: 'fm-track' } }, playingList: { curPlayingList: [{ id: 'fm-track', resourceId: 'fm-track' }] }, fmPlaying: { privateFm: { currentIndex: 0, fmTracks: [{ id: 'fm-track' }, { id: 'next' }, { id: 'later' }] } } };
+  const progress = new Map([['fm-2', { playId: 'fm-2', positionMs: 4200, sampledAt: 900 }]]);
+  const start = core.makeSnapshot(state, progress, 3, { id: 'stale', title: 'Stale' }, 1000);
+  assert.equal(start.mode, 'playFm');
+  assert.equal(start.phase, 'playing');
+  assert.deepEqual(start.queue, { index: 0, total: 3, canGoNext: true, canGoPrevious: false });
+  assert.deepEqual(start.context, { id: 'roam', title: '私人漫游' });
+  assert.deepEqual(start.progress, { positionMs: 4200, sampledAt: 900 });
+  state.fmPlaying.privateFm.currentIndex = 1; state.playing.playingState = 1;
+  const later = core.makeSnapshot(state, progress, 4, null, 1100);
+  assert.equal(later.phase, 'paused');
+  assert.deepEqual(later.queue, { index: 1, total: 3, canGoNext: true, canGoPrevious: true });
+  assert.equal(later.mode, 'playFm');
 });
 
 test('normalizes timed lyrics, paired translation, and pure-music placeholder', () => {

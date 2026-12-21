@@ -14,7 +14,7 @@ namespace MiruPlay.Windows.Tv;
 /// <summary>Ten-foot music experience. NetEase remains the playback engine; this screen only presents its authoritative state and sends user intent.</summary>
 public sealed class TvMusicScreen : TvScreenBase, IDisposable
 {
-    internal enum MusicView { Hub, Daily, Playlists, PlaylistDetail, Search, SearchResults, NowPlaying, Loading, Error }
+    internal enum MusicView { Hub, Daily, Liked, Playlists, PlaylistDetail, Search, SearchResults, NowPlaying, Loading, Error }
     private static readonly string[] KeyboardRows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
     private int _playlistColumns = 4;
     private string _hubSignature = string.Empty;
@@ -32,6 +32,24 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private MusicView _returnView = MusicView.Hub;
     private string? _returnFocusKey;
     private int _hubIndex;
+    private const int HubPlaylistPageSize = 24;
+    private string _hubFocusKey = "hub:0";
+    private NeteaseHome? _home;
+    private bool _homeLoading;
+    private Exception? _homeError;
+    private DateTime _homeAttemptAt = DateTime.MinValue;
+    private bool _createdExpanded;
+    private bool _subscribedExpanded;
+    private int _createdVisible = HubPlaylistPageSize;
+    private int _subscribedVisible = HubPlaylistPageSize;
+    private List<NeteaseTrack> _likedTracks = [];
+    private int _likedTotal;
+    private int _likedNextOffset;
+    private bool _likedHasMore;
+    private bool _likedLoadingMore;
+    private Button? _likedMoreButton;
+    private bool _playlistFromHub;
+    private string? _playlistReturnFocus;
     private int _playlistsIndex;
     private string _loadingText = string.Empty;
     private string _errorTitle = string.Empty;
@@ -147,7 +165,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     public event Action? PresentationChanged;
     internal bool IsNowPlaying => _view == MusicView.NowPlaying;
     internal void NotifyMediaControl() { if (_view == MusicView.NowPlaying) WakeAmbient(); }
-    internal void OpenNowPlaying() => OpenNowPlayingFrom(MusicView.Hub, $"hub:{_hubIndex}");
+    internal void OpenNowPlaying() => OpenNowPlayingFrom(MusicView.Hub, _hubFocusKey);
 
     public override TvScreenId Id => TvScreenId.Music;
     public override string HintText => _view switch
@@ -178,15 +196,16 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private void Bridge_ConnectionChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(new Action(() =>
     {
         if (_disposed) return; var now = _bridge.State; if (now == _lastBridgeState) return; _lastBridgeState = now;
-        if (_view == MusicView.Hub) ShowView(MusicView.Hub, $"hub:{_hubIndex}");
+        if (now != NeteaseBridgeConnectionState.Ready) { _home = null; _homeError = null; }
+        if (_view == MusicView.Hub) ShowView(MusicView.Hub, _hubFocusKey);
         if (_view == MusicView.NowPlaying) UpdateNowPlayingDisplay();
     }));
     private void Bridge_PlaybackChanged(object? sender, NeteasePlaybackSnapshot snapshot) => Dispatcher.BeginInvoke(new Action(() =>
     {
         if (_disposed) return;
         if (_view == MusicView.NowPlaying) UpdateNowPlayingDisplay();
-        else if (_view == MusicView.Hub && HubSignature(snapshot) != _hubSignature) ShowView(MusicView.Hub, $"hub:{_hubIndex}");
-        else if (_view is MusicView.Daily or MusicView.PlaylistDetail or MusicView.SearchResults && ListPlaybackSignature(snapshot) != _listPlaybackSignature)
+        else if (_view == MusicView.Hub && HubSignature(snapshot) != _hubSignature) ShowView(MusicView.Hub, _hubFocusKey);
+        else if (_view is MusicView.Daily or MusicView.Liked or MusicView.PlaylistDetail or MusicView.SearchResults && ListPlaybackSignature(snapshot) != _listPlaybackSignature)
         {
             var remembered = OnDeactivating();
             if (remembered is not null && RestoreFocus(remembered)) return;
@@ -206,6 +225,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         {
             MusicView.Hub => BuildHub(),
             MusicView.Daily => BuildTrackListView("daily", AppStrings.Get("tv.music.daily.title"), _daily is null ? string.Empty : AppStrings.Get("tv.music.daily.count", _daily.Total), _daily?.Tracks ?? [], HandleDailyClicked),
+            MusicView.Liked => BuildLikedView(),
             MusicView.Playlists => BuildPlaylistsView(),
             MusicView.PlaylistDetail => BuildPlaylistDetailView(),
             MusicView.Search => BuildSearchView(),
@@ -216,6 +236,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
             _ => BuildHub(),
         };
         if (view == MusicView.NowPlaying) { StartNowPlayingTimers(); UpdateNowPlayingDisplay(); }
+        if (view == MusicView.Hub) _ = EnsureHomeAsync();
         if (!string.IsNullOrEmpty(restoreFocus) && RestoreFocus(restoreFocus)) { PresentationChanged?.Invoke(); return; }
         FocusInitial();
         PresentationChanged?.Invoke();
@@ -229,7 +250,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     {
         base.OnActivated(focusKey);
         if (_view == MusicView.NowPlaying) { StartNowPlayingTimers(); UpdateNowPlayingDisplay(); }
-        else if (_view == MusicView.Hub && _lastBridgeState != _bridge.State) { _lastBridgeState = _bridge.State; ShowView(MusicView.Hub, $"hub:{_hubIndex}"); }
+        else if (_view == MusicView.Hub && _lastBridgeState != _bridge.State) { _lastBridgeState = _bridge.State; ShowView(MusicView.Hub, _hubFocusKey); }
     }
     public override string? OnDeactivating() { StopNowPlayingTimers(); return base.OnDeactivating(); }
     private void StopNowPlayingTimers() { _progressTimer.Stop(); _ambientTimer.Stop(); }
@@ -271,8 +292,9 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     }
 
     private static string SupportedMode(string? mode) => mode is "playCycle" or "playOneCycle" or "playRandom" or "playOrder" ? mode! : string.Empty;
+    private static bool IsPrivateRoamMode(string? mode) => string.Equals(mode, "playFm", StringComparison.Ordinal);
     private static string NextMode(string mode) => mode switch { "playCycle" => "playOneCycle", "playOneCycle" => "playRandom", "playRandom" => "playOrder", "playOrder" => "playCycle", _ => "playCycle" };
-    private static string ModeLabel(string? mode) => AppStrings.Get(SupportedMode(mode) switch { "playCycle" => "tv.music.mode.playCycle", "playOneCycle" => "tv.music.mode.playOneCycle", "playRandom" => "tv.music.mode.playRandom", "playOrder" => "tv.music.mode.playOrder", _ => "tv.music.mode.unsupported" });
+    private static string ModeLabel(string? mode) => IsPrivateRoamMode(mode) ? AppStrings.Get("tv.music.mode.roam") : AppStrings.Get(SupportedMode(mode) switch { "playCycle" => "tv.music.mode.playCycle", "playOneCycle" => "tv.music.mode.playOneCycle", "playRandom" => "tv.music.mode.playRandom", "playOrder" => "tv.music.mode.playOrder", _ => "tv.music.mode.unsupported" });
     private static string FormatPercent(double value) => Math.Round(Math.Clamp(value, 0, 1) * 100).ToString("0", CultureInfo.InvariantCulture) + "%";
     private bool IsCurrentTrack(NeteaseTrack track) { var s = _bridge.Snapshot; return s?.Track?.Id == track.Id && s.Phase != "idle"; }
 
@@ -317,10 +339,212 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         var root = new Grid { Background = Res("TvBackgroundBrush") }; root.Children.Add(stack); return root;
     }
     private void GoBackFromState() { _generation++; ShowView(_returnView, _returnFocusKey); }
-    private void GoBackToHub(int? item = null) { _generation++; var index = item ?? _hubIndex; _hubIndex = index; ShowView(MusicView.Hub, $"hub:{index}"); }
+    private void GoBackToHub() { _generation++; ShowView(MusicView.Hub, _hubFocusKey); }
 
     // ---------------- Music hub ----------------
+    // ---------------- Music hub dashboard ----------------
+    private async Task EnsureHomeAsync(bool force = false)
+    {
+        if (_disposed || _homeLoading || _bridge.State != NeteaseBridgeConnectionState.Ready) return;
+        if (!force && _home is not null) return;
+        if (!force && _homeError is not null && DateTime.UtcNow - _homeAttemptAt < TimeSpan.FromSeconds(5)) return;
+        _homeLoading = true; if (force) _homeError = null; _homeAttemptAt = DateTime.UtcNow;
+        try
+        {
+            var loaded = await _bridge.GetHomeAsync(); if (_disposed || _bridge.State != NeteaseBridgeConnectionState.Ready) return;
+            _home = loaded; _homeError = null;
+            if (_daily is null) { try { var daily = await _bridge.GetDailyAsync(); if (!_disposed && _bridge.State == NeteaseBridgeConnectionState.Ready) _daily = daily; } catch (Exception dailyError) when (dailyError is NeteaseBridgeException or InvalidOperationException) { } }
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (!_disposed) _homeError = error; }
+        catch (OperationCanceledException) { }
+        finally { _homeLoading = false; }
+        if (!_disposed && _view == MusicView.Hub)
+        {
+            var key = _homeError is not null ? "hubRetry:0" : (ActiveZone is { } active ? $"{active.Id}:{ActiveIndex}" : _hubFocusKey);
+            ShowView(MusicView.Hub, key);
+        }
+    }
+    private void RetryHome() { _homeError = null; _homeAttemptAt = DateTime.MinValue; _ = EnsureHomeAsync(true); ShowView(MusicView.Hub, _hubFocusKey); }
+    private static LinearGradientBrush HubGradient(Color from, Color to)
+    {
+        var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        brush.GradientStops.Add(new GradientStop(from, 0)); brush.GradientStops.Add(new GradientStop(to, 1)); brush.Freeze(); return brush;
+    }
+    private static TextBlock HubGlyph(string glyph, double size, Brush foreground)
+    {
+        var privateUse = glyph.Length > 0 && glyph[0] >= '\uE000' && glyph[0] <= '\uF8FF';
+        return new TextBlock { Text = glyph, FontSize = size, Foreground = foreground, FontFamily = new FontFamily(privateUse ? "Segoe MDL2 Assets" : "Segoe UI Symbol"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    }
+    private TextBlock HubLabel(string key, double top = 16) => new() { Text = AppStrings.Get(key), FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush"), Margin = new Thickness(8, top, 0, 8) };
+    private Button HubDiscoveryCard(string glyph, string title, string subtitle, Brush tile, string? artwork, string accessible, Action click)
+    {
+        var content = new Grid { VerticalAlignment = VerticalAlignment.Center };
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(132) }); content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var artHost = new Grid { Width = 120, Height = 120 }; var glyphBlock = HubGlyph(glyph, 54, Brushes.White); artHost.Children.Add(glyphBlock);
+        if (!string.IsNullOrWhiteSpace(artwork)) { var image = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality); artHost.Children.Add(image); _ = LoadArtworkAsync(image, glyphBlock, artwork); }
+        var art = new Border { Width = 120, Height = 120, CornerRadius = new CornerRadius(26), Background = tile, ClipToBounds = true, Child = artHost }; content.Children.Add(art);
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 12, 0) }; text.Children.Add(new TextBlock { Text = title, FontSize = 27, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush"), TextTrimming = TextTrimming.CharacterEllipsis }); text.Children.Add(new TextBlock { Text = subtitle, FontSize = 17, Foreground = Res("TvTextSecondaryBrush"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) }); Grid.SetColumn(text, 1); content.Children.Add(text);
+        var arrow = new TextBlock { Text = "\uE76C", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 22, Foreground = Res("TvTextMutedBrush"), VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(arrow, 2); content.Children.Add(arrow);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 164, Margin = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = content, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, accessible); return button;
+    }
+    private Button HubPlaylistCard(NeteasePlaylist playlist, bool subscribed, Action click)
+    {
+        var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        var artHost = new Grid { Width = 144, Height = 144 }; var glyph = HubGlyph("\uE8D6", 44, Res("TvTextMutedBrush")); artHost.Children.Add(glyph);
+        var image = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality); artHost.Children.Add(image); var art = new Border { Width = 144, Height = 144, CornerRadius = new CornerRadius(18), Background = Res("TvSurfaceAltBrush"), ClipToBounds = true, Child = artHost, HorizontalAlignment = HorizontalAlignment.Center }; panel.Children.Add(art);
+        var title = new TextBlock { Text = playlist.Name, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush"), TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 288, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) }; panel.Children.Add(title);
+        var meta = subscribed && !string.IsNullOrWhiteSpace(playlist.Creator) ? AppStrings.Get("tv.music.hub.playlistMeta", playlist.Creator, playlist.TrackCount) : (playlist.TrackCount > 0 ? AppStrings.Get("tv.music.hub.trackCount", playlist.TrackCount) : string.Empty);
+        var sub = new TextBlock { Text = meta, FontSize = 15, Foreground = Res("TvTextSecondaryBrush"), TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 288, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 5, 0, 0) }; panel.Children.Add(sub);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 236, Margin = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center, Content = panel, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, AppStrings.Get("tv.music.playlist.accessible", playlist.Name, playlist.TrackCount)); _ = LoadArtworkAsync(image, glyph, playlist.CoverUrl); return button;
+    }
+    private Button HubSectionHeader(string glyph, string title, string subtitle, Brush tile, IReadOnlyList<NeteasePlaylist> previews, bool expanded, Action toggle, string accessible)
+    {
+        var grid = new Grid { VerticalAlignment = VerticalAlignment.Center }; grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(74) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(42) });
+        var icon = HubGlyph(glyph, 30, Brushes.White); var badge = new Border { Width = 60, Height = 60, CornerRadius = new CornerRadius(17), Background = tile, Child = icon }; grid.Children.Add(badge);
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 12, 0) }; text.Children.Add(new TextBlock { Text = title, FontSize = 25, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush") }); text.Children.Add(new TextBlock { Text = subtitle, FontSize = 16, Foreground = Res("TvTextSecondaryBrush"), Margin = new Thickness(0, 5, 0, 0) }); Grid.SetColumn(text, 1); grid.Children.Add(text);
+        var preview = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; foreach (var item in previews.Take(3)) { var host = new Grid { Width = 48, Height = 48 }; var note = HubGlyph("\uE8D6", 22, Res("TvTextMutedBrush")); host.Children.Add(note); var img = new Image { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.LowQuality); host.Children.Add(img); _ = LoadArtworkAsync(img, note, item.CoverUrl); preview.Children.Add(new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(10), Background = Res("TvSurfaceAltBrush"), ClipToBounds = true, Child = host, Margin = new Thickness(0, 0, 6, 0) }); } Grid.SetColumn(preview, 2); grid.Children.Add(preview);
+        var chevron = new TextBlock { Text = expanded ? "\uE70E" : "\uE70D", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 20, Foreground = Res("TvTextSecondaryBrush"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right }; Grid.SetColumn(chevron, 3); grid.Children.Add(chevron);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 88, Margin = new Thickness(6, 12, 6, 2), HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid, FocusVisualStyle = null }; button.Click += (_, _) => toggle(); SetName(button, accessible); return button;
+    }
+    private Button HubLikedCard(NeteaseHome home, Action click)
+    {
+        var content = new Grid { VerticalAlignment = VerticalAlignment.Center }; content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(102) }); content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var glyph = HubGlyph("♥", 38, Brushes.White); var heart = new Border { Width = 76, Height = 76, CornerRadius = new CornerRadius(22), Background = HubGradient(Color.FromRgb(244, 85, 125), Color.FromRgb(214, 56, 92)), Child = glyph }; content.Children.Add(heart);
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 12, 0) }; text.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.hub.liked.title"), FontSize = 25, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush") }); text.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.hub.likedMeta", home.LikedCount), FontSize = 17, Foreground = Res("TvTextSecondaryBrush"), Margin = new Thickness(0, 5, 0, 0) }); Grid.SetColumn(text, 1); content.Children.Add(text);
+        var arrow = new TextBlock { Text = "\uE76C", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 20, Foreground = Res("TvTextMutedBrush"), VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(arrow, 2); content.Children.Add(arrow);
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 108, Margin = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = content, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, AppStrings.Get("tv.music.hub.likedAccessible", home.LikedCount)); return button;
+    }
+    private Button HubMoreButton(string label, string accessible, Action click)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center }; content.Children.Add(new TextBlock { Text = label, FontSize = 19, Foreground = Res("TvTextBrush"), VerticalAlignment = VerticalAlignment.Center }); content.Children.Add(new TextBlock { Text = "\uE70D", FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 17, Foreground = Res("TvAccentBrush"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 64, Margin = new Thickness(6, 10, 6, 4), HorizontalContentAlignment = HorizontalAlignment.Center, Content = content, FocusVisualStyle = null }; button.Click += (_, _) => click(); SetName(button, accessible); return button;
+    }
+    private Button HubHomeRetry()
+    {
+        var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; content.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.hub.error.title"), FontSize = 23, FontWeight = FontWeights.SemiBold, Foreground = Res("TvTextBrush") }); content.Children.Add(new TextBlock { Text = AppStrings.Get("tv.music.hub.error.detail"), FontSize = 17, Foreground = Res("TvTextSecondaryBrush"), Margin = new Thickness(0, 5, 0, 0) });
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 92, Margin = new Thickness(6, 12, 6, 2), HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = content, FocusVisualStyle = null }; button.Click += (_, _) => RetryHome(); SetName(button, AppStrings.Get("tv.music.hub.error.title") + " · " + AppStrings.Get("tv.music.action.retry")); return button;
+    }
     private Grid BuildHub()
+    {
+        if (_bridge.State != NeteaseBridgeConnectionState.Ready) return BuildLegacyHub();
+        var snapshot = _bridge.Snapshot; _hubSignature = HubSignature(snapshot);
+        var body = new StackPanel { Margin = new Thickness(58, 2, 58, 42) };
+        var hasActive = snapshot is { Track: not null, Phase: not ("idle" or "") };
+        if (hasActive && snapshot!.Track is { } active)
+        {
+            var now = CreateHubNowPlaying(active, snapshot); var artParts = (Tuple<Image, TextBlock>)now.Tag; _ = LoadArtworkAsync(artParts.Item1, artParts.Item2, active.CoverUrl); now.Margin = new Thickness(6, 4, 6, 10);
+            RegisterZone(new TvZone("hubNow", TvZoneKind.Horizontal, [now], onFocusChanged: _ => _hubFocusKey = "hubNow:0")); body.Children.Add(now);
+        }
+        body.Children.Add(HubLabel("tv.music.hub.discover", 8));
+        var dailySubtitle = _daily is not null ? AppStrings.Get("tv.music.hub.dailyMeta", _daily.Total) : AppStrings.Get("tv.music.daily.subtitle");
+        var dailyCard = HubDiscoveryCard("\uE787", AppStrings.Get("tv.music.daily.title"), dailySubtitle, HubGradient(Color.FromRgb(250, 113, 72), Color.FromRgb(236, 64, 104)), null, AppStrings.Get("tv.music.daily.title"), OpenDaily);
+        var radarArtwork = PrimaryRadarPlaylist()?.CoverUrl;
+        var radarCard = HubDiscoveryCard("◎", AppStrings.Get("tv.music.hub.radar.title"), AppStrings.Get("tv.music.hub.radar.subtitle"), HubGradient(Color.FromRgb(58, 130, 246), Color.FromRgb(124, 90, 246)), radarArtwork, AppStrings.Get("tv.music.hub.radar.title"), OpenRadar);
+        var roamCard = HubDiscoveryCard("\uE8D6", AppStrings.Get("tv.music.hub.roam.title"), AppStrings.Get("tv.music.hub.roam.subtitle"), HubGradient(Color.FromRgb(109, 82, 229), Color.FromRgb(196, 85, 208)), null, AppStrings.Get("tv.music.hub.roam.title"), OpenPrivateRoam);
+        var searchCard = HubDiscoveryCard("\uE721", AppStrings.Get("tv.music.search.title"), AppStrings.Get("tv.music.hub.search.subtitle"), HubGradient(Color.FromRgb(34, 153, 170), Color.FromRgb(46, 112, 220)), null, AppStrings.Get("tv.music.search.title"), OpenSearch);
+        var discover = new Grid(); for (var column = 0; column < 4; column++) discover.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var discoveryCards = new List<FrameworkElement> { dailyCard, radarCard, roamCard, searchCard };
+        for (var index = 0; index < discoveryCards.Count; index++) { Grid.SetColumn(discoveryCards[index], index); discover.Children.Add(discoveryCards[index]); }
+        RegisterZone(new TvZone("hub", TvZoneKind.Horizontal, discoveryCards, onFocusChanged: i => { _hubIndex = i; _hubFocusKey = $"hub:{i}"; })); body.Children.Add(discover);
+        if (_home is null)
+        {
+            if (_homeError is not null)
+            {
+                var retry = HubHomeRetry(); RegisterZone(new TvZone("hubRetry", TvZoneKind.Horizontal, [retry], onFocusChanged: _ => _hubFocusKey = "hubRetry:0")); body.Children.Add(retry);
+            }
+            else
+            {
+                var loading = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 18, 0, 4) }; loading.Children.Add(new ProgressBar { Style = TvTheme.Style(this, "TvProgressBar"), IsIndeterminate = true, Width = 96, Height = 4, VerticalAlignment = VerticalAlignment.Center }); var note = Label(AppStrings.Get("tv.music.hub.loading"), 18, Res("TvTextSecondaryBrush")); note.Margin = new Thickness(14, 0, 0, 0); loading.Children.Add(note); body.Children.Add(loading);
+            }
+        }
+        else
+        {
+            var home = _home;
+            body.Children.Add(HubLabel("tv.music.hub.collections"));
+            var liked = HubLikedCard(home, OpenLiked); RegisterZone(new TvZone("hubLiked", TvZoneKind.Horizontal, [liked], onFocusChanged: _ => _hubFocusKey = "hubLiked:0")); body.Children.Add(liked);
+            AddHubPlaylistSection(body, home.CreatedPlaylists, created: true);
+            AddHubPlaylistSection(body, home.SubscribedPlaylists, created: false);
+        }
+        var privacy = Label(AppStrings.Get("tv.music.hub.privacy"), 16, Res("TvTextMutedBrush"), wrap: true); privacy.Margin = new Thickness(8, 18, 0, 0); body.Children.Add(privacy);
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), Padding = new Thickness(6, 0, 6, 0), Content = body };
+        return CreateFrame(AppStrings.Get("tv.music.nav"), AppStrings.Get("tv.music.hub.connected"), scroll);
+    }
+    private void AddHubPlaylistSection(StackPanel body, IReadOnlyList<NeteasePlaylist> playlists, bool created)
+    {
+        var expanded = created ? _createdExpanded : _subscribedExpanded; var prefix = created ? "hubCreated" : "hubSubscribed";
+        var title = AppStrings.Get(created ? "tv.music.hub.created.title" : "tv.music.hub.subscribed.title");
+        var state = expanded ? AppStrings.Get("tv.music.hub.expanded") : AppStrings.Get("tv.music.hub.collapsed");
+        var subtitle = AppStrings.Get("tv.music.hub.sectionMeta", playlists.Count, state);
+        var tile = created ? HubGradient(Color.FromRgb(32, 157, 151), Color.FromRgb(36, 116, 192)) : HubGradient(Color.FromRgb(230, 143, 48), Color.FromRgb(212, 92, 65));
+        var header = HubSectionHeader(created ? "＋" : "★", title, subtitle, tile, playlists, expanded, () => ToggleHubSection(created), AppStrings.Get(created ? "tv.music.hub.createdAccessible" : "tv.music.hub.subscribedAccessible", playlists.Count, state));
+        RegisterZone(new TvZone(prefix + "Header", TvZoneKind.Horizontal, [header], onFocusChanged: _ => _hubFocusKey = prefix + "Header:0")); body.Children.Add(header);
+        if (!expanded) return;
+        var visible = Math.Min(created ? _createdVisible : _subscribedVisible, playlists.Count);
+        if (visible > 0)
+        {
+            var grid = new Grid(); for (var column = 0; column < 4; column++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); for (var row = 0; row < (visible + 3) / 4; row++) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var items = new List<FrameworkElement>();
+            for (var index = 0; index < visible; index++)
+            {
+                var playlist = playlists[index]; var card = HubPlaylistCard(playlist, !created, () => OpenPlaylist(playlist, fromHub: true)); Grid.SetRow(card, index / 4); Grid.SetColumn(card, index % 4); grid.Children.Add(card); items.Add(card);
+            }
+            RegisterZone(new TvZone(prefix + "Grid", TvZoneKind.Grid, items, columns: 4, onFocusChanged: i => _hubFocusKey = prefix + "Grid:" + i.ToString(CultureInfo.InvariantCulture))); body.Children.Add(grid);
+        }
+        if (visible < playlists.Count)
+        {
+            var key = created ? "tv.music.hub.createdMore" : "tv.music.hub.subscribedMore"; var label = AppStrings.Get(key, visible, playlists.Count); var more = HubMoreButton(label, label, () => RevealMoreHubPlaylists(created));
+            RegisterZone(new TvZone(prefix + "More", TvZoneKind.Horizontal, [more], onFocusChanged: _ => _hubFocusKey = prefix + "More:0")); body.Children.Add(more);
+        }
+        else if (playlists.Count == 0) body.Children.Add(Label(AppStrings.Get(created ? "tv.music.hub.createdEmpty" : "tv.music.hub.subscribedEmpty"), 19, Res("TvTextMutedBrush")));
+    }
+    private void RefreshHub(string? focusKey = null) { if (_disposed || _view != MusicView.Hub) return; var key = focusKey ?? (ActiveZone is { } zone ? $"{zone.Id}:{ActiveIndex}" : _hubFocusKey); ShowView(MusicView.Hub, key); }
+    private void ToggleHubSection(bool created)
+    {
+        if (created) _createdExpanded = !_createdExpanded; else _subscribedExpanded = !_subscribedExpanded;
+        RefreshHub((created ? "hubCreatedHeader:0" : "hubSubscribedHeader:0"));
+    }
+    private void RevealMoreHubPlaylists(bool created)
+    {
+        if (_home is null) return; var total = created ? _home.CreatedPlaylists.Count : _home.SubscribedPlaylists.Count;
+        var visible = created ? Math.Min(total, _createdVisible + HubPlaylistPageSize) : Math.Min(total, _subscribedVisible + HubPlaylistPageSize);
+        if (created) _createdVisible = visible; else _subscribedVisible = visible;
+        var prefix = created ? "hubCreated" : "hubSubscribed";
+        RefreshHub(visible < total ? prefix + "More:0" : prefix + "Grid:" + Math.Max(0, visible - 1).ToString(CultureInfo.InvariantCulture));
+    }
+    private bool MoveHubOutOfZone(TvInputAction direction)
+    {
+        if (direction is not (TvInputAction.Up or TvInputAction.Down)) return false;
+        if (ActiveZone is not { } current) return false; var index = -1; for (var i = 0; i < Zones.Count; i++) if (ReferenceEquals(Zones[i], current)) { index = i; break; } if (index < 0) return false;
+        var nextIndex = direction == TvInputAction.Down ? index + 1 : index - 1;
+        if (nextIndex < 0 || nextIndex >= Zones.Count) return false;
+        var target = Zones[nextIndex]; if (target.Items.Count == 0) return false;
+        var targetIndex = direction == TvInputAction.Up && target.Kind == TvZoneKind.Grid ? target.Items.Count - 1 : target.Id == "hub" ? Math.Clamp(_hubIndex, 0, target.Items.Count - 1) : 0;
+        FocusZone(target, targetIndex); return true;
+    }
+    private void OpenRadar()
+    {
+        var radar = PrimaryRadarPlaylist();
+        if (radar is null) { _shell.ShowToast(_homeError is not null ? AppStrings.Get("tv.music.hub.radarUnavailable") : AppStrings.Get("tv.music.hub.loading")); return; }
+        OpenPlaylist(radar, fromHub: true);
+    }
+    private void OpenPrivateRoam()
+    {
+        if (!_bridge.IsReady) { _shell.ShowToast(AppStrings.Get("tv.music.notConnected")); return; }
+        var focus = _hubFocusKey; var gen = ++_generation; ShowLoading(AppStrings.Get("tv.music.hub.roam.loading"), MusicView.Hub, focus); _ = FinishOpeningPrivateRoamAsync(gen, focus);
+    }
+    private NeteasePlaylist? PrimaryRadarPlaylist()
+    {
+        var home = _home; if (home is null || home.RadarPlaylists.Count == 0) return null;
+        foreach (var playlist in home.RadarPlaylists) if (playlist.Id == home.PrimaryRadarId) return playlist;
+        return home.RadarPlaylists[0];
+    }
+    private async Task FinishOpeningPrivateRoamAsync(int gen, string focus)
+    {
+        try { await _bridge.PlayPrivateRoamAsync(); if (gen != _generation || _disposed) return; _returnView = MusicView.Hub; _returnFocusKey = focus; ShowView(MusicView.NowPlaying); }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (gen == _generation && !_disposed) ShowError(AppStrings.Get("tv.music.hub.roam.failedTitle"), error, OpenPrivateRoam, MusicView.Hub, focus); }
+    }
+
+    private Grid BuildLegacyHub()
     {
         var connected = _bridge.State == NeteaseBridgeConnectionState.Ready;
         var body = new StackPanel { Margin = new Thickness(64, 8, 64, 34) };
@@ -377,7 +601,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         var artHost = new Grid { Width = 88, Height = 88, HorizontalAlignment = HorizontalAlignment.Left }; var image = new Image { Stretch = Stretch.UniformToFill }; var glyph = Label("♪", 36, Res("TvTextMutedBrush")); glyph.HorizontalAlignment = HorizontalAlignment.Center; glyph.VerticalAlignment = VerticalAlignment.Center; artHost.Children.Add(glyph); artHost.Children.Add(image); var clip = new Border { Height = 88, Width = 88, CornerRadius = new CornerRadius(10), ClipToBounds = true, Child = artHost, Background = Res("TvSurfaceAltBrush") }; grid.Children.Add(clip);
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; info.Children.Add(Label(AppStrings.Get(snapshot.Phase == "paused" ? "tv.music.now.paused" : "tv.music.now.playing") + "  ·  " + track.Name, 25, Res("TvTextBrush"), FontWeights.SemiBold)); var second = Label(track.ArtistLine + (string.IsNullOrWhiteSpace(track.Album.Name) ? string.Empty : "  ·  " + track.Album.Name), 18, Res("TvTextSecondaryBrush")); second.Margin = new Thickness(0, 7, 0, 0); info.Children.Add(second); Grid.SetColumn(info, 1); grid.Children.Add(info);
         var open = Label(AppStrings.Get("tv.music.now.open") + "  ›", 20, Res("TvAccentBrush"), FontWeights.SemiBold); open.VerticalAlignment = VerticalAlignment.Center; open.Margin = new Thickness(24, 0, 0, 0); Grid.SetColumn(open, 2); grid.Children.Add(open);
-        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 112, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid, FocusVisualStyle = null }; button.Click += (_, _) => OpenNowPlayingFrom(MusicView.Hub, $"hub:{_hubIndex}"); SetName(button, AppStrings.Get("tv.music.now.accessible", track.Name)); button.Tag = Tuple.Create(image, glyph); return button;
+        var button = new Button { Style = TvTheme.Style(this, "TvRowButton"), Height = 112, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = grid, FocusVisualStyle = null }; button.Click += (_, _) => OpenNowPlayingFrom(MusicView.Hub, _hubFocusKey); SetName(button, AppStrings.Get("tv.music.now.accessible", track.Name)); button.Tag = Tuple.Create(image, glyph); return button;
     }
     private Button CreateHubAction(string glyph, string title, string subtitle, Action click)
     {
@@ -391,7 +615,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     // ---------------- Daily / playlist tracks ----------------
     private void OpenDaily()
     {
-        var gen = ++_generation; var back = $"hub:{_hubIndex}"; ShowLoading(AppStrings.Get("tv.music.daily.loading"), MusicView.Hub, back); _ = LoadDailyAsync(gen, back);
+        var gen = ++_generation; var back = _hubFocusKey; ShowLoading(AppStrings.Get("tv.music.daily.loading"), MusicView.Hub, back); _ = LoadDailyAsync(gen, back);
     }
     private async Task LoadDailyAsync(int gen, string back)
     {
@@ -424,9 +648,61 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     }
 
     // ---------------- Playlists ----------------
+    // ---------------- Liked songs ----------------
+    private void OpenLiked()
+    {
+        if (!_bridge.IsReady) { _shell.ShowToast(AppStrings.Get("tv.music.notConnected")); return; }
+        _likedTracks = []; _likedTotal = _home?.LikedCount ?? 0; _likedNextOffset = 0; _likedHasMore = true; _likedLoadingMore = false;
+        var gen = ++_generation; var back = _hubFocusKey; ShowLoading(AppStrings.Get("tv.music.liked.loading"), MusicView.Hub, back); _ = LoadLikedPageAsync(gen, replace: true);
+    }
+    private async Task LoadLikedPageAsync(int gen, bool replace)
+    {
+        try
+        {
+            var page = await _bridge.GetLikedAsync(_likedNextOffset, 50); if (gen != _generation || _disposed) return;
+            _likedTotal = page.Total; if (replace) _likedTracks = page.Tracks.ToList(); else _likedTracks.AddRange(page.Tracks);
+            _likedNextOffset = page.NextOffset; _likedHasMore = page.HasMore; _likedLoadingMore = false;
+            if (replace) ShowView(MusicView.Liked); else RefreshLikedList();
+        }
+        catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException)
+        {
+            if (gen != _generation || _disposed) return;
+            if (replace) ShowError(AppStrings.Get("tv.music.hub.liked.title"), error, OpenLiked, MusicView.Hub, _hubFocusKey);
+            else { _likedLoadingMore = false; _shell.ShowToast(UserMessage(error)); RefreshLikedList(); }
+        }
+    }
+    private Grid BuildLikedView()
+    {
+        _listPlaybackSignature = ListPlaybackSignature(_bridge.Snapshot);
+        var list = new StackPanel { Margin = new Thickness(64, 2, 64, 36) }; var rows = new List<FrameworkElement>();
+        if (_likedTracks.Count > 0)
+        {
+            var playAll = PlayAllButton(AppStrings.Get("tv.music.action.playAll"), () => PlayLiked(0)); rows.Add(playAll);
+            var top = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) }; top.Children.Add(playAll); list.Children.Add(top);
+        }
+        for (var i = 0; i < _likedTracks.Count; i++)
+        {
+            var index = i; var track = _likedTracks[i]; var content = TrackRowContent(track, i + 1);
+            var button = RowButton(content, AppStrings.Get("tv.music.track.accessible", i + 1, track.Name, track.ArtistLine), () => PlayLiked(index), 84); button.Margin = new Thickness(0, 0, 0, 8); rows.Add(button); list.Children.Add(button);
+        }
+        if (_likedTracks.Count == 0) list.Children.Add(Label(AppStrings.Get("tv.music.liked.empty"), 22, Res("TvTextMutedBrush"), wrap: true));
+        if (_likedHasMore)
+        {
+            _likedMoreButton = new Button { Content = _likedLoadingMore ? AppStrings.Get("tv.music.action.loading") : AppStrings.Get("tv.music.action.loadMore"), Style = TvTheme.Style(this, "TvChipButton"), Height = 54, Padding = new Thickness(28, 0, 28, 0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), FocusVisualStyle = null }; SetName(_likedMoreButton, AppStrings.Get("tv.music.action.loadMore")); _likedMoreButton.Click += (_, _) => { if (_likedLoadingMore) return; _likedLoadingMore = true; var gen = _generation; RefreshLikedList(); _ = LoadLikedPageAsync(gen, replace: false); }; rows.Add(_likedMoreButton); list.Children.Add(_likedMoreButton);
+        }
+        var scroll = new ScrollViewer { Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = list };
+        if (rows.Count > 0) RegisterZone(new TvZone("liked", TvZoneKind.Vertical, rows));
+        return CreateFrame(AppStrings.Get("tv.music.hub.liked.title"), AppStrings.Get("tv.music.liked.count", _likedTracks.Count, _likedTotal), scroll);
+    }
+    private void RefreshLikedList()
+    {
+        var remembered = OnDeactivating(); if (_view != MusicView.Liked) return; ClearZones(); Content = BuildLikedView(); if (remembered is not null && RestoreFocus(remembered)) return; FocusInitial();
+    }
+    private void PlayLiked(int index) { if (index < 0 || index >= _likedTracks.Count) return; _ = PlayFromCollectionAsync("liked", _likedTracks[index], MusicView.Liked, $"liked:{index + 1}"); }
+
     private void OpenPlaylists()
     {
-        _generation++; _playlistFilter = 0; var gen = _generation; var back = $"hub:{_hubIndex}"; ShowLoading(AppStrings.Get("tv.music.playlists.loading"), MusicView.Hub, back); _ = LoadPlaylistsAsync(gen, back);
+        _generation++; _playlistFilter = 0; var gen = _generation; var back = _hubFocusKey; ShowLoading(AppStrings.Get("tv.music.playlists.loading"), MusicView.Hub, back); _ = LoadPlaylistsAsync(gen, back);
     }
     private async Task LoadPlaylistsAsync(int gen, string back)
     {
@@ -465,18 +741,19 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         return CreateFrame(AppStrings.Get("tv.music.playlists.title"), AppStrings.Get("tv.music.playlists.count", filtered.Count), body);
     }
     private async Task SetPosterArtworkAsync(TvPosterCard card, string url) { var source = await _artwork.LoadAsync(url); if (!_disposed && source is not null) card.PosterSource = source; }
-    private void OpenPlaylist(NeteasePlaylist playlist)
+    private void OpenPlaylist(NeteasePlaylist playlist, bool fromHub = false)
     {
-        var gen = ++_generation; _selectedPlaylist = playlist; _playlistTracks = []; _playlistTotal = playlist.TrackCount; _playlistNextOffset = 0; _playlistHasMore = false; var back = $"playlists:{_playlistsIndex}"; ShowLoading(AppStrings.Get("tv.music.playlist.loading", playlist.Name), MusicView.Playlists, back); _ = LoadPlaylistPageAsync(gen, playlist.Id, 0, true, back);
+        var gen = ++_generation; _selectedPlaylist = playlist; _playlistTracks = []; _playlistTotal = playlist.TrackCount; _playlistNextOffset = 0; _playlistHasMore = false; _playlistFromHub = fromHub; if (fromHub) _playlistReturnFocus = _hubFocusKey;
+        var back = fromHub ? (_playlistReturnFocus ?? _hubFocusKey) : $"playlists:{_playlistsIndex}"; ShowLoading(AppStrings.Get("tv.music.playlist.loading", playlist.Name), fromHub ? MusicView.Hub : MusicView.Playlists, back); _ = LoadPlaylistPageAsync(gen, playlist.Id, 0, true, back);
     }
     private async Task LoadPlaylistPageAsync(int gen, string playlistId, int offset, bool replace, string back)
     {
         try
         {
-            var result = await _bridge.GetPlaylistTracksAsync(playlistId, offset, 50); if (gen != _generation || _disposed) return; if (replace) _playlistTracks = result.Tracks.ToList(); else _playlistTracks.AddRange(result.Tracks); _playlistTotal = result.Total; _playlistNextOffset = result.NextOffset; _playlistHasMore = result.HasMore; if (replace) ShowView(MusicView.PlaylistDetail); else { _playlistLoadingMore = false; RefreshPlaylistDetailList(); }
+            var result = await _bridge.GetPlaylistTracksAsync(playlistId, offset, 50); if (gen != _generation || _disposed) return; if (replace) { _playlistTracks = result.Tracks.ToList(); _selectedPlaylist = result.Playlist; } else _playlistTracks.AddRange(result.Tracks); _playlistTotal = result.Total; _playlistNextOffset = result.NextOffset; _playlistHasMore = result.HasMore; if (replace) ShowView(MusicView.PlaylistDetail); else { _playlistLoadingMore = false; RefreshPlaylistDetailList(); }
         }
         catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException)
-        { if (gen != _generation || _disposed) return; if (replace) ShowError(_selectedPlaylist?.Name ?? AppStrings.Get("tv.music.playlist.fallback"), error, () => OpenPlaylist(_selectedPlaylist!), MusicView.Playlists, back); else { _playlistLoadingMore = false; _shell.ShowToast(UserMessage(error)); RefreshPlaylistDetailList(); } }
+        { if (gen != _generation || _disposed) return; if (replace) ShowError(_selectedPlaylist?.Name ?? AppStrings.Get("tv.music.playlist.fallback"), error, () => OpenPlaylist(_selectedPlaylist!, _playlistFromHub), _playlistFromHub ? MusicView.Hub : MusicView.Playlists, back); else { _playlistLoadingMore = false; _shell.ShowToast(UserMessage(error)); RefreshPlaylistDetailList(); } }
         finally { if (!replace) _playlistLoadingMore = false; }
     }
     private Grid BuildPlaylistDetailView()
@@ -802,7 +1079,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     {
         var connected = _bridge.IsReady; var hasTrack = connected && snapshot is not null && track is not null && snapshot.Phase != "idle"; var ready = hasTrack;
         _npPrevious.IsEnabled = ready && snapshot?.Queue?.CanGoPrevious == true; _npNext.IsEnabled = ready && snapshot?.Queue?.CanGoNext == true; _npPlayPause.IsEnabled = ready; _npQueue.IsEnabled = ready && (snapshot?.Queue?.Total ?? 0) > 0;
-        var mode = SupportedMode(snapshot?.Mode); _npMode.IsEnabled = ready && mode.Length > 0 && snapshot?.Phase != "idle"; _npMode.Content = ModeLabel(snapshot?.Mode); _npMode.Tag = mode.Length > 0 && mode != "playCycle" ? "active" : null; SetName(_npMode, AppStrings.Get("tv.music.control.mode") + " · " + ModeLabel(snapshot?.Mode));
+        var mode = SupportedMode(snapshot?.Mode); var roam = IsPrivateRoamMode(snapshot?.Mode); _npMode.IsEnabled = ready && mode.Length > 0 && !roam && snapshot?.Phase != "idle"; _npMode.Content = ModeLabel(snapshot?.Mode); _npMode.Tag = ready && (roam || (mode.Length > 0 && mode != "playCycle")) ? "active" : null; SetName(_npMode, AppStrings.Get("tv.music.control.mode") + " · " + ModeLabel(snapshot?.Mode));
         var liked = snapshot?.Liked == true; _npLike.IsEnabled = ready && snapshot?.Liked is not null && snapshot?.Phase != "idle"; _npLike.Content = (liked ? "♥ " : "♡ ") + AppStrings.Get(liked ? "tv.music.control.liked" : "tv.music.control.like"); _npLike.Tag = liked && hasTrack ? "active" : null; var likeState = AppStrings.Get(liked ? "tv.music.like.yes" : "tv.music.like.no"); SetName(_npLike, track is null ? AppStrings.Get("tv.music.control.like") : AppStrings.Get("tv.music.like.accessible", track.Name, likeState));
         _npLyrics.IsEnabled = ready; _npLyrics.Tag = _lyricsOpen ? "active" : null;
         _npVolumeDown.IsEnabled = ready && snapshot?.Volume is > 0 and double && snapshot.Phase != "idle"; _npVolumeUp.IsEnabled = ready && snapshot?.Volume is < 1 and double && snapshot.Phase != "idle";
@@ -869,6 +1146,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private void LeaveNowPlaying() { _drawerOpen = false; _lyricsOpen = false; _npDrawer.Visibility = Visibility.Collapsed; _npLyricsPanel.Visibility = Visibility.Collapsed; _ambientTimer.Stop(); ShowView(_returnView, _returnFocusKey); }
     protected override bool OnMoveOutOfZone(TvInputAction direction)
     {
+        if (_view == MusicView.Hub) return MoveHubOutOfZone(direction);
         if (_view == MusicView.NowPlaying && !_drawerOpen && !_lyricsOpen)
         {
             if (ActiveZone?.Id == "npControls" && direction == TvInputAction.Up) { _seekPreviewMs = null; var seek = Zones.FirstOrDefault(z => z.Id == "npSeek"); if (seek is not null) { FocusZone(seek, 0); UpdateNowPlayingDisplay(); return true; } }
@@ -929,9 +1207,9 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
             if (_drawerOpen) { CloseQueueFocus(); return true; }
             LeaveNowPlaying(); return true;
         }
-        if (_view == MusicView.Search) { ShowView(MusicView.Hub, $"hub:{_hubIndex}"); return true; }
+        if (_view == MusicView.Search) { ShowView(MusicView.Hub, _hubFocusKey); return true; }
         if (_view == MusicView.SearchResults) { ShowView(MusicView.Search); return true; }
-        if (_view == MusicView.PlaylistDetail) { ShowView(MusicView.Playlists, $"playlists:{_playlistsIndex}"); return true; }
+        if (_view == MusicView.PlaylistDetail) { if (_playlistFromHub) ShowView(MusicView.Hub, _playlistReturnFocus ?? _hubFocusKey); else ShowView(MusicView.Playlists, $"playlists:{_playlistsIndex}"); return true; }
         if (_view == MusicView.Loading || _view == MusicView.Error) { GoBackFromState(); return true; }
         GoBackToHub(); return true;
     }

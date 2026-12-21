@@ -13124,5 +13124,243 @@
     "zh-HK": "輸出延遲補償（ms）",
     "en-US": "Output delay compensation (ms)",
     "en-GB": "Output delay compensation (ms)"
+  },
+  "tv.music.hub.discover": {
+    "zh-CN": "为你推荐",
+    "zh-TW": "為你推薦",
+    "zh-HK": "為你推薦",
+    "en-US": "For you",
+    "en-GB": "For you"
+  },
+  "tv.music.hub.dailyMeta": {
+    "zh-CN": "{0} 首 · 每天为你更新",
+    "zh-TW": "{0} 首 · 每天為你更新",
+    "zh-HK": "{0} 首 · 每天為你更新",
+    "en-US": "{0} songs · refreshed daily",
+    "en-GB": "{0} songs · refreshed daily"
+  },
+  "tv.music.hub.radar.title": {
+    "zh-CN": "私人雷达",
+    "zh-TW": "私人雷達",
+    "zh-HK": "私人雷達",
+    "en-US": "Personal Radar",
+    "en-GB": "Personal Radar"
+  },
+  "tv.music.hub.radar.subtitle": {
+    "zh-CN": "根据你的口味生成专属歌单",
+    "zh-TW": "根據你的口味生成專屬歌單",
+    "zh-HK": "根據你的口味生成專屬歌單",
+    "en-US": "A personal playlist shaped by your taste",
+    "en-GB": "A personal playlist shaped by your taste"
+  },
+  "tv.music.hub.radarUnavailable": {
+    "zh-CN": "私人雷达歌单暂不可用，请稍后重试",
+    "zh-TW": "私人雷達歌單暫不可用，請稍後重試",
+    "zh-HK": "私人雷達歌單暫不可用，請稍後重試",
+    "en-US": "Personal Radar is unavailable right now. Please try again.",
+    "en-GB": "Personal Radar is unavailable right now. Please try again."
+  },
+  "tv.music.hub.roam.title": {
+    "zh-CN": "私人漫游",
+    "zh-TW": "私人漫遊",
+    "zh-HK": "私人漫遊",
+    "en-US": "Private Roam",
+    "en-GB": "Private Roam"
+  },
+  "tv.music.hub.roam.subtitle": {
+    "zh-CN": "从喜欢的歌出发，连续推荐下一首",
+    "zh-TW": "從喜歡的歌出發，連續推薦下一首",
+    "zh-HK": "從喜歡的歌出發，連續推薦下一首",
+    "en-US": "Endless recommendations starting from songs you like",
+    "en-GB": "Endless recommendations starting from songs you like"
+  },
+  "tv.music.hub.roam.loading": {
+    "zh-CN": "正在开启私人漫游…",
+    "zh-TW": "正在開啟私人漫遊…",
+    "zh-HK": "正在開啟私人漫遊…",
+    "en-US": "Starting Private Roam…",
+    "en-GB": "Starting Private Roam…"
+  },
+  "tv.music.hub.roam.failedTitle": {
+    "zh-CN": "私人漫游没有开始播放",
+    "zh-TW": "私人漫遊沒有開始播放",
+    "zh-HK": "私人漫遊沒有開始播放",
+    "en-US": "Private Roam did not start",
+    "en-GB": "Private Roam did not start"
+  },
+  "tv.music.hub.search.subtitle": {
+    "zh-CN": "输入关键词查找歌曲",
+    "zh-TW": "輸入關鍵詞查找歌曲",
+    "zh-HK": "輸入關鍵詞查找歌曲",
+    "en-US": "Enter keywords to find songs",
+    "en-GB": "Enter keywords to find songs"
+  },
+  "tv.music.hub.collections": {
+    "zh-CN": "我的收藏",
+    "zh-TW": "我的收藏",
+    "zh-HK": "我的收藏",
+    "en-US": "Your collection",
+    "en-GB": "Your collection"
+  },
+  "tv.music.hub.liked.title": {
+    "zh-CN": "我喜欢的音乐",
+    "zh-TW": "我喜歡的音樂",
+    "zh-HK": "我喜歡的音樂",
+    "en-US": "Liked songs",
+    "en-GB": "Liked songs"
+  },
+  "tv.music.hub.likedMeta": {
+    "zh-CN": "{0} 首 · 你的红心收藏",
+    "zh-TW": "{0} 首 · 你的紅心收藏",
+    "zh-HK": "{0} 首 · 你的紅心收藏",
+    "en-US": "{0} songs · your hearted tracks",
+    "en-GB": "{0} songs · your hearted tracks"
+  },
+  "tv.music.liked.loading": {
+    "zh-CN": "正在读取喜欢的音乐…",
+    "zh-TW": "正在讀取喜歡的音樂…",
+    "zh-HK": "正在讀取喜歡的音樂…",
+    "en-US": "Loading liked songs…",
+    "en-GB": "Loading liked songs…"
+  },
+  "tv.music.liked.count": {
+    "zh-CN": "已加载 {0} / 共 {1} 首",
+    "zh-TW": "已載入 {0} / 共 {1} 首",
+    "zh-HK": "已載入 {0} / 共 {1} 首",
+    "en-US": "Loaded {0} of {1} songs",
+    "en-GB": "Loaded {0} of {1} songs"
+  },
+  "tv.music.liked.empty": {
+    "zh-CN": "还没有喜欢的歌曲。在网易云或 Now Playing 中点亮红心后会出现在这里。",
+    "zh-TW": "還沒有喜歡的歌曲。在網易雲或 Now Playing 中點亮紅心後會出現在這裡。",
+    "zh-HK": "還沒有喜歡的歌曲。在網易雲或 Now Playing 中點亮紅心後會出現在這裡。",
+    "en-US": "No liked songs yet. Songs you heart in NetEase or Now Playing will appear here.",
+    "en-GB": "No liked songs yet. Songs you heart in NetEase or Now Playing will appear here."
+  },
+  "tv.music.hub.created.title": {
+    "zh-CN": "我创建的歌单",
+    "zh-TW": "我建立的歌單",
+    "zh-HK": "我建立的歌單",
+    "en-US": "Playlists I created",
+    "en-GB": "Playlists I created"
+  },
+  "tv.music.hub.subscribed.title": {
+    "zh-CN": "收藏的歌单",
+    "zh-TW": "收藏的歌單",
+    "zh-HK": "收藏的歌單",
+    "en-US": "Saved playlists",
+    "en-GB": "Saved playlists"
+  },
+  "tv.music.hub.sectionMeta": {
+    "zh-CN": "{0} 个歌单 · {1}",
+    "zh-TW": "{0} 個歌單 · {1}",
+    "zh-HK": "{0} 個歌單 · {1}",
+    "en-US": "{0} playlists · {1}",
+    "en-GB": "{0} playlists · {1}"
+  },
+  "tv.music.hub.expanded": {
+    "zh-CN": "已展开 · 按 OK 收起",
+    "zh-TW": "已展開 · 按 OK 收起",
+    "zh-HK": "已展開 · 按 OK 收起",
+    "en-US": "Expanded · OK to collapse",
+    "en-GB": "Expanded · OK to collapse"
+  },
+  "tv.music.hub.collapsed": {
+    "zh-CN": "已折叠 · 按 OK 展开",
+    "zh-TW": "已摺疊 · 按 OK 展開",
+    "zh-HK": "已摺疊 · 按 OK 展開",
+    "en-US": "Collapsed · OK to expand",
+    "en-GB": "Collapsed · OK to expand"
+  },
+  "tv.music.hub.createdMore": {
+    "zh-CN": "显示更多创建的歌单 · 已显示 {0} / {1}",
+    "zh-TW": "顯示更多建立的歌單 · 已顯示 {0} / {1}",
+    "zh-HK": "顯示更多建立的歌單 · 已顯示 {0} / {1}",
+    "en-US": "Show more created playlists · {0} of {1} shown",
+    "en-GB": "Show more created playlists · {0} of {1} shown"
+  },
+  "tv.music.hub.subscribedMore": {
+    "zh-CN": "显示更多收藏的歌单 · 已显示 {0} / {1}",
+    "zh-TW": "顯示更多收藏的歌單 · 已顯示 {0} / {1}",
+    "zh-HK": "顯示更多收藏的歌單 · 已顯示 {0} / {1}",
+    "en-US": "Show more saved playlists · {0} of {1} shown",
+    "en-GB": "Show more saved playlists · {0} of {1} shown"
+  },
+  "tv.music.hub.error.title": {
+    "zh-CN": "读取你的音乐主页失败",
+    "zh-TW": "讀取你的音樂主頁失敗",
+    "zh-HK": "讀取你的音樂主頁失敗",
+    "en-US": "Couldn’t load your music home",
+    "en-GB": "Couldn’t load your music home"
+  },
+  "tv.music.hub.error.detail": {
+    "zh-CN": "每日推荐、搜索和私人漫游仍可使用。按 OK 重试读取我的收藏与歌单。",
+    "zh-TW": "每日推薦、搜尋和私人漫遊仍可使用。按 OK 重試讀取我的收藏與歌單。",
+    "zh-HK": "每日推薦、搜尋和私人漫遊仍可使用。按 OK 重試讀取我的收藏與歌單。",
+    "en-US": "Daily, Search and Private Roam still work. Press OK to retry loading your collection and playlists.",
+    "en-GB": "Daily, Search and Private Roam still work. Press OK to retry loading your collection and playlists."
+  },
+  "tv.music.hub.loading": {
+    "zh-CN": "正在读取你的网易云主页…",
+    "zh-TW": "正在讀取你的網易雲主頁…",
+    "zh-HK": "正在讀取你的網易雲主頁…",
+    "en-US": "Loading your NetEase home…",
+    "en-GB": "Loading your NetEase home…"
+  },
+  "tv.music.hub.trackCount": {
+    "zh-CN": "{0} 首歌曲",
+    "zh-TW": "{0} 首歌曲",
+    "zh-HK": "{0} 首歌曲",
+    "en-US": "{0} songs",
+    "en-GB": "{0} songs"
+  },
+  "tv.music.hub.playlistMeta": {
+    "zh-CN": "{0} · {1} 首",
+    "zh-TW": "{0} · {1} 首",
+    "zh-HK": "{0} · {1} 首",
+    "en-US": "{0} · {1} songs",
+    "en-GB": "{0} · {1} songs"
+  },
+  "tv.music.hub.likedAccessible": {
+    "zh-CN": "我喜欢的音乐，{0} 首，打开歌曲列表",
+    "zh-TW": "我喜歡的音樂，{0} 首，打開歌曲列表",
+    "zh-HK": "我喜歡的音樂，{0} 首，打開歌曲列表",
+    "en-US": "Liked songs, {0} tracks, open list",
+    "en-GB": "Liked songs, {0} tracks, open list"
+  },
+  "tv.music.hub.createdAccessible": {
+    "zh-CN": "我创建的歌单，{0} 个，{1}",
+    "zh-TW": "我建立的歌單，{0} 個，{1}",
+    "zh-HK": "我建立的歌單，{0} 個，{1}",
+    "en-US": "Playlists I created, {0} playlists, {1}",
+    "en-GB": "Playlists I created, {0} playlists, {1}"
+  },
+  "tv.music.hub.subscribedAccessible": {
+    "zh-CN": "收藏的歌单，{0} 个，{1}",
+    "zh-TW": "收藏的歌單，{0} 個，{1}",
+    "zh-HK": "收藏的歌單，{0} 個，{1}",
+    "en-US": "Saved playlists, {0} playlists, {1}",
+    "en-GB": "Saved playlists, {0} playlists, {1}"
+  },
+  "tv.music.hub.createdEmpty": {
+    "zh-CN": "还没有自己创建的歌单。",
+    "zh-TW": "還沒有自己建立的歌單。",
+    "zh-HK": "還沒有自己建立的歌單。",
+    "en-US": "You haven’t created any playlists yet.",
+    "en-GB": "You haven’t created any playlists yet."
+  },
+  "tv.music.hub.subscribedEmpty": {
+    "zh-CN": "还没有收藏的歌单。",
+    "zh-TW": "還沒有收藏的歌單。",
+    "zh-HK": "還沒有收藏的歌單。",
+    "en-US": "You haven’t saved any playlists yet.",
+    "en-GB": "You haven’t saved any playlists yet."
+  },
+  "tv.music.mode.roam": {
+    "zh-CN": "私人漫游",
+    "zh-TW": "私人漫遊",
+    "zh-HK": "私人漫遊",
+    "en-US": "Private Roam",
+    "en-GB": "Private Roam"
   }
 }

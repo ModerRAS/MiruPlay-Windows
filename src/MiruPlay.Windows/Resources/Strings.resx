@@ -1879,4 +1879,38 @@
   <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP 通告间隔（ms）</value></data>
   <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP 锁定超时（ms）</value></data>
   <data name="playback.aes67OutputDelay" xml:space="preserve"><value>输出延迟补偿（ms）</value></data>
+  <data name="tv.music.hub.discover" xml:space="preserve"><value>为你推荐</value></data>
+  <data name="tv.music.hub.dailyMeta" xml:space="preserve"><value>{0} 首 · 每天为你更新</value></data>
+  <data name="tv.music.hub.radar.title" xml:space="preserve"><value>私人雷达</value></data>
+  <data name="tv.music.hub.radar.subtitle" xml:space="preserve"><value>根据你的口味生成专属歌单</value></data>
+  <data name="tv.music.hub.radarUnavailable" xml:space="preserve"><value>私人雷达歌单暂不可用，请稍后重试</value></data>
+  <data name="tv.music.hub.roam.title" xml:space="preserve"><value>私人漫游</value></data>
+  <data name="tv.music.hub.roam.subtitle" xml:space="preserve"><value>从喜欢的歌出发，连续推荐下一首</value></data>
+  <data name="tv.music.hub.roam.loading" xml:space="preserve"><value>正在开启私人漫游…</value></data>
+  <data name="tv.music.hub.roam.failedTitle" xml:space="preserve"><value>私人漫游没有开始播放</value></data>
+  <data name="tv.music.hub.search.subtitle" xml:space="preserve"><value>输入关键词查找歌曲</value></data>
+  <data name="tv.music.hub.collections" xml:space="preserve"><value>我的收藏</value></data>
+  <data name="tv.music.hub.liked.title" xml:space="preserve"><value>我喜欢的音乐</value></data>
+  <data name="tv.music.hub.likedMeta" xml:space="preserve"><value>{0} 首 · 你的红心收藏</value></data>
+  <data name="tv.music.liked.loading" xml:space="preserve"><value>正在读取喜欢的音乐…</value></data>
+  <data name="tv.music.liked.count" xml:space="preserve"><value>已加载 {0} / 共 {1} 首</value></data>
+  <data name="tv.music.liked.empty" xml:space="preserve"><value>还没有喜欢的歌曲。在网易云或 Now Playing 中点亮红心后会出现在这里。</value></data>
+  <data name="tv.music.hub.created.title" xml:space="preserve"><value>我创建的歌单</value></data>
+  <data name="tv.music.hub.subscribed.title" xml:space="preserve"><value>收藏的歌单</value></data>
+  <data name="tv.music.hub.sectionMeta" xml:space="preserve"><value>{0} 个歌单 · {1}</value></data>
+  <data name="tv.music.hub.expanded" xml:space="preserve"><value>已展开 · 按 OK 收起</value></data>
+  <data name="tv.music.hub.collapsed" xml:space="preserve"><value>已折叠 · 按 OK 展开</value></data>
+  <data name="tv.music.hub.createdMore" xml:space="preserve"><value>显示更多创建的歌单 · 已显示 {0} / {1}</value></data>
+  <data name="tv.music.hub.subscribedMore" xml:space="preserve"><value>显示更多收藏的歌单 · 已显示 {0} / {1}</value></data>
+  <data name="tv.music.hub.error.title" xml:space="preserve"><value>读取你的音乐主页失败</value></data>
+  <data name="tv.music.hub.error.detail" xml:space="preserve"><value>每日推荐、搜索和私人漫游仍可使用。按 OK 重试读取我的收藏与歌单。</value></data>
+  <data name="tv.music.hub.loading" xml:space="preserve"><value>正在读取你的网易云主页…</value></data>
+  <data name="tv.music.hub.trackCount" xml:space="preserve"><value>{0} 首歌曲</value></data>
+  <data name="tv.music.hub.playlistMeta" xml:space="preserve"><value>{0} · {1} 首</value></data>
+  <data name="tv.music.hub.likedAccessible" xml:space="preserve"><value>我喜欢的音乐，{0} 首，打开歌曲列表</value></data>
+  <data name="tv.music.hub.createdAccessible" xml:space="preserve"><value>我创建的歌单，{0} 个，{1}</value></data>
+  <data name="tv.music.hub.subscribedAccessible" xml:space="preserve"><value>收藏的歌单，{0} 个，{1}</value></data>
+  <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>还没有自己创建的歌单。</value></data>
+  <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>还没有收藏的歌单。</value></data>
+  <data name="tv.music.mode.roam" xml:space="preserve"><value>私人漫游</value></data>
 </root>

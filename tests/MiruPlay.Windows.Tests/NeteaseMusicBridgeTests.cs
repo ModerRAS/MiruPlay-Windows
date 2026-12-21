@@ -114,6 +114,37 @@ public sealed class NeteaseMusicBridgeTests
         }
         await likeTask.WaitAsync(timeout.Token);
 
+        var roamTask = bridge.PlayPrivateRoamAsync();
+        using (var roamRequest = await ReceiveJsonAsync(socket, timeout.Token))
+        {
+            var roamRoot = roamRequest.RootElement; Assert.Equal("playback.playRoam", roamRoot.GetProperty("method").GetString());
+            var roamJson = SnapshotJson.Replace("\"revision\":5", "\"revision\":9").Replace("\"mode\":\"0\"", "\"mode\":\"playFm\"").Replace("\"context\":{\"id\":\"daily\",\"title\":\"每日推荐\"}", "\"context\":{\"id\":\"roam\",\"title\":\"私人漫游\"}");
+            await SendTextAsync(socket, "{\"v\":1,\"type\":\"response\",\"id\":\"" + roamRoot.GetProperty("id").GetString() + "\",\"ok\":true,\"result\":" + roamJson + "}", timeout.Token);
+        }
+        var roaming = await roamTask.WaitAsync(timeout.Token); Assert.Equal("playFm", roaming.Mode); Assert.Equal("roam", roaming.Context?.Id); Assert.Equal("私人漫游", roaming.Context?.Title);
+
+        var homeTask = bridge.GetHomeAsync();
+        using (var homeRequest = await ReceiveJsonAsync(socket, timeout.Token))
+        {
+            var homeRoot = homeRequest.RootElement; Assert.Equal("catalog.home", homeRoot.GetProperty("method").GetString());
+            const string homeJson = "{\"radarTitle\":\"私人雷达\",\"radarPlaylists\":[{\"id\":\"radar-1\",\"name\":\"Fixture Radar\",\"coverUrl\":\"https://p1.music.126.net/radar.jpg\",\"creator\":\"Fixture Radio\",\"trackCount\":35,\"subscribed\":false}],\"primaryRadarId\":\"radar-1\",\"likedCount\":3,\"likedCoverUrl\":\"https://p1.music.126.net/liked.jpg\",\"createdPlaylists\":[{\"id\":\"mine-1\",\"name\":\"Fixture Owned\",\"coverUrl\":\"https://p1.music.126.net/owned.jpg\",\"creator\":\"Owner\",\"trackCount\":2,\"subscribed\":false}],\"subscribedPlaylists\":[{\"id\":\"fav-1\",\"name\":\"Fixture Followed\",\"coverUrl\":\"https://p1.music.126.net/followed.jpg\",\"creator\":\"Collector\",\"trackCount\":9,\"subscribed\":true}]}";
+            await SendTextAsync(socket, "{\"v\":1,\"type\":\"response\",\"id\":\"" + homeRoot.GetProperty("id").GetString() + "\",\"ok\":true,\"result\":" + homeJson + "}", timeout.Token);
+        }
+        var home = await homeTask.WaitAsync(timeout.Token);
+        Assert.Equal("radar-1", home.PrimaryRadarId); Assert.Equal(3, home.LikedCount); Assert.Equal("Fixture Radar", Assert.Single(home.RadarPlaylists).Name);
+        var owned = Assert.Single(home.CreatedPlaylists); Assert.Equal("mine-1", owned.Id); Assert.Equal("Fixture Owned", owned.Name); Assert.Equal("Owner", owned.Creator); Assert.False(owned.Subscribed);
+        var followed = Assert.Single(home.SubscribedPlaylists); Assert.Equal("fav-1", followed.Id); Assert.Equal(9, followed.TrackCount); Assert.Equal("Collector", followed.Creator); Assert.True(followed.Subscribed);
+
+        var likedTask = bridge.GetLikedAsync(50, 25);
+        using (var likedRequest = await ReceiveJsonAsync(socket, timeout.Token))
+        {
+            var likedRoot = likedRequest.RootElement; Assert.Equal("catalog.liked", likedRoot.GetProperty("method").GetString()); Assert.Equal(50, likedRoot.GetProperty("params").GetProperty("offset").GetInt32()); Assert.Equal(25, likedRoot.GetProperty("params").GetProperty("limit").GetInt32());
+            const string likedJson = "{\"handle\":\"liked\",\"title\":\"我喜欢的音乐\",\"tracks\":[{\"id\":\"123\",\"name\":\"Example\",\"artists\":[{\"id\":\"7\",\"name\":\"Artist\"}],\"artistLine\":\"Artist\",\"album\":{\"id\":\"8\",\"name\":\"Record\",\"coverUrl\":\"https://p1.music.126.net/fixture.jpg\"},\"durationMs\":200000,\"coverUrl\":\"https://p1.music.126.net/fixture.jpg\"}],\"offset\":50,\"nextOffset\":51,\"total\":52,\"hasMore\":true}";
+            await SendTextAsync(socket, "{\"v\":1,\"type\":\"response\",\"id\":\"" + likedRoot.GetProperty("id").GetString() + "\",\"ok\":true,\"result\":" + likedJson + "}", timeout.Token);
+        }
+        var liked = await likedTask.WaitAsync(timeout.Token);
+        Assert.Equal("liked", liked.Handle); Assert.Equal("我喜欢的音乐", liked.Title); Assert.Equal(50, liked.Offset); Assert.Equal(51, liked.NextOffset); Assert.Equal(52, liked.Total); Assert.True(liked.HasMore); Assert.Equal("Artist", liked.Tracks[0].ArtistLine);
+
         var lyricsTask = bridge.GetLyricsAsync();
         using (var lyricsRequest = await ReceiveJsonAsync(socket, timeout.Token))
         {
