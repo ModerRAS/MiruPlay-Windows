@@ -23,3 +23,8 @@ runtime/sdl3/*
 !runtime/sdl3/README.md
 runtime/shaders/*
 runtime/enhance/
+
+# Local agent/harness state and scratch worktrees
+.agents/
+.superpowers/
+.local/
