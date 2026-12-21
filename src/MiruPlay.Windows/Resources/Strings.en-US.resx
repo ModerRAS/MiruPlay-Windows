@@ -1847,4 +1847,36 @@
   <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>NOW PLAYING LYRIC · BY NETEASE</value></data>
   <data name="tv.music.queue.subtitle" xml:space="preserve"><value>Playing track {0} of {1} · Up / Down to browse · Back closes</value></data>
   <data name="tv.music.now.contextQueue" xml:space="preserve"><value>Queue {0} / {1}</value></data>
+  <data name="playback.aes67" xml:space="preserve"><value>AES67 network audio output</value></data>
+  <data name="playback.aes67Hint" xml:space="preserve"><value>Sends embedded mpv audio over AES67 (ST 2110-30), synchronized by a PTP grandmaster. Off by default. Requires an AES67-enabled MiruPlay libmpv runtime and a local NIC IPv4 address. Takes effect on the next playback, forces 48 kHz PCM, and disables passthrough and local fallback. Calibrate the output delay against the real receiver.</value></data>
+  <data name="playback.aes67Enable" xml:space="preserve"><value>Enable AES67 output</value></data>
+  <data name="playback.aes67EnableHint" xml:space="preserve"><value>Applies to embedded mpv playback started afterwards; requires a reachable PTP grandmaster and a real NIC IPv4 address.</value></data>
+  <data name="playback.aes67Interface" xml:space="preserve"><value>Local NIC IPv4 address</value></data>
+  <data name="playback.aes67InterfaceHint" xml:space="preserve"><value>Choose the local IPv4 address used for PTP and RTP from the currently active adapters. A wired physical NIC is recommended.</value></data>
+  <data name="playback.aes67Destination" xml:space="preserve"><value>RTP destination</value></data>
+  <data name="playback.aes67DestinationHint" xml:space="preserve"><value>Defaults to multicast 239.69.0.1; a receiver unicast IPv4 address is also accepted.</value></data>
+  <data name="playback.aes67Port" xml:space="preserve"><value>RTP destination port</value></data>
+  <data name="playback.aes67Sap" xml:space="preserve"><value>SAP announcements</value></data>
+  <data name="playback.aes67SapHint" xml:space="preserve"><value>Periodically multicast SDP so receivers can discover the stream. When off, export the SDP manually.</value></data>
+  <data name="playback.aes67InterfaceInvalid" xml:space="preserve"><value>Select an available local network adapter.</value></data>
+  <data name="playback.aes67DestinationInvalid" xml:space="preserve"><value>The AES67 RTP destination is not valid.</value></data>
+  <data name="playback.aes67Unavailable" xml:space="preserve"><value>No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled.</value></data>
+  <data name="playback.aes67EnabledNext" xml:space="preserve"><value>AES67 output enabled. It will take effect when playback next starts.</value></data>
+  <data name="playback.aes67Refresh" xml:space="preserve"><value>Refresh adapters</value></data>
+  <data name="playback.aes67Refreshed" xml:space="preserve"><value>Network adapters refreshed.</value></data>
+  <data name="playback.aes67InterfaceNone" xml:space="preserve"><value>No active IPv4 network adapter with multicast support was found</value></data>
+  <data name="playback.aes67InterfaceSavedUnavailable" xml:space="preserve"><value>Saved adapter (currently unavailable)</value></data>
+  <data name="playback.aes67Advanced" xml:space="preserve"><value>Advanced transport settings</value></data>
+  <data name="playback.aes67PayloadType" xml:space="preserve"><value>Payload type (RTP dynamic)</value></data>
+  <data name="playback.aes67Ttl" xml:space="preserve"><value>TTL (multicast hops)</value></data>
+  <data name="playback.aes67Encoding" xml:space="preserve"><value>RTP encoding</value></data>
+  <data name="playback.aes67EncodingL24" xml:space="preserve"><value>L24 (24-bit)</value></data>
+  <data name="playback.aes67EncodingL16" xml:space="preserve"><value>L16 (16-bit)</value></data>
+  <data name="playback.aes67PacketTime" xml:space="preserve"><value>RTP packet time</value></data>
+  <data name="playback.aes67PacketTime1ms" xml:space="preserve"><value>1 ms</value></data>
+  <data name="playback.aes67PacketTime4ms" xml:space="preserve"><value>4 ms</value></data>
+  <data name="playback.aes67PtpDomain" xml:space="preserve"><value>PTP domain</value></data>
+  <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP interval (ms)</value></data>
+  <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP lock timeout (ms)</value></data>
+  <data name="playback.aes67OutputDelay" xml:space="preserve"><value>Output delay compensation (ms)</value></data>
 </root>

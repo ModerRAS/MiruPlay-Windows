@@ -12900,5 +12900,229 @@
     "en-US": "Queue {0} / {1}",
     "en-GB": "Queue {0} / {1}",
     "zh-HK": "佇列 {0} / {1}"
+  },
+  "playback.aes67": {
+    "zh-CN": "AES67 网络音频输出",
+    "zh-TW": "AES67 網路音訊輸出",
+    "zh-HK": "AES67 網路音訊輸出",
+    "en-US": "AES67 network audio output",
+    "en-GB": "AES67 network audio output"
+  },
+  "playback.aes67Hint": {
+    "zh-CN": "将内嵌 mpv 的音频通过 AES67（ST 2110-30）发送到网络，由 PTP 主时钟同步。默认关闭；需使用支持 AES67 的 MiruPlay libmpv 运行时并指定本机网卡 IPv4。启用后从下次播放生效，强制 48 kHz PCM，禁用直通和本地回退。输出延迟需按真实接收端校准。",
+    "zh-TW": "將內嵌 mpv 的音訊透過 AES67（ST 2110-30）傳送到網路，由 PTP 主時鐘同步。預設關閉；需使用支援 AES67 的 MiruPlay libmpv 執行階段並指定本機網路卡 IPv4。啟用後從下次播放生效，強制 48 kHz PCM，停用直通與本機退回。輸出延遲需依真實接收端校準。",
+    "zh-HK": "將內嵌 mpv 的音訊透過 AES67（ST 2110-30）傳送到網路，由 PTP 主時鐘同步。預設關閉；需使用支援 AES67 的 MiruPlay libmpv 執行階段並指定本機網路卡 IPv4。啟用後從下次播放生效，強制 48 kHz PCM，停用直通與本機退回。輸出延遲需依真實接收端校準。",
+    "en-US": "Sends embedded mpv audio over AES67 (ST 2110-30), synchronized by a PTP grandmaster. Off by default. Requires an AES67-enabled MiruPlay libmpv runtime and a local NIC IPv4 address. Takes effect on the next playback, forces 48 kHz PCM, and disables passthrough and local fallback. Calibrate the output delay against the real receiver.",
+    "en-GB": "Sends embedded mpv audio over AES67 (ST 2110-30), synchronized by a PTP grandmaster. Off by default. Requires an AES67-enabled MiruPlay libmpv runtime and a local NIC IPv4 address. Takes effect on the next playback, forces 48 kHz PCM, and disables passthrough and local fallback. Calibrate the output delay against the real receiver."
+  },
+  "playback.aes67Enable": {
+    "zh-CN": "启用 AES67 输出",
+    "zh-TW": "啟用 AES67 輸出",
+    "zh-HK": "啟用 AES67 輸出",
+    "en-US": "Enable AES67 output",
+    "en-GB": "Enable AES67 output"
+  },
+  "playback.aes67EnableHint": {
+    "zh-CN": "仅对之后启动的内嵌 mpv 播放生效；需要可达的 PTP Grandmaster 和真实网卡 IPv4。",
+    "zh-TW": "僅對之後啟動的內嵌 mpv 播放生效；需要可達的 PTP Grandmaster 和真實網路卡 IPv4。",
+    "zh-HK": "僅對之後啟動的內嵌 mpv 播放生效；需要可達的 PTP Grandmaster 和真實網路卡 IPv4。",
+    "en-US": "Applies to embedded mpv playback started afterwards; requires a reachable PTP grandmaster and a real NIC IPv4 address.",
+    "en-GB": "Applies to embedded mpv playback started afterwards; requires a reachable PTP grandmaster and a real NIC IPv4 address."
+  },
+  "playback.aes67Interface": {
+    "zh-CN": "本机网卡 IPv4",
+    "zh-TW": "本機網路卡 IPv4",
+    "zh-HK": "本機網路卡 IPv4",
+    "en-US": "Local NIC IPv4 address",
+    "en-GB": "Local NIC IPv4 address"
+  },
+  "playback.aes67InterfaceHint": {
+    "zh-CN": "从当前已启用的网卡中选择用于 PTP 与 RTP 的本机 IPv4 地址。建议使用有线物理网卡。",
+    "zh-TW": "從目前啟用的網路卡中選擇用於 PTP 與 RTP 的本機 IPv4 位址。建議使用有線實體網路卡。",
+    "zh-HK": "從目前啟用的網絡卡中選擇用於 PTP 與 RTP 的本機 IPv4 位址。建議使用有線實體網絡卡。",
+    "en-US": "Choose the local IPv4 address used for PTP and RTP from the currently active adapters. A wired physical NIC is recommended.",
+    "en-GB": "Choose the local IPv4 address used for PTP and RTP from the currently active adapters. A wired physical NIC is recommended."
+  },
+  "playback.aes67Destination": {
+    "zh-CN": "RTP 目标地址",
+    "zh-TW": "RTP 目標位址",
+    "zh-HK": "RTP 目標位址",
+    "en-US": "RTP destination",
+    "en-GB": "RTP destination"
+  },
+  "playback.aes67DestinationHint": {
+    "zh-CN": "默认组播 239.69.0.1；也可填接收端单播 IPv4。",
+    "zh-TW": "預設組播 239.69.0.1；也可填接收端單播 IPv4。",
+    "zh-HK": "預設組播 239.69.0.1；也可填接收端單播 IPv4。",
+    "en-US": "Defaults to multicast 239.69.0.1; a receiver unicast IPv4 address is also accepted.",
+    "en-GB": "Defaults to multicast 239.69.0.1; a receiver unicast IPv4 address is also accepted."
+  },
+  "playback.aes67Port": {
+    "zh-CN": "RTP 目标端口",
+    "zh-TW": "RTP 目標連接埠",
+    "zh-HK": "RTP 目標連接埠",
+    "en-US": "RTP destination port",
+    "en-GB": "RTP destination port"
+  },
+  "playback.aes67Sap": {
+    "zh-CN": "SAP 自动通告",
+    "zh-TW": "SAP 自動通告",
+    "zh-HK": "SAP 自動通告",
+    "en-US": "SAP announcements",
+    "en-GB": "SAP announcements"
+  },
+  "playback.aes67SapHint": {
+    "zh-CN": "开启后定期组播 SDP 供接收端发现；关闭时需手动导出 SDP。",
+    "zh-TW": "開啟後定期組播 SDP 供接收端發現；關閉時需手動匯出 SDP。",
+    "zh-HK": "開啟後定期組播 SDP 供接收端發現；關閉時需手動匯出 SDP。",
+    "en-US": "Periodically multicast SDP so receivers can discover the stream. When off, export the SDP manually.",
+    "en-GB": "Periodically multicast SDP so receivers can discover the stream. When off, export the SDP manually."
+  },
+  "playback.aes67InterfaceInvalid": {
+    "zh-CN": "请选择可用的本机网卡。",
+    "zh-TW": "請選擇可用的本機網路卡。",
+    "zh-HK": "請選擇可用的本機網絡卡。",
+    "en-US": "Select an available local network adapter.",
+    "en-GB": "Select an available local network adapter."
+  },
+  "playback.aes67DestinationInvalid": {
+    "zh-CN": "AES67 RTP 目标地址无效。",
+    "zh-TW": "AES67 RTP 目標位址無效。",
+    "zh-HK": "AES67 RTP 目標位址無效。",
+    "en-US": "The AES67 RTP destination is not valid.",
+    "en-GB": "The AES67 RTP destination is not valid."
+  },
+  "playback.aes67Unavailable": {
+    "zh-CN": "当前没有可用的 AES67 内嵌 mpv 运行时；请安装包含 ao=aes67 的 MiruPlay 构建。不会回退到本地播放器。",
+    "zh-TW": "目前沒有可用的 AES67 內嵌 mpv 執行階段；請安裝包含 ao=aes67 的 MiruPlay 建置。不會退回本機播放器。",
+    "zh-HK": "目前沒有可用的 AES67 內嵌 mpv 執行階段；請安裝包含 ao=aes67 的 MiruPlay 建置。不會退回本機播放器。",
+    "en-US": "No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled.",
+    "en-GB": "No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled."
+  },
+  "playback.aes67EnabledNext": {
+    "zh-CN": "已启用 AES67 输出；下次开始播放时生效。",
+    "zh-TW": "已啟用 AES67 輸出；下次開始播放時生效。",
+    "zh-HK": "已啟用 AES67 輸出；下次開始播放時生效。",
+    "en-US": "AES67 output enabled. It will take effect when playback next starts.",
+    "en-GB": "AES67 output enabled. It will take effect when playback next starts."
+  },
+  "playback.aes67Refresh": {
+    "zh-CN": "刷新网卡",
+    "zh-TW": "重新整理網路卡",
+    "zh-HK": "重新整理網絡卡",
+    "en-US": "Refresh adapters",
+    "en-GB": "Refresh adapters"
+  },
+  "playback.aes67Refreshed": {
+    "zh-CN": "网卡列表已刷新。",
+    "zh-TW": "網路卡清單已重新整理。",
+    "zh-HK": "網絡卡清單已重新整理。",
+    "en-US": "Network adapters refreshed.",
+    "en-GB": "Network adapters refreshed."
+  },
+  "playback.aes67InterfaceNone": {
+    "zh-CN": "未找到已启用且支持组播的 IPv4 网卡",
+    "zh-TW": "找不到已啟用且支援組播的 IPv4 網路卡",
+    "zh-HK": "找不到已啟用且支援組播的 IPv4 網絡卡",
+    "en-US": "No active IPv4 network adapter with multicast support was found",
+    "en-GB": "No active IPv4 network adapter with multicast support was found"
+  },
+  "playback.aes67InterfaceSavedUnavailable": {
+    "zh-CN": "已保存的网卡（当前不可用）",
+    "zh-TW": "已儲存的網路卡（目前不可用）",
+    "zh-HK": "已儲存的網絡卡（目前不可用）",
+    "en-US": "Saved adapter (currently unavailable)",
+    "en-GB": "Saved adapter (currently unavailable)"
+  },
+  "playback.aes67Advanced": {
+    "zh-CN": "高级传输参数",
+    "zh-TW": "進階傳輸參數",
+    "zh-HK": "進階傳輸參數",
+    "en-US": "Advanced transport settings",
+    "en-GB": "Advanced transport settings"
+  },
+  "playback.aes67PayloadType": {
+    "zh-CN": "Payload type（RTP 动态负载类型）",
+    "zh-TW": "Payload type（RTP 動態負載類型）",
+    "zh-HK": "Payload type（RTP 動態負載類型）",
+    "en-US": "Payload type (RTP dynamic)",
+    "en-GB": "Payload type (RTP dynamic)"
+  },
+  "playback.aes67Ttl": {
+    "zh-CN": "TTL（多播跳数）",
+    "zh-TW": "TTL（多播躍點）",
+    "zh-HK": "TTL（多播躍點）",
+    "en-US": "TTL (multicast hops)",
+    "en-GB": "TTL (multicast hops)"
+  },
+  "playback.aes67Encoding": {
+    "zh-CN": "RTP 编码",
+    "zh-TW": "RTP 編碼",
+    "zh-HK": "RTP 編碼",
+    "en-US": "RTP encoding",
+    "en-GB": "RTP encoding"
+  },
+  "playback.aes67EncodingL24": {
+    "zh-CN": "L24（24 位）",
+    "zh-TW": "L24（24 位元）",
+    "zh-HK": "L24（24 位元）",
+    "en-US": "L24 (24-bit)",
+    "en-GB": "L24 (24-bit)"
+  },
+  "playback.aes67EncodingL16": {
+    "zh-CN": "L16（16 位）",
+    "zh-TW": "L16（16 位元）",
+    "zh-HK": "L16（16 位元）",
+    "en-US": "L16 (16-bit)",
+    "en-GB": "L16 (16-bit)"
+  },
+  "playback.aes67PacketTime": {
+    "zh-CN": "RTP 包时长",
+    "zh-TW": "RTP 封包時長",
+    "zh-HK": "RTP 封包時長",
+    "en-US": "RTP packet time",
+    "en-GB": "RTP packet time"
+  },
+  "playback.aes67PacketTime1ms": {
+    "zh-CN": "1 ms",
+    "zh-TW": "1 ms",
+    "zh-HK": "1 ms",
+    "en-US": "1 ms",
+    "en-GB": "1 ms"
+  },
+  "playback.aes67PacketTime4ms": {
+    "zh-CN": "4 ms",
+    "zh-TW": "4 ms",
+    "zh-HK": "4 ms",
+    "en-US": "4 ms",
+    "en-GB": "4 ms"
+  },
+  "playback.aes67PtpDomain": {
+    "zh-CN": "PTP 域",
+    "zh-TW": "PTP 網域",
+    "zh-HK": "PTP 網域",
+    "en-US": "PTP domain",
+    "en-GB": "PTP domain"
+  },
+  "playback.aes67SapInterval": {
+    "zh-CN": "SAP 通告间隔（ms）",
+    "zh-TW": "SAP 通告間隔（ms）",
+    "zh-HK": "SAP 通告間隔（ms）",
+    "en-US": "SAP interval (ms)",
+    "en-GB": "SAP interval (ms)"
+  },
+  "playback.aes67LockTimeout": {
+    "zh-CN": "PTP 锁定超时（ms）",
+    "zh-TW": "PTP 鎖定逾時（ms）",
+    "zh-HK": "PTP 鎖定逾時（ms）",
+    "en-US": "PTP lock timeout (ms)",
+    "en-GB": "PTP lock timeout (ms)"
+  },
+  "playback.aes67OutputDelay": {
+    "zh-CN": "输出延迟补偿（ms）",
+    "zh-TW": "輸出延遲補償（ms）",
+    "zh-HK": "輸出延遲補償（ms）",
+    "en-US": "Output delay compensation (ms)",
+    "en-GB": "Output delay compensation (ms)"
   }
 }

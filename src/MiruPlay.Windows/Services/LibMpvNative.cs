@@ -120,6 +120,10 @@ internal interface ILibMpvClient : IDisposable
 
 internal sealed class LibMpvNativeApi : IDisposable
 {
+    [DllImport("kernel32.dll", EntryPoint = "SetDllDirectoryW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetDllDirectory(string? path);
+
     private static readonly string[] RequiredExports =
     [
         "mpv_create",
@@ -155,10 +159,33 @@ internal sealed class LibMpvNativeApi : IDisposable
     private readonly MpvTerminateDestroyDelegate _terminateDestroy;
     private int _disposed;
 
+    /// <summary>
+    /// A custom libmpv build may depend on private runtime DLLs stored beside it
+    /// (for example the UCRT64 AES67 build and its aes67_tx_ffi.dll). NativeLibrary.Load
+    /// does not search the loaded DLL's directory for its transitive dependencies, so
+    /// temporarily add that directory to the process DLL search path while loading.
+    /// </summary>
+    private static IntPtr LoadRuntimeWithDependencies(string fullPath)
+    {
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(directory))
+            return NativeLibrary.Load(fullPath);
+        if (!SetDllDirectory(directory))
+            return NativeLibrary.Load(fullPath);
+        try
+        {
+            return NativeLibrary.Load(fullPath);
+        }
+        finally
+        {
+            SetDllDirectory(null);
+        }
+    }
+
     public LibMpvNativeApi(string libraryPath)
     {
         if (string.IsNullOrWhiteSpace(libraryPath)) throw new ArgumentException("A libmpv path is required.", nameof(libraryPath));
-        _library = NativeLibrary.Load(Path.GetFullPath(libraryPath));
+        _library = LoadRuntimeWithDependencies(Path.GetFullPath(libraryPath));
         try
         {
             _create = GetDelegate<MpvCreateDelegate>("mpv_create");

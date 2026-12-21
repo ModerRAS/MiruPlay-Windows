@@ -1,0 +1,37 @@
+diff --git a/audio/out/ao.c b/audio/out/ao.c
+--- a/audio/out/ao.c
++++ b/audio/out/ao.c
+@@ -51,6 +51,9 @@ extern const struct ao_driver audio_out_opensles;
+ extern const struct ao_driver audio_out_null;
+ extern const struct ao_driver audio_out_alsa;
+ extern const struct ao_driver audio_out_wasapi;
++#ifdef _WIN32
++extern const struct ao_driver audio_out_aes67;
++#endif
+ extern const struct ao_driver audio_out_pcm;
+ extern const struct ao_driver audio_out_lavc;
+ extern const struct ao_driver audio_out_sdl;
+@@ -85,6 +88,9 @@ static const struct ao_driver * const audio_out_drivers[] = {
+ #if HAVE_WASAPI
+     &audio_out_wasapi,
+ #endif
++#ifdef _WIN32
++    &audio_out_aes67,
++#endif
+ #if HAVE_OSS_AUDIO
+     &audio_out_oss,
+ #endif
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -966,6 +966,10 @@ if features['sndio']
+     sources += files('audio/out/ao_sndio.c')
+ endif
+ 
++if win32
++    sources += files('audio/out/ao_aes67.c')
++endif
++
+ wasapi = cc.has_header_symbol('audioclient.h', 'IAudioClient', required:
+     get_option('wasapi').require(win32))
+ features += {'wasapi': wasapi}

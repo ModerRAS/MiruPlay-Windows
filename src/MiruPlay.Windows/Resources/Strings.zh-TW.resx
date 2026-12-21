@@ -1847,4 +1847,36 @@
   <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>目前歌詞 · 由網易雲提供</value></data>
   <data name="tv.music.queue.subtitle" xml:space="preserve"><value>正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 瀏覽 · Back 關閉</value></data>
   <data name="tv.music.now.contextQueue" xml:space="preserve"><value>佇列 {0} / {1}</value></data>
+  <data name="playback.aes67" xml:space="preserve"><value>AES67 網路音訊輸出</value></data>
+  <data name="playback.aes67Hint" xml:space="preserve"><value>將內嵌 mpv 的音訊透過 AES67（ST 2110-30）傳送到網路，由 PTP 主時鐘同步。預設關閉；需使用支援 AES67 的 MiruPlay libmpv 執行階段並指定本機網路卡 IPv4。啟用後從下次播放生效，強制 48 kHz PCM，停用直通與本機退回。輸出延遲需依真實接收端校準。</value></data>
+  <data name="playback.aes67Enable" xml:space="preserve"><value>啟用 AES67 輸出</value></data>
+  <data name="playback.aes67EnableHint" xml:space="preserve"><value>僅對之後啟動的內嵌 mpv 播放生效；需要可達的 PTP Grandmaster 和真實網路卡 IPv4。</value></data>
+  <data name="playback.aes67Interface" xml:space="preserve"><value>本機網路卡 IPv4</value></data>
+  <data name="playback.aes67InterfaceHint" xml:space="preserve"><value>從目前啟用的網路卡中選擇用於 PTP 與 RTP 的本機 IPv4 位址。建議使用有線實體網路卡。</value></data>
+  <data name="playback.aes67Destination" xml:space="preserve"><value>RTP 目標位址</value></data>
+  <data name="playback.aes67DestinationHint" xml:space="preserve"><value>預設組播 239.69.0.1；也可填接收端單播 IPv4。</value></data>
+  <data name="playback.aes67Port" xml:space="preserve"><value>RTP 目標連接埠</value></data>
+  <data name="playback.aes67Sap" xml:space="preserve"><value>SAP 自動通告</value></data>
+  <data name="playback.aes67SapHint" xml:space="preserve"><value>開啟後定期組播 SDP 供接收端發現；關閉時需手動匯出 SDP。</value></data>
+  <data name="playback.aes67InterfaceInvalid" xml:space="preserve"><value>請選擇可用的本機網路卡。</value></data>
+  <data name="playback.aes67DestinationInvalid" xml:space="preserve"><value>AES67 RTP 目標位址無效。</value></data>
+  <data name="playback.aes67Unavailable" xml:space="preserve"><value>目前沒有可用的 AES67 內嵌 mpv 執行階段；請安裝包含 ao=aes67 的 MiruPlay 建置。不會退回本機播放器。</value></data>
+  <data name="playback.aes67EnabledNext" xml:space="preserve"><value>已啟用 AES67 輸出；下次開始播放時生效。</value></data>
+  <data name="playback.aes67Refresh" xml:space="preserve"><value>重新整理網路卡</value></data>
+  <data name="playback.aes67Refreshed" xml:space="preserve"><value>網路卡清單已重新整理。</value></data>
+  <data name="playback.aes67InterfaceNone" xml:space="preserve"><value>找不到已啟用且支援組播的 IPv4 網路卡</value></data>
+  <data name="playback.aes67InterfaceSavedUnavailable" xml:space="preserve"><value>已儲存的網路卡（目前不可用）</value></data>
+  <data name="playback.aes67Advanced" xml:space="preserve"><value>進階傳輸參數</value></data>
+  <data name="playback.aes67PayloadType" xml:space="preserve"><value>Payload type（RTP 動態負載類型）</value></data>
+  <data name="playback.aes67Ttl" xml:space="preserve"><value>TTL（多播躍點）</value></data>
+  <data name="playback.aes67Encoding" xml:space="preserve"><value>RTP 編碼</value></data>
+  <data name="playback.aes67EncodingL24" xml:space="preserve"><value>L24（24 位元）</value></data>
+  <data name="playback.aes67EncodingL16" xml:space="preserve"><value>L16（16 位元）</value></data>
+  <data name="playback.aes67PacketTime" xml:space="preserve"><value>RTP 封包時長</value></data>
+  <data name="playback.aes67PacketTime1ms" xml:space="preserve"><value>1 ms</value></data>
+  <data name="playback.aes67PacketTime4ms" xml:space="preserve"><value>4 ms</value></data>
+  <data name="playback.aes67PtpDomain" xml:space="preserve"><value>PTP 網域</value></data>
+  <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP 通告間隔（ms）</value></data>
+  <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP 鎖定逾時（ms）</value></data>
+  <data name="playback.aes67OutputDelay" xml:space="preserve"><value>輸出延遲補償（ms）</value></data>
 </root>

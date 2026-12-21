@@ -1,0 +1,15 @@
+[package]
+name = "miruplay-aes67-ffi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+description = "C ABI bridge between MiruPlay's mpv AES67 AO and aes67-tx"
+publish = false
+
+[lib]
+name = "aes67_tx_ffi"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aes67-tx = "=0.1.0"

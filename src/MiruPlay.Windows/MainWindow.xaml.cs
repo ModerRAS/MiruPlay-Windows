@@ -2633,6 +2633,186 @@ public partial class MainWindow : Window, IAsyncDisposable
         StatusText.Text = AppStrings.Get("playback.appliedNextPlayback");
     }
 
+    private static int ReadAes67Number(TextBox box, int fallback, Func<int, int> normalize) =>
+        int.TryParse(box.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            ? normalize(value)
+            : fallback;
+
+    private int ReadAes67Port() => ReadAes67Number(AudioAes67PortBox, MpvAes67OutputOptions.DefaultPort, MpvAes67OutputOptions.NormalizePort);
+    private int ReadAes67PayloadType() => ReadAes67Number(AudioAes67PayloadTypeBox, MpvAes67OutputOptions.DefaultPayloadType, MpvAes67OutputOptions.NormalizePayloadType);
+    private int ReadAes67Ttl() => ReadAes67Number(AudioAes67TtlBox, MpvAes67OutputOptions.DefaultTtl, MpvAes67OutputOptions.NormalizeTtl);
+    private int ReadAes67PtpDomain() => ReadAes67Number(AudioAes67PtpDomainBox, MpvAes67OutputOptions.DefaultPtpDomain, MpvAes67OutputOptions.NormalizePtpDomain);
+    private int ReadAes67SapIntervalMs() => ReadAes67Number(AudioAes67SapIntervalBox, MpvAes67OutputOptions.DefaultSapIntervalMs, MpvAes67OutputOptions.NormalizeSapIntervalMs);
+    private int ReadAes67LockTimeoutMs() => ReadAes67Number(AudioAes67LockTimeoutBox, MpvAes67OutputOptions.DefaultLockTimeoutMs, MpvAes67OutputOptions.NormalizeLockTimeoutMs);
+    private int ReadAes67OutputDelayMs() => ReadAes67Number(AudioAes67OutputDelayBox, MpvAes67OutputOptions.DefaultOutputDelayMs, MpvAes67OutputOptions.NormalizeOutputDelayMs);
+
+    private string ReadAes67Encoding() =>
+        AudioAes67EncodingBox.SelectedItem is ComboBoxItem { Tag: string value }
+            ? MpvAes67OutputOptions.NormalizeEncoding(value)
+            : MpvAes67OutputOptions.DefaultEncoding;
+
+    private int ReadAes67PacketTimeUs() =>
+        AudioAes67PacketTimeBox.SelectedItem is ComboBoxItem { Tag: string value } && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed)
+            ? MpvAes67OutputOptions.NormalizePacketTimeUs(parsed)
+            : MpvAes67OutputOptions.DefaultPacketTimeUs;
+
+    private AppSettings CaptureAes67Fields(AppSettings settings) => settings with
+    {
+        AudioAes67Interface = SelectedAes67Interface(),
+        AudioAes67Destination = MpvAes67OutputOptions.NormalizeDestination(AudioAes67DestinationBox.Text),
+        AudioAes67Port = ReadAes67Port(),
+        AudioAes67Sap = AudioAes67SapCheckBox.IsChecked == true,
+        AudioAes67PayloadType = ReadAes67PayloadType(),
+        AudioAes67Ttl = ReadAes67Ttl(),
+        AudioAes67Encoding = ReadAes67Encoding(),
+        AudioAes67PacketTimeUs = ReadAes67PacketTimeUs(),
+        AudioAes67SapIntervalMs = ReadAes67SapIntervalMs(),
+        AudioAes67LockTimeoutMs = ReadAes67LockTimeoutMs(),
+        AudioAes67OutputDelayMs = ReadAes67OutputDelayMs(),
+        AudioAes67PtpDomain = ReadAes67PtpDomain(),
+    };
+
+    private string SelectedAes67Interface() =>
+        AudioAes67InterfaceBox.SelectedItem is ComboBoxItem { Tag: Aes67NetworkInterfaceOption { IsAvailable: true } option }
+            ? option.Ipv4Address
+            : string.Empty;
+
+    private void PopulateAes67InterfaceOptions()
+    {
+        var options = Aes67NetworkInterfaceCatalog.GetAvailable();
+        var wanted = MpvAes67OutputOptions.NormalizeInterface(_settings.AudioAes67Interface);
+        AudioAes67InterfaceBox.Items.Clear();
+        ComboBoxItem? selected = null;
+        ComboBoxItem? firstAvailable = null;
+        if (wanted.Length > 0 && options.All(option => !string.Equals(option.Ipv4Address, wanted, StringComparison.OrdinalIgnoreCase)))
+        {
+            var unavailable = new Aes67NetworkInterfaceOption(
+                string.Empty,
+                AppStrings.Get("playback.aes67InterfaceSavedUnavailable"),
+                string.Empty,
+                wanted,
+                false);
+            selected = new ComboBoxItem { Content = unavailable.DisplayName, Tag = unavailable, IsEnabled = false };
+            AudioAes67InterfaceBox.Items.Add(selected);
+        }
+        foreach (var option in options)
+        {
+            var item = new ComboBoxItem { Content = option.DisplayName, Tag = option };
+            AudioAes67InterfaceBox.Items.Add(item);
+            firstAvailable ??= item;
+            if (string.Equals(option.Ipv4Address, wanted, StringComparison.OrdinalIgnoreCase)) selected = item;
+        }
+        if (selected is null && firstAvailable is not null) selected = firstAvailable;
+        if (selected is null && AudioAes67InterfaceBox.Items.Count == 0)
+        {
+            selected = new ComboBoxItem { Content = AppStrings.Get("playback.aes67InterfaceNone"), IsEnabled = false };
+            AudioAes67InterfaceBox.Items.Add(selected);
+        }
+        AudioAes67InterfaceBox.SelectedItem = selected;
+    }
+
+    private void NormalizeAes67Fields()
+    {
+        AudioAes67DestinationBox.Text = MpvAes67OutputOptions.NormalizeDestination(AudioAes67DestinationBox.Text);
+        AudioAes67PortBox.Text = ReadAes67Port().ToString(CultureInfo.InvariantCulture);
+        AudioAes67PayloadTypeBox.Text = ReadAes67PayloadType().ToString(CultureInfo.InvariantCulture);
+        AudioAes67TtlBox.Text = ReadAes67Ttl().ToString(CultureInfo.InvariantCulture);
+        AudioAes67PtpDomainBox.Text = ReadAes67PtpDomain().ToString(CultureInfo.InvariantCulture);
+        AudioAes67SapIntervalBox.Text = ReadAes67SapIntervalMs().ToString(CultureInfo.InvariantCulture);
+        AudioAes67LockTimeoutBox.Text = ReadAes67LockTimeoutMs().ToString(CultureInfo.InvariantCulture);
+        AudioAes67OutputDelayBox.Text = ReadAes67OutputDelayMs().ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void AudioAes67InterfaceBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        var selected = SelectedAes67Interface();
+        if (selected.Length == 0) return;
+        _settings = _settings with { AudioAes67Interface = selected };
+        _settingsStore.Save(_settings);
+        StatusText.Text = AppStrings.Get(_settings.AudioAes67Enabled ? "playback.aes67EnabledNext" : "playback.appliedNextPlayback");
+    }
+
+    private void AudioAes67Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        PopulateAes67InterfaceOptions();
+        var selected = SelectedAes67Interface();
+        var disabledForInvalidInterface = _settings.AudioAes67Enabled && selected.Length == 0;
+        _settings = _settings with
+        {
+            AudioAes67Enabled = _settings.AudioAes67Enabled && !disabledForInvalidInterface,
+            AudioAes67Interface = selected,
+        };
+        if (disabledForInvalidInterface) AudioAes67EnabledCheckBox.IsChecked = false;
+        _settingsStore.Save(_settings);
+        StatusText.Text = AppStrings.Get(disabledForInvalidInterface ? "playback.aes67InterfaceInvalid" : "playback.aes67Refreshed");
+    }
+
+    private void AudioAes67Enabled_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        NormalizeAes67Fields();
+        var enabled = AudioAes67EnabledCheckBox.IsChecked == true;
+        var selected = SelectedAes67Interface();
+        if (enabled && selected.Length == 0)
+        {
+            AudioAes67EnabledCheckBox.IsChecked = false;
+            StatusText.Text = AppStrings.Get("playback.aes67InterfaceInvalid");
+            return;
+        }
+        _settings = CaptureAes67Fields(_settings) with
+        {
+            AudioAes67Enabled = enabled,
+            // Network output is PCM-only; compressed passthrough would bypass DSP.
+            AudioPassthroughMode = enabled ? "off" : _settings.AudioPassthroughMode,
+        };
+        _settingsStore.Save(_settings);
+        if (enabled)
+        {
+            _loadingSettings = true;
+            AudioPassthroughModeBox.SelectedItem = AudioPassthroughModeBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, "off"));
+            _loadingSettings = false;
+            UpdatePassthroughUiState();
+        }
+        StatusText.Text = AppStrings.Get(enabled ? "playback.aes67EnabledNext" : "playback.appliedNextPlayback");
+    }
+
+    private void AudioAes67Field_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        NormalizeAes67Fields();
+        var selected = SelectedAes67Interface();
+        var disabledForInvalidInterface = _settings.AudioAes67Enabled && selected.Length == 0;
+        _settings = CaptureAes67Fields(_settings) with
+        {
+            AudioAes67Enabled = _settings.AudioAes67Enabled && !disabledForInvalidInterface,
+        };
+        if (disabledForInvalidInterface)
+        {
+            AudioAes67EnabledCheckBox.IsChecked = false;
+            StatusText.Text = AppStrings.Get("playback.aes67InterfaceInvalid");
+        }
+        _settingsStore.Save(_settings);
+    }
+
+    private void AudioAes67Sap_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        _settings = CaptureAes67Fields(_settings);
+        _settingsStore.Save(_settings);
+    }
+
+    private void AudioAes67Option_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        _settings = CaptureAes67Fields(_settings);
+        _settingsStore.Save(_settings);
+        StatusText.Text = AppStrings.Get(_settings.AudioAes67Enabled ? "playback.aes67EnabledNext" : "playback.appliedNextPlayback");
+    }
+
+
     private void AudioPassthroughCodec_Changed(object sender, RoutedEventArgs e)
     {
         if (_loadingSettings) return;
@@ -3080,6 +3260,21 @@ public partial class MainWindow : Window, IAsyncDisposable
                 .OfType<ComboBoxItem>()
                 .FirstOrDefault(item => Equals(item.Tag, AppSettingsStore.NormalizeAudioPassthroughMode(_settings.AudioPassthroughMode)))
                 ?? AudioPassthroughModeBox.Items[0];
+            AudioAes67EnabledCheckBox.IsChecked = _settings.AudioAes67Enabled;
+            PopulateAes67InterfaceOptions();
+            AudioAes67DestinationBox.Text = _settings.AudioAes67Destination;
+            AudioAes67PortBox.Text = _settings.AudioAes67Port.ToString(CultureInfo.InvariantCulture);
+            AudioAes67SapCheckBox.IsChecked = _settings.AudioAes67Sap;
+            AudioAes67PayloadTypeBox.Text = _settings.AudioAes67PayloadType.ToString(CultureInfo.InvariantCulture);
+            AudioAes67TtlBox.Text = _settings.AudioAes67Ttl.ToString(CultureInfo.InvariantCulture);
+            AudioAes67EncodingBox.SelectedItem = AudioAes67EncodingBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, _settings.AudioAes67Encoding)) ?? AudioAes67EncodingBox.Items[0];
+            AudioAes67PacketTimeBox.SelectedItem = AudioAes67PacketTimeBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, _settings.AudioAes67PacketTimeUs.ToString(CultureInfo.InvariantCulture))) ?? AudioAes67PacketTimeBox.Items[0];
+            AudioAes67PtpDomainBox.Text = _settings.AudioAes67PtpDomain.ToString(CultureInfo.InvariantCulture);
+            AudioAes67SapIntervalBox.Text = _settings.AudioAes67SapIntervalMs.ToString(CultureInfo.InvariantCulture);
+            AudioAes67LockTimeoutBox.Text = _settings.AudioAes67LockTimeoutMs.ToString(CultureInfo.InvariantCulture);
+            AudioAes67OutputDelayBox.Text = _settings.AudioAes67OutputDelayMs.ToString(CultureInfo.InvariantCulture);
             var passthroughCodecs = MpvAudioPassthroughOptionMapper
                 .ParseCodecs(_settings.AudioPassthroughCodecs)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);

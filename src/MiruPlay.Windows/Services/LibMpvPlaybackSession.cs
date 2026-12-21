@@ -683,7 +683,17 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         };
         if (languages is not null) SetOption("slang", languages);
 
-        var audioPassthroughMode = MpvAudioPassthroughOptionMapper.ParseMode(settings.AudioPassthroughMode);
+        // AES67 is an explicit PCM-only network path: it ignores WASAPI exclusive,
+        // direct sample-rate bypass and compressed passthrough. The AO still runs
+        // after mpv's DSP/loudness filters and never falls back to a local device.
+        if (settings.AudioAes67Enabled)
+        {
+            foreach (var argument in MpvAes67OutputOptions.BuildArguments(settings)) SetOptionArgument(argument);
+        }
+
+        var audioPassthroughMode = settings.AudioAes67Enabled
+            ? MpvAudioPassthroughMode.Off
+            : MpvAudioPassthroughOptionMapper.ParseMode(settings.AudioPassthroughMode);
         if (MpvAudioPassthroughOptionMapper.IsEnabled(audioPassthroughMode))
         {
             // Bitstream passthrough needs an exclusive WASAPI stream and cannot be
@@ -698,7 +708,7 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         }
         else
         {
-            ApplyAudioSrcBypass(settings);
+            if (!settings.AudioAes67Enabled) ApplyAudioSrcBypass(settings);
 
             var audioDsp = (settings.AudioDsp ?? AudioDspConfig.Neutral()).Normalize();
             var preset = audioDsp.Presets!.First(item => item.Id.Equals(audioDsp.SelectedPresetId, StringComparison.OrdinalIgnoreCase));

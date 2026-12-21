@@ -46,7 +46,7 @@ $installerScript = Join-Path $root 'installer\MiruPlay.iss'
 function Invoke-Checked {
     param([scriptblock]$Command, [string]$FailureMessage)
     & $Command
-    if ($LASTEXITCODE -ne 0) { throw "$FailureMessage (exit code $LASTEXITCODE)" }
+    if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$FailureMessage (exit code $LASTEXITCODE)" }
 }
 
 function Copy-ThirdPartyLicenses {
@@ -155,12 +155,24 @@ function Find-Iscc {
 
 if (-not (Test-Path $libMpvPath)) {
     if ($SkipLibMpvDownload) { throw "libmpv runtime is missing: $libMpvPath" }
-    Invoke-Checked { & (Join-Path $PSScriptRoot 'Get-LibMpvRuntime.ps1') -Destination $libMpvDirectory } 'libmpv runtime download failed'
+    Invoke-Checked { & (Join-Path $PSScriptRoot 'Get-LibMpvRuntime.ps1') -Destination $libMpvDirectory } 'AES67 libmpv runtime acquisition failed'
 }
-$expectedLibMpvHash = '88504ee5560942a955405e99dfb5971368e4cf851321f36565bf2a667271db1b'
+$expectedLibMpvHash = '6781f21ff688f3119fe00ac2e4b16b05d57f79aaf7e35a08b856b64bede42e2f'
+$expectedAes67BridgeHash = 'fa2a710baf50f9381d2fcdadf8c19831fa7b0bd4036d6621ad9605d0ab333c0e'
+$expectedLibMpvDllCount = 140
 $actualLibMpvHash = (Get-FileHash -Algorithm SHA256 $libMpvPath).Hash.ToLowerInvariant()
 if ($actualLibMpvHash -ne $expectedLibMpvHash) {
-    throw "libmpv runtime digest mismatch: $actualLibMpvHash"
+    throw "AES67 libmpv runtime digest mismatch: $actualLibMpvHash"
+}
+$bridgePath = Join-Path $libMpvDirectory 'aes67_tx_ffi.dll'
+if (-not (Test-Path -LiteralPath $bridgePath)) { throw "AES67 bridge is missing: $bridgePath" }
+$actualAes67BridgeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $bridgePath).Hash.ToLowerInvariant()
+if ($actualAes67BridgeHash -ne $expectedAes67BridgeHash) {
+    throw "AES67 bridge digest mismatch: $actualAes67BridgeHash"
+}
+$actualLibMpvDllCount = @(Get-ChildItem -LiteralPath $libMpvDirectory -Filter '*.dll' -File).Count
+if ($actualLibMpvDllCount -ne $expectedLibMpvDllCount) {
+    throw "AES67 runtime DLL count mismatch: $actualLibMpvDllCount (expected $expectedLibMpvDllCount)"
 }
 
 if (-not (Test-Path $sdl3Path)) {
@@ -190,6 +202,15 @@ New-Item -ItemType Directory -Force -Path $publishDirectory, $symbolsDirectory, 
 Invoke-Checked {
     dotnet publish $project -c Release -r $RuntimeIdentifier --self-contained true -p:Version=$Version -p:PublishTrimmed=false -o $publishDirectory
 } 'dotnet publish failed'
+
+$publishedRuntimeDirectory = Join-Path $publishDirectory 'runtime\libmpv'
+$publishedLibMpvPath = Join-Path $publishedRuntimeDirectory 'libmpv-2.dll'
+if (-not (Test-Path -LiteralPath $publishedLibMpvPath)) { throw "libmpv runtime was not copied into the publish output: $publishedLibMpvPath" }
+$publishedLibMpvHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $publishedLibMpvPath).Hash.ToLowerInvariant()
+if ($publishedLibMpvHash -ne $actualLibMpvHash) { throw "Published AES67 libmpv runtime digest mismatch: $publishedLibMpvHash" }
+if (-not (Test-Path -LiteralPath (Join-Path $publishedRuntimeDirectory 'aes67_tx_ffi.dll'))) { throw 'Published output is missing aes67_tx_ffi.dll.' }
+$publishedRuntimeDllCount = @(Get-ChildItem -LiteralPath $publishedRuntimeDirectory -Filter '*.dll' -File).Count
+if ($publishedRuntimeDllCount -ne $expectedLibMpvDllCount) { throw "Published AES67 runtime has $publishedRuntimeDllCount DLLs; expected $expectedLibMpvDllCount." }
 
 $publishedSdl3Path = Join-Path $publishDirectory 'runtime\sdl3\SDL3.dll'
 if (-not (Test-Path $publishedSdl3Path)) {
