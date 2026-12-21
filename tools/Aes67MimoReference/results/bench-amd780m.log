@@ -1,0 +1,38 @@
+Vulkan device: AMD Radeon 780M Graphics (IntegratedGpu), api 1.4.367, driver 0x8001a8, compute family 0, heaps=types=[0] heap0 DeviceLocal, [1] heap1 HostVisible, HostCoherent, [2] heap2 DeviceLocal, HostVisible, HostCoherent, [3] heap1 HostVisible, HostCoherent, HostCached, [4] heap0 DeviceLocal, DeviceCoherentAMD, DeviceUncachedAMD, [5] heap1 HostVisible, HostCoherent, DeviceCoherentAMD, DeviceUncachedAMD; heaps=52.0GiB local, 26.0GiB, 0.2GiB local
+Device: AMD Radeon 780M Graphics | IntegratedGpu | Vulkan API 1.4.367 | 48 kHz, 16x16, L=625001 taps/path
+P=4096 Q=1 K=153 | H=1224.3 MiB X=128.0 MiB Work=32.0 MiB Alloc=1393.8 MiB | init=1984 ms | batch audio=0.085s
+  submit->fence+copy: median=22.26 ms p95=23.62 max=23.71 ms | end-to-end total: median=22.65 ms p95=23.97 max=24.05 ms | fill mean=0.39 copy mean=0.03 ms | RT x3.77 (worst x3.55)
+  output sanity (last batch): rms=0.5799 peak=1.7316 nonFinite=0
+P=4096 Q=2 K=153 | H=1224.3 MiB X=128.0 MiB Work=32.0 MiB Alloc=1395.1 MiB | init=1939 ms | batch audio=0.171s
+  submit->fence+copy: median=22.64 ms p95=23.77 max=24.28 ms | end-to-end total: median=23.33 ms p95=24.75 max=24.96 ms | fill mean=0.64 copy mean=0.06 ms | RT x7.32 (worst x6.84)
+  output sanity (last batch): rms=0.5799 peak=1.7428 nonFinite=0
+P=4096 Q=4 K=153 | H=1224.3 MiB X=128.0 MiB Work=32.0 MiB Alloc=1397.6 MiB | init=1989 ms | batch audio=0.341s
+  submit->fence+copy: median=28.50 ms p95=31.18 max=31.57 ms | end-to-end total: median=29.76 ms p95=32.13 max=32.47 ms | fill mean=0.88 copy mean=0.12 ms | RT x11.47 (worst x10.51)
+  output sanity (last batch): rms=0.5799 peak=1.7401 nonFinite=0
+P=4096 Q=8 K=153 | H=1224.3 MiB X=128.0 MiB Work=32.0 MiB Alloc=1402.6 MiB | init=1977 ms | batch audio=0.683s
+  submit->fence+copy: median=42.10 ms p95=44.36 max=44.64 ms | end-to-end total: median=43.87 ms p95=46.06 max=46.37 ms | fill mean=1.52 copy mean=0.27 ms | RT x15.56 (worst x14.72)
+  output sanity (last batch): rms=0.5799 peak=1.7346 nonFinite=0
+P=8192 Q=1 K=77 | H=1232.2 MiB X=128.0 MiB Work=32.0 MiB Alloc=1403.2 MiB | init=2404 ms | batch audio=0.171s
+  submit->fence+copy: median=26.29 ms p95=31.17 max=34.02 ms | end-to-end total: median=27.23 ms p95=32.33 max=34.96 ms | fill mean=0.99 copy mean=0.06 ms | RT x6.27 (worst x4.88)
+  output sanity (last batch): rms=0.5799 peak=1.7428 nonFinite=0
+P=8192 Q=2 K=77 | H=1232.2 MiB X=128.0 MiB Work=32.0 MiB Alloc=1405.7 MiB | init=2387 ms | batch audio=0.341s
+  submit->fence+copy: median=25.87 ms p95=26.36 max=26.94 ms | end-to-end total: median=27.00 ms p95=27.87 max=28.03 ms | fill mean=1.07 copy mean=0.11 ms | RT x12.64 (worst x12.18)
+  output sanity (last batch): rms=0.5799 peak=1.7401 nonFinite=0
+P=8192 Q=4 K=77 | H=1232.2 MiB X=128.0 MiB Work=32.0 MiB Alloc=1410.7 MiB | init=2397 ms | batch audio=0.683s
+  submit->fence+copy: median=37.07 ms p95=39.81 max=42.74 ms | end-to-end total: median=39.18 ms p95=42.09 max=46.06 ms | fill mean=1.88 copy mean=0.33 ms | RT x17.42 (worst x14.82)
+  output sanity (last batch): rms=0.5799 peak=1.7346 nonFinite=0
+P=8192 Q=8 K=77 | H=1232.2 MiB X=128.0 MiB Work=32.0 MiB Alloc=1420.7 MiB | init=2613 ms | batch audio=1.365s
+  submit->fence+copy: median=59.13 ms p95=75.41 max=90.27 ms | end-to-end total: median=63.70 ms p95=81.58 max=97.45 ms | fill mean=4.61 copy mean=0.44 ms | RT x21.43 (worst x14.01)
+  output sanity (last batch): rms=0.5799 peak=1.7400 nonFinite=0
+P=32768 Q=1 K=20 | H=1280.0 MiB X=128.0 MiB Work=32.0 MiB Alloc=1460.0 MiB | init=2670 ms | batch audio=0.683s
+  submit->fence+copy: median=39.05 ms p95=45.16 max=45.38 ms | end-to-end total: median=43.63 ms p95=50.30 max=51.07 ms | fill mean=3.50 copy mean=0.20 ms | RT x15.65 (worst x13.37)
+  output sanity (last batch): rms=0.5799 peak=1.7346 nonFinite=0
+P=32768 Q=2 K=20 | H=1280.0 MiB X=128.0 MiB Work=32.0 MiB Alloc=1470.0 MiB | init=2643 ms | batch audio=1.365s
+  submit->fence+copy: median=49.55 ms p95=51.40 max=51.84 ms | end-to-end total: median=53.70 ms p95=55.55 max=56.09 ms | fill mean=3.86 copy mean=0.34 ms | RT x25.43 (worst x24.34)
+  output sanity (last batch): rms=0.5799 peak=1.7400 nonFinite=0
+P=32768 Q=4 K=20 | H=1280.0 MiB X=128.0 MiB Work=32.0 MiB Alloc=1490.0 MiB | init=2661 ms | batch audio=2.731s
+  submit->fence+copy: median=78.77 ms p95=80.20 max=80.56 ms | end-to-end total: median=86.35 ms p95=88.21 max=88.31 ms | fill mean=6.82 copy mean=0.66 ms | RT x31.62 (worst x30.92)
+  output sanity (last batch): rms=0.5799 peak=1.7428 nonFinite=0
+P=32768 Q=8 K=20 | H=1280.0 MiB X=128.0 MiB Work=64.0 MiB Alloc=1562.0 MiB | init=2697 ms | batch audio=5.461s
+  submit->fence+copy: median=141.33 ms p95=145.08 max=145.37 ms | end-to-end total: median=155.34 ms p95=160.14 max=161.03 ms | fill mean=12.14 copy mean=1.53 ms | RT x35.16 (worst x33.91)
+  output sanity (last batch): rms=0.5799 peak=1.7426 nonFinite=0

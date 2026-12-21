@@ -1,0 +1,28 @@
+﻿  maxAbs=3.220E-015 rms=3.970E-016 peakErr=-289.8dBFS rmsErr=-308.0dBFS signal=-7.4dBFS worst@1260
+PASS cpu-fdl-vs-direct (24 ms)
+  kernel [.25,.5,.25] at center N=8: post-ringing z[N]=0.250; normal blocks=4, full-support blocks=5; zeros normal=8 full=12
+  baseline D=312500: zeros for z[0..N)=313344 (6.53s), zeros for full post-ringing z[0..N+D)=628736 (13.10s)
+PASS timeline-eof-semantics (1 ms)
+  P=64 Q=1 L=193 K=4 blocks=18: maxAbs=6.427E-007 rms=1.308E-007 peakErr=-123.8dBFS rmsErr=-137.7dBFS signal=-6.6dBFS worst@2639
+PASS gpu-dense-p64-q1 (198 ms)
+  P=64 Q=4 L=257 K=5 blocks=18: maxAbs=5.326E-007 rms=1.324E-007 peakErr=-125.5dBFS rmsErr=-137.6dBFS signal=-6.9dBFS worst@12143
+PASS gpu-dense-p64-q4 (112 ms)
+  P=128 Q=2 L=385 K=4 blocks=14: maxAbs=6.639E-007 rms=1.469E-007 peakErr=-123.6dBFS rmsErr=-136.7dBFS signal=-6.8dBFS worst@4287
+PASS gpu-dense-p128-q2 (112 ms)
+  P=128 Q=8 L=513 K=5 blocks=14: maxAbs=6.895E-007 rms=1.462E-007 peakErr=-123.2dBFS rmsErr=-136.7dBFS signal=-7.1dBFS worst@19115
+PASS gpu-dense-p128-q8 (112 ms)
+  maxAbs=4.685E-007 rms=9.523E-008 peakErr=-126.6dBFS rmsErr=-140.4dBFS signal=-6.3dBFS worst@10975
+PASS gpu-routing-sign (96 ms)
+  shifted taps land at 313 and 690; maxAbs=1.192E-007 rms=2.589E-009 peakErr=-138.5dBFS rmsErr=-171.7dBFS signal=-39.1dBFS worst@2738
+PASS gpu-impulse-delay (88 ms)
+  maxAbs=1.156E-007 rms=3.606E-008 peakErr=-138.7dBFS rmsErr=-148.9dBFS signal=-19.5dBFS worst@268
+PASS gpu-short-input-prefill (89 ms)
+  zeros normal/full=128/256; tailPeak=0.200; maxAbs=1.825E-007 rms=4.089E-008 peakErr=-134.8dBFS rmsErr=-147.8dBFS signal=-11.3dBFS worst@1271
+PASS gpu-eof-post-ringing (89 ms)
+  P=4096 Q=1 L=8193 K=3 blocks=2: maxAbs=7.878E-007 rms=1.610E-007 peakErr=-122.1dBFS rmsErr=-135.9dBFS signal=-9.7dBFS worst@9663
+PASS gpu-p4096-dense-q1 (267 ms)
+  P=8192 Q=2 L=65537 K=9 maxAbs=5.960E-007
+PASS gpu-p8192-identity-q2 (434 ms)
+  P=32768 Q=1 L=65537 K=3 maxAbs=6.557E-007
+PASS gpu-p32768-identity-q1 (537 ms)
+SUMMARY passed=13 failed=0

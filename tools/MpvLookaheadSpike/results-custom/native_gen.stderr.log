@@ -1,0 +1,7 @@
+[lookahead-spike] INIT H=4.000s taps=65 D=32 chunk_ms=250 delay_ms=150 tail=0
+[lookahead-spike] CONFIG gen=0 rate=48000 ch=16 fmt=0x5 taps=65 D=32 H=4.000s chunk=12000 delay=150ms tail=0 raw_mb=19.3
+[lookahead-spike] FIRST_OUTPUT gen=0 pts=0.000000 samples=12000 wall_ms=159
+[lookahead-spike] RESET gen=1 resets=1 generation_bumped pending_dropped=14 ready_dropped=1 stale=0
+[lookahead-spike] CONFIG gen=1 rate=48000 ch=16 fmt=0x5 taps=65 D=32 H=4.000s chunk=12000 delay=150ms tail=0 raw_mb=19.3
+[lookahead-spike] STALE_DISCARD job_gen=0 current_gen=1 phase=before_compute
+[lookahead-spike] FIRST_OUTPUT gen=1 pts=25.003000 samples=12000 wall_ms=283

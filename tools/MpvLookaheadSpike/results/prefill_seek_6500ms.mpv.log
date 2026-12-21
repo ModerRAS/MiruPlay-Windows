@@ -1,0 +1,471 @@
+[   0.001][v][cplayer] mpv v0.42.0-38-gbcde6b93c Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Nov 11 2026 00:41:52
+[   0.001][v][cplayer] libplacebo version: v7.391.0 (v7.387.0-37-gc2cf6e7-dirty)
+[   0.001][v][cplayer] FFmpeg version: N-128766-gcd4e96eb3
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.28.100
+[   0.002][v][cplayer]    libavdevice     63.6.100
+[   0.002][v][cplayer]    libavfilter     12.12.100
+[   0.002][v][cplayer]    libavformat     63.18.100
+[   0.002][v][cplayer]    libavutil       61.20.100
+[   0.002][v][cplayer]    libswresample   7.7.100
+[   0.002][v][cplayer]    libswscale      10.6.100
+[   0.002][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/meson_cross.txt
+[   0.002][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Built with NDEBUG.
+[   0.002][v][cplayer] Command line options: '--no-config' '--load-scripts=no' '--terminal=no' '--input-terminal=no' '--vo=null' '--ao=null' '--ao-null-buffer=0.2' '--ao-null-outburst=1024' '--ao-null-latency=0' '--ao-null-untimed=no' '--ao-null-format=float' '--audio-channels=16' '--audio-samplerate=48000' '--audio-format=float' '--video-sync=audio' '--keep-open=no' '--idle=no' '--force-window=no' '--msg-level=all=v' '--log-file=C:\WorkSpace\CSharp\MiruPlay-Windows\.agents\worktrees\dsh-1903926e-a852\tools\MpvLookaheadSpike\results\prefill_seek_6500ms.mpv.log' '--af=lavfi=[adelay=6500:all=1,atrim=start=6.5,asetpts=PTS-6.5/TB]' 'R:\Temp\mpv-spike\media\mimo16_12s.mkv' '--input-ipc-server=\\.\pipe\mpv-lookahead-66b84b7fdec4'
+[   0.002][v][cplayer] mpv v0.42.0-38-gbcde6b93c Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Nov 11 2026 00:41:52
+[   0.002][v][cplayer] libplacebo version: v7.391.0 (v7.387.0-37-gc2cf6e7-dirty)
+[   0.002][v][cplayer] FFmpeg version: N-128766-gcd4e96eb3
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.28.100
+[   0.002][v][cplayer]    libavdevice     63.6.100
+[   0.002][v][cplayer]    libavfilter     12.12.100
+[   0.002][v][cplayer]    libavformat     63.18.100
+[   0.002][v][cplayer]    libavutil       61.20.100
+[   0.002][v][cplayer]    libswresample   7.7.100
+[   0.002][v][cplayer]    libswscale      10.6.100
+[   0.002][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/meson_cross.txt
+[   0.002][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Built with NDEBUG.
+[   0.002][d][global] home path: '' -> '-'
+[   0.002][d][global] user path: '~~home/' -> ''
+[   0.002][d][global] user path: '~~old_home/' -> ''
+[   0.002][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'load-scripts' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'vo' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-buffer' = '0.2' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-outburst' = '1024' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-latency' = '0' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-untimed' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-format' = 'float' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-channels' = '16' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-samplerate' = '48000' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-format' = 'float' (flags = 8)
+[   0.002][v][cplayer] Setting option 'video-sync' = 'audio' (flags = 8)
+[   0.002][v][cplayer] Setting option 'keep-open' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'idle' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'force-window' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'msg-level' = 'all=v' (flags = 8)
+[   0.002][v][cplayer] Setting option 'log-file' = 'C:\WorkSpace\CSharp\MiruPlay-Windows\.agents\worktrees\dsh-1903926e-a852\tools\MpvLookaheadSpike\results\prefill_seek_6500ms.mpv.log' (flags = 8)
+[   0.002][v][cplayer] Setting option 'af' = 'lavfi=[adelay=6500:all=1,atrim=start=6.5,asetpts=PTS-6.5/TB]' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\mpv-lookahead-66b84b7fdec4' (flags = 8)
+[   0.002][d][osc] Loading lua script @osc.lua...
+[   0.002][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.002][d][stats] Loading lua script @stats.lua...
+[   0.002][d][console] Loading lua script @console.lua...
+[   0.002][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.002][d][select] Loading lua script @select.lua...
+[   0.002][d][positioning] Loading lua script @positioning.lua...
+[   0.003][d][commands] Loading lua script @commands.lua...
+[   0.003][v][clipboard] Initialized win32 clipboard backend.
+[   0.003][d][osc] loading mp.defaults
+[   0.003][d][auto_profiles] loading mp.defaults
+[   0.003][d][select] loading mp.defaults
+[   0.003][d][positioning] loading mp.defaults
+[   0.003][d][ytdl_hook] loading mp.defaults
+[   0.003][d][stats] loading mp.defaults
+[   0.003][d][console] loading mp.defaults
+[   0.003][d][commands] loading mp.defaults
+[   0.003][v][cplayer] Waiting for scripts...
+[   0.003][v][ipc] Starting IPC master
+[   0.003][d][auto_profiles] loading @auto_profiles.lua
+[   0.003][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.003][d][osc] loading @osc.lua
+[   0.003][d][positioning] loading @positioning.lua
+[   0.003][d][select] loading @select.lua
+[   0.003][d][stats] loading @stats.lua
+[   0.003][d][console] loading @console.lua
+[   0.003][d][commands] loading @commands.lua
+[   0.003][d][positioning] reading options for positioning
+[   0.003][d][positioning] script-opts/positioning.conf not found.
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][commands] reading options for commands
+[   0.004][d][commands] script-opts/commands.conf not found.
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][v][ipc] Listening to IPC pipe.
+[   0.004][d][ytdl_hook] reading options for ytdl_hook
+[   0.004][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.004][d][select] reading options for select
+[   0.004][d][select] script-opts/select.conf not found.
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.004][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.004][d][auto_profiles] Destroying client handle...
+[   0.005][d][console] reading options for console
+[   0.005][d][console] script-opts/console.conf not found.
+[   0.005][d][stats] reading options for stats
+[   0.005][d][stats] script-opts/stats.conf not found.
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][v][ipc_0] Client connected
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="showhide", contents="mouse_move script-binding osc/__keybinding1\nmouse_leave script-binding osc/__keybinding2\n", flags="force"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="showhide_wc", contents="mouse_move script-binding osc/__keybinding3\nmouse_leave script-binding osc/__keybinding4\n", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide_wc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input", contents="mbtn_left script-binding osc/__keybinding5\nmbtn_mid script-binding osc/__keybinding6\nmbtn_right script-binding osc/__keybinding7\nshift+mbtn_left script-binding osc/__keybinding8\nwheel_up script-binding osc/__keybinding9\nwheel_down script-binding osc/__keybinding10\nmbtn_left_dbl ignore\nshift+mbtn_left_dbl ignore\nmbtn_right_dbl ignore\n", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input", flags=""]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="window-controls", contents="mbtn_left script-binding osc/__keybinding11\n", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="window-controls", flags=""]
+[   0.007][d][osc] reading options for osc
+[   0.007][d][osc] script-opts/osc.conf not found.
+[   0.007][v][cplayer] Set property: user-data/osc/visibility="auto" -> 1
+[   0.007][d][cplayer] Run command: disable-section, flags=64, args=[name="input"]
+[   0.007][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls"]
+[   0.007][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.007][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.007][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: user-data/osc/margins={"b":0,"r":0,"t":0,"l":0} -> 1
+[   0.008][v][cplayer] Done loading scripts.
+[   0.008][d][global] state path: 'watch_later' -> '-'
+[   0.008][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.008][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.008][d][global] state path: 'watch_later' -> '-'
+[   0.008][v][cplayer] Running hook: auto_profiles/on_load
+[   0.008][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.008][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][ytdl_hook] playlist hook
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: user-data/osc/margins={"b":0,"r":0,"t":0,"l":0} -> 1
+[   0.008][d][osc] osc_init
+[   0.008][v][ifo_dvda] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.008][v][ifo_dvdnav] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.008][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.008][v][bdmv/bluray] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.008][v][cplayer] Set property: user-data/osc/margins={"b":0,"r":0,"t":0,"l":0} -> 1
+[   0.008][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.008][v][file] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.008][v][osd/libass] libass API version: 0x1705000
+[   0.008][v][osd/libass] libass source: meson, commit: 0.17.5-25-g21b5a54fceff49c126c201d4b51c6445287a5072
+[   0.008][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.008][d][file] Stream opened successfully.
+[   0.008][v][demux] Trying demuxers for level=normal.
+[   0.008][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.008][v][osd/libass] Shaper: FriBidi 1.0.18 (SIMPLE) HarfBuzz-ng 15.1.0 (COMPLEX)
+[   0.008][v][osd/libass] Setting up fonts...
+[   0.009][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.009][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.009][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.009][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.009][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.009][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.009][d][mkv] Found the head...
+[   0.009][d][mkv] + a segment...
+[   0.009][d][mkv] Parsing seek head...
+[   0.009][d][mkv] |+ segment information...
+[   0.009][d][mkv] float 12000.000000
+[   0.009][d][mkv] | + muxing app: Lavf63.1.102
+[   0.009][d][mkv] | + writing app: Lavf63.1.102
+[   0.009][d][mkv] | + timecode scale: 1000000
+[   0.009][d][mkv] | + duration: 12.000s
+[   0.009][d][mkv] | + segment uid 40 08 26 0a db 7d f1 51 44 33 a3 95 07 fb 8b 9b
+[   0.009][d][mkv] |+ segment tracks...
+[   0.009][d][mkv] float 48000.000000
+[   0.009][d][mkv] | + a track...
+[   0.009][d][mkv] |  + Track number: 1
+[   0.009][d][mkv] |  + Track type: Audio
+[   0.009][d][mkv] |  + Audio track
+[   0.009][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.009][d][mkv] |   + Bit depth: 16
+[   0.009][d][mkv] |   + Channels: 16
+[   0.009][d][mkv] |  + Codec ID: A_PCM/INT/LIT
+[   0.009][d][mkv] |  + Language: und
+[   0.009][d][mkv] |  + Default flag: 0
+[   0.009][d][mkv] | + a track...
+[   0.009][d][mkv] |  + Track number: 2
+[   0.009][d][mkv] |  + Track type: Video
+[   0.009][d][mkv] |  + Video track
+[   0.009][d][mkv] |   + Pixel width: 320
+[   0.009][d][mkv] |   + Pixel height: 180
+[   0.009][d][mkv] |    + Levels: limited
+[   0.009][d][mkv] |  + Codec ID: V_MPEG4/ISO/AVC
+[   0.009][d][mkv] |  + CodecPrivate, length 39
+[   0.009][d][mkv] |  + Language: und
+[   0.009][d][mkv] |  + Default flag: 0
+[   0.009][d][mkv] |  + Default duration: 33.333ms ( = 30.000 fps)
+[   0.009][d][mkv] |+ found cluster
+[   0.009][v][mkv] Deferring reading cues.
+[   0.009][v][mkv] All headers are parsed!
+[   0.009][v][demux] Detected file format: Matroska
+[   0.009][v][cplayer] Opening done: R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.009][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.009][v][osd/libass] Done.
+[   0.010][v][find_files] Loading external files in R:\Temp\mpv-spike\media\
+[   0.010][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.010][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.010][d][osc] osc_init
+[   0.010][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.010][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.010][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.010][v][mkv] select track 1
+[   0.010][v][mkv] select track 0
+[   0.010][i][cplayer] ● Video  --vid=1  (h264 320x180 30 fps)
+[   0.010][i][cplayer] ● Audio  --aid=1  (pcm_s16le 16ch 48000 Hz)
+[   0.011][v][vd] Container reported FPS: 30.000000
+[   0.011][v][vd] Codec list:
+[   0.011][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.011][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.011][v][vd]     h264_amf (h264) - H264 AMD AMF video decoder
+[   0.011][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.011][v][vd] Opening decoder h264
+[   0.011][v][vd] No hardware decoding requested.
+[   0.011][v][vd] Using software decoding.
+[   0.011][v][vd] Detected 16 logical cores.
+[   0.011][v][vd] Requesting 16 threads for decoding.
+[   0.013][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.013][d][vd] DR parameter change to 320x194 yuv420p align=64
+[   0.013][d][vd] Allocating new (host-cached) DR image...
+[   0.013][d][vd] ...failed..
+[   0.013][v][vd] DR failed - disabling.
+[   0.013][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.013][v][vf] User filter list:
+[   0.013][v][vf]   (empty)
+[   0.013][v][ad] Codec list:
+[   0.013][v][ad]     pcm_s16le - PCM signed 16-bit little-endian
+[   0.013][v][ad] Opening decoder pcm_s16le
+[   0.014][v][ad] Requesting 1 threads for decoding.
+[   0.014][v][ad] Selected decoder: pcm_s16le - PCM signed 16-bit little-endian
+[   0.014][v][user_filter_wrapper] Setting option 'graph' = 'adelay=6500:all=1,atrim=start=6.5,asetpts=PTS-6.5/TB' (flags = 0)
+[   0.015][v][af] User filter list:
+[   0.015][v][af]   lavfi (lavfi.00)
+[   0.015][v][cplayer] Starting playback...
+[   0.015][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.019][v][vd] Using software decoding.
+[   0.019][v][vd] Decoder format: 320x180 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vd] Using container aspect ratio.
+[   0.019][v][vf] [in] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vf] [userdeint] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vf] [userdeint] (disabled)
+[   0.019][v][vf] [autovflip] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vf] [autovflip] (disabled)
+[   0.019][v][vf] [autorotate] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vf] [autorotate] (disabled)
+[   0.019][v][vf] [convert] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][vf] [convert] (disabled)
+[   0.019][v][vf] [out] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.019][v][af] [in] 48000Hz unknown16 (empty) 16ch 
+[   0.019][v][af] [lavfi] 48000Hz unknown16 (empty) 16ch 
+[   0.019][d][ffmpeg] mpv_src_in0: tb:1/48000 samplefmt:s16 samplerate:48000 chlayout:16 channels
+[   0.019][d][ffmpeg] Parsed_adelay_0: auto-inserting filter 'auto_aresample_0' between the filter 'mpv_src_in0' and the filter 'Parsed_adelay_0'
+[   0.019][d][ffmpeg] auto_aresample_0: ch:16 chl:16 channels fmt:s16 r:48000Hz -> ch:16 chl:16 channels fmt:s16p r:48000Hz
+[   0.019][d][ffmpeg] Parsed_atrim_1: TB:0.000021 FRAME_RATE:nan SAMPLE_RATE:48000.000000
+[   0.019][d][lavfi] Filter graph:
+[   0.019][d][lavfi]                                                              +-----------------+
+[   0.019][d][lavfi] auto_aresample_0:default--[48000Hz s16p:16 channels]--default| Parsed_adelay_0 |default--[48000Hz s16p:16 channels]--Parsed_atrim_1:default
+[   0.019][d][lavfi]                                                              |    (adelay)     |
+[   0.019][d][lavfi]                                                              +-----------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi]                                                             +----------------+
+[   0.019][d][lavfi] Parsed_adelay_0:default--[48000Hz s16p:16 channels]--default| Parsed_atrim_1 |default--[48000Hz s16p:16 channels]--Parsed_asetpts_2:default
+[   0.019][d][lavfi]                                                             |    (atrim)     |
+[   0.019][d][lavfi]                                                             +----------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi]                                                            +------------------+
+[   0.019][d][lavfi] Parsed_atrim_1:default--[48000Hz s16p:16 channels]--default| Parsed_asetpts_2 |default--[48000Hz s16p:16 channels]--mpv_sink_out0:default
+[   0.019][d][lavfi]                                                            |    (asetpts)     |
+[   0.019][d][lavfi]                                                            +------------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi]                                                              +---------------+
+[   0.019][d][lavfi] Parsed_asetpts_2:default--[48000Hz s16p:16 channels]--default| mpv_sink_out0 |
+[   0.019][d][lavfi]                                                              | (abuffersink) |
+[   0.019][d][lavfi]                                                              +---------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi] +-------------+
+[   0.019][d][lavfi] | mpv_src_in0 |default--[48000Hz s16:16 channels]--auto_aresample_0:default
+[   0.019][d][lavfi] |  (abuffer)  |
+[   0.019][d][lavfi] +-------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi]                                                        +------------------+
+[   0.019][d][lavfi] mpv_src_in0:default--[48000Hz s16:16 channels]--default| auto_aresample_0 |default--[48000Hz s16p:16 channels]--Parsed_adelay_0:default
+[   0.019][d][lavfi]                                                        |   (aresample)    |
+[   0.019][d][lavfi]                                                        +------------------+
+[   0.019][d][lavfi] 
+[   0.019][d][lavfi] 
+[   0.020][v][af] [userspeed] 48000Hz unknown16 (empty) 16ch 
+[   0.020][v][af] [userspeed] (disabled)
+[   0.020][v][af] [convert] 48000Hz unknown16 (empty) 16ch 
+[   0.020][v][ao] Trying audio driver 'null'
+[   0.020][v][ao/null] requested format: 48000 Hz, unknown16 channels, float
+[   0.020][v][ao/null] Channel layouts:
+[   0.020][v][ao/null]  - anything
+[   0.020][v][ao/null] result: unknown16
+[   0.020][v][ao/null] device buffer: 9216 samples.
+[   0.020][v][ao/null] using soft-buffer of 9600 samples.
+[   0.020][i][cplayer] AO: [null] 48000Hz unknown16 (empty) 16ch float
+[   0.020][v][cplayer] AO: Description: Null audio output
+[   0.020][v][autoconvert] inserting resampler
+[   0.020][v][swresample] format change, reinitializing resampler
+[   0.020][v][swresample] 48000Hz unknown16 s16p -> 48000Hz unknown16 float
+[   0.020][v][af] [out] 48000Hz unknown16 (empty) 16ch 
+[   0.020][i][cplayer] VO: [null] 320x180 yuv420p
+[   0.020][v][cplayer] VO: Description: Null video output
+[   0.020][v][vo/null] reconfig to 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.020][v][cplayer] first video frame after restart shown
+[   0.021][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.021][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.021][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.021][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.022][d][global] user path: '~~/menu.conf' -> 'menu.conf'
+[   0.022][v][cplayer] Set property: user-data/osc/margins={"b":0,"r":0,"t":0,"l":0} -> 1
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_osc", contents="", flags="default"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_osc", contents="", flags="force"]
+[   0.022][v][cplayer] audio ready
+[   0.022][d][cplayer] starting video playback
+[   0.022][v][cplayer] starting audio playback
+[   0.022][v][cplayer] playback restart complete @ 0.000000, audio=playing, video=playing
+[   0.022][v][ao/null] starting AO
+[   0.023][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.026][d][ao/wasapi] Hotplug init
+[   0.027][d][ao/wasapi] Monitoring for hotplug events
+[   0.055][d][osc] osc_init
+[   0.090][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.090][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.090][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.090][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.090][v][cplayer] Set property: user-data/osc/margins={"b":0,"r":0,"t":0,"l":0} -> 1
+[   1.979][d][cplayer] Run command: seek, flags=64, args=[target="4.000000", flags="absolute+exact", legacy="unused"]
+[   1.979][v][mkv] queuing seek to 4.000000
+[   1.979][v][mkv] execute seek (to 4.000000 flags 32)
+[   1.979][v][mkv] Seeking to 18916293 to read header element 0x1c53bb6b.
+[   1.979][v][file] stream level seek from 5636096 to 18916293
+[   1.979][v][mkv] Parsing cues...
+[   1.979][w][mkv] Discarding potentially broken or useless index.
+[   1.979][v][file] stream level seek from 18916342 to 5274536
+[   1.979][v][mkv] creating index until TC 4005000000
+[   1.979][v][file] stream level seek from 6388648 to 746
+[   1.979][v][mkv] seek done
+[   1.980][v][cplayer] hr-seek, skipping to 4.000000
+[   1.980][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   1.981][v][vd] Decoder format: 320x180 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   1.981][v][vd] Using container aspect ratio.
+[   1.989][v][cplayer] first video frame after restart shown
+[   1.990][d][ffmpeg] mpv_src_in0: tb:1/48000 samplefmt:s16 samplerate:48000 chlayout:16 channels
+[   1.990][d][ffmpeg] Parsed_adelay_0: auto-inserting filter 'auto_aresample_0' between the filter 'mpv_src_in0' and the filter 'Parsed_adelay_0'
+[   1.990][d][ffmpeg] auto_aresample_0: ch:16 chl:16 channels fmt:s16 r:48000Hz -> ch:16 chl:16 channels fmt:s16p r:48000Hz
+[   1.990][d][ffmpeg] Parsed_atrim_1: TB:0.000021 FRAME_RATE:nan SAMPLE_RATE:48000.000000
+[   1.990][d][lavfi] Filter graph:
+[   1.990][d][lavfi]                                                              +-----------------+
+[   1.990][d][lavfi] auto_aresample_0:default--[48000Hz s16p:16 channels]--default| Parsed_adelay_0 |default--[48000Hz s16p:16 channels]--Parsed_atrim_1:default
+[   1.990][d][lavfi]                                                              |    (adelay)     |
+[   1.990][d][lavfi]                                                              +-----------------+
+[   1.990][d][lavfi] 
+[   1.990][d][lavfi]                                                             +----------------+
+[   1.990][d][lavfi] Parsed_adelay_0:default--[48000Hz s16p:16 channels]--default| Parsed_atrim_1 |default--[48000Hz s16p:16 channels]--Parsed_asetpts_2:default
+[   1.990][d][lavfi]                                                             |    (atrim)     |
+[   1.990][d][lavfi]                                                             +----------------+
+[   1.990][d][lavfi] 
+[   1.990][d][lavfi]                                                            +------------------+
+[   1.990][d][lavfi] Parsed_atrim_1:default--[48000Hz s16p:16 channels]--default| Parsed_asetpts_2 |default--[48000Hz s16p:16 channels]--mpv_sink_out0:default
+[   1.990][d][lavfi]                                                            |    (asetpts)     |
+[   1.990][d][lavfi]                                                            +------------------+
+[   1.990][d][lavfi] 
+[   1.990][d][lavfi]                                                              +---------------+
+[   1.990][d][lavfi] Parsed_asetpts_2:default--[48000Hz s16p:16 channels]--default| mpv_sink_out0 |
+[   1.990][d][lavfi]                                                              | (abuffersink) |
+[   1.990][d][lavfi]                                                              +---------------+
+[   1.990][d][lavfi] 
+[   1.990][d][lavfi] +-------------+
+[   1.990][d][lavfi] | mpv_src_in0 |default--[48000Hz s16:16 channels]--auto_aresample_0:default
+[   1.990][d][lavfi] |  (abuffer)  |
+[   1.990][d][lavfi] +-------------+
+[   1.990][d][lavfi] 
+[   1.990][d][lavfi]                                                        +------------------+
+[   1.990][d][lavfi] mpv_src_in0:default--[48000Hz s16:16 channels]--default| auto_aresample_0 |default--[48000Hz s16p:16 channels]--Parsed_adelay_0:default
+[   1.990][d][lavfi]                                                        |   (aresample)    |
+[   1.990][d][lavfi]                                                        +------------------+
+[   1.991][d][lavfi] 
+[   1.991][d][lavfi] 
+[   1.997][v][cplayer] audio ready
+[   1.997][d][cplayer] starting video playback
+[   1.997][v][cplayer] starting audio playback
+[   1.997][v][ao/null] starting AO
+[   1.997][v][cplayer] playback restart complete @ 4.000000, audio=playing, video=playing
+[   8.397][v][mkv] EOF reached.
+[   9.661][v][af] filter input EOF
+[   9.661][v][af] filter output EOF
+[   9.661][v][cplayer] audio filter EOF
+[   9.661][v][cplayer] audio draining
+[   9.661][v][cplayer] audio EOF reached
+[   9.854][v][ao/null] audio end or underrun
+[   9.898][v][vf] filter input EOF
+[   9.898][v][vf] filter output EOF
+[   9.930][v][cplayer] EOF code: 1  
+[   9.930][v][cplayer] Running hook: osc/on_unload
+[   9.930][d][ad] Uninit decoder.
+[   9.930][v][ad] dropping request due to pin disconnect
+[   9.930][v][ad] dropping request due to pin disconnect
+[   9.930][v][af] dropping request due to pin disconnect
+[   9.930][v][nop] dropping request due to pin disconnect
+[   9.930][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.930][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.931][v][lavfi] dropping request due to pin disconnect
+[   9.931][v][async_queue_in] dropping request due to pin disconnect
+[   9.931][d][vd] Uninit decoder.
+[   9.932][v][vd] dropping request due to pin disconnect
+[   9.932][v][vd] dropping request due to pin disconnect
+[   9.932][v][vf] dropping request due to pin disconnect
+[   9.932][v][nop] dropping request due to pin disconnect
+[   9.932][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.932][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.932][v][deint] dropping request due to pin disconnect
+[   9.932][v][deint] dropping request due to pin disconnect
+[   9.932][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.932][v][autovflip] dropping request due to pin disconnect
+[   9.932][v][autovflip] dropping request due to pin disconnect
+[   9.932][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.932][v][autorotate] dropping request due to pin disconnect
+[   9.932][v][autorotate] dropping request due to pin disconnect
+[   9.932][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.932][v][autoconvert] dropping request due to pin disconnect
+[   9.933][v][autoconvert] dropping request due to pin disconnect
+[   9.933][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.933][v][nop] dropping request due to pin disconnect
+[   9.933][v][user_filter_wrapper] dropping request due to pin disconnect
+[   9.933][v][vf] dropping request due to pin disconnect
+[   9.933][v][cplayer] finished playback, success (reason 0)
+[   9.933][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   9.964][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   9.964][i][cplayer] Exiting... (End of file)
+[   9.964][d][dnd] Destroying client handle...
+[   9.964][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   9.964][d][ipc_0] Destroying client handle...
+[   9.964][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   9.964][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   9.964][d][cplayer] Run command: del, flags=64, args=[name="user-data/osc"]
+[   9.965][d][positioning] Destroying client handle...
+[   9.965][d][stats] Destroying client handle...
+[   9.965][d][ytdl_hook] Destroying client handle...
+[   9.965][d][commands] Destroying client handle...
+[   9.965][d][console] Destroying client handle...
+[   9.965][d][select] Destroying client handle...
+[   9.966][d][osc] Destroying client handle...
+[   9.967][d][SystemMediaTransportControls] Destroying client handle...
+[   9.967][v][cplayer] draining left over audio
+[  10.000][v][ao/null] audio end or underrun
+[  10.000][d][ao/wasapi] Hotplug uninit

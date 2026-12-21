@@ -1,0 +1,11 @@
+WORKER_READY device=AMD Radeon 780M Graphics P=32768 Q=4 L=625001 K=20 D=312500 Dq=9 Dr=17588 taps=dense initMs=3124 H_MiB=1280.0 X_MiB=128.0 alloc_MiB=1490.0
+JOB n=1 gen=0 id=1 m0=0 startBlock=0 outSamples=0 gpuMs=81.44 totalMs=81.45 rssMiB=144.6
+JOB n=2 gen=0 id=2 m0=3 startBlock=0 outSamples=0 gpuMs=82.61 totalMs=82.61 rssMiB=144.6
+JOB n=3 gen=0 id=3 m0=6 startBlock=0 outSamples=0 gpuMs=79.10 totalMs=79.10 rssMiB=144.6
+JOB n=4 gen=0 id=4 m0=9 startBlock=0 outSamples=98304 gpuMs=81.44 totalMs=174.50 rssMiB=152.0
+JOB n=5 gen=0 id=5 m0=12 startBlock=3 outSamples=98304 gpuMs=85.72 totalMs=150.91 rssMiB=152.1
+JOB n=6 gen=0 id=6 m0=15 startBlock=6 outSamples=98304 gpuMs=83.09 totalMs=147.91 rssMiB=152.1
+JOB n=7 gen=0 id=7 m0=18 startBlock=9 outSamples=98304 gpuMs=88.37 totalMs=151.71 rssMiB=152.1
+JOB n=8 gen=0 id=8 m0=21 startBlock=12 outSamples=98304 gpuMs=83.85 totalMs=149.28 rssMiB=152.1
+JOB n=9 gen=0 id=9 m0=24 startBlock=15 outSamples=98304 gpuMs=84.99 totalMs=148.28 rssMiB=152.2
+QUIT jobs=9

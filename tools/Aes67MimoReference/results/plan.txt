@@ -1,0 +1,28 @@
+L=625001 taps/path, D=312500 samples (6.5104s), 16 ch float32 PCM=3.072MB/s
+Time to first z[0] with full-Q batches started at block 0:
+  P      Q  K     m(z0)  prefillSamples  prefillSec  extraVsD(s)  extraVsSingleQ(s)  batchAudio(s)
+   4096  1  153      76          315392      6.5707      0.0602            0.0000          0.0853
+   4096  2  153      76          319488      6.6560      0.1456            0.0853          0.1707
+   4096  4  153      76          327680      6.8267      0.3163            0.2560          0.3413
+   4096  8  153      76          327680      6.8267      0.3163            0.2560          0.6827
+   8192  1   77      38          319488      6.6560      0.1456            0.0000          0.1707
+   8192  2   77      38          327680      6.8267      0.3163            0.1707          0.3413
+   8192  4   77      38          327680      6.8267      0.3163            0.1707          0.6827
+   8192  8   77      38          327680      6.8267      0.3163            0.1707          1.3653
+  32768  1   20       9          327680      6.8267      0.3163            0.0000          0.6827
+  32768  2   20       9          327680      6.8267      0.3163            0.0000          1.3653
+  32768  4   20       9          393216      8.1920      1.6816            1.3653          2.7307
+  32768  8   20       9          524288     10.9227      4.4122            4.0960          5.4613
+
+EOF zero-input padding for a 60s input (same value depends on N mod P):
+  P      normalZeros(s)  fullSupportZeros(s)  extra(s)
+   4096          6.5600               13.0453     6.4853
+   8192          6.5600               13.0453     6.4853
+  32768          6.9013               13.0453     6.1440
+
+Host PCM ring arithmetic (16ch float32, MB = 10^6 bytes), using inputLead = D + P + outputTarget:
+  outputTarget= 5s: input=11.60s (35.6MB) + output=15.4MB = 51.0MB
+  outputTarget=15s: input=21.60s (66.3MB) + output=46.1MB = 112.4MB
+  outputTarget=30s: input=36.60s (112.4MB) + output=92.2MB = 204.6MB
+  outputTarget=40s: input=46.60s (143.1MB) + output=122.9MB = 266.0MB
+  outputTarget=60s: input=66.60s (204.6MB) + output=184.3MB = 388.9MB

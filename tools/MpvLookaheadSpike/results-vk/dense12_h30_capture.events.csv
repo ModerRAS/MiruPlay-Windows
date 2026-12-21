@@ -1,0 +1,4 @@
+wall_ms,event,detail,command_ms
+2968.1151,worker_ready,pid=41212,
+3033.0967,started,pipe=mpv-lookahead-a89457440780,
+4268.3036,probe_end,exit=0;exited=True,

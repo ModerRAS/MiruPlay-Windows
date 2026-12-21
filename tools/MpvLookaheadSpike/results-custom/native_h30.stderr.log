@@ -1,0 +1,5 @@
+[lookahead-spike] INIT H=30.000s taps=65 D=32 chunk_ms=250 delay_ms=20 tail=0
+[lookahead-spike] CONFIG gen=0 rate=48000 ch=16 fmt=0x5 taps=65 D=32 H=30.000s chunk=12000 delay=20ms tail=0 raw_mb=95.5
+[lookahead-spike] FIRST_OUTPUT gen=0 pts=0.000000 samples=12000 wall_ms=29
+[lookahead-spike] INPUT_EOF gen=0 raw=45.000s total_out=45.000s
+[lookahead-spike] HORIZON gen=0 computed=34.750s ahead=30.000s ready=120 pending=0 wall_ms=4220

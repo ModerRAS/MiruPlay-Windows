@@ -1,0 +1,2 @@
+Vulkan device: AMD Radeon 780M Graphics (IntegratedGpu), api 1.4.367, driver 0x8001a8, compute family 0, heaps=types=[0] heap0 DeviceLocal, [1] heap1 HostVisible, HostCoherent, [2] heap2 DeviceLocal, HostVisible, HostCoherent, [3] heap1 HostVisible, HostCoherent, HostCached, [4] heap0 DeviceLocal, DeviceCoherentAMD, DeviceUncachedAMD, [5] heap1 HostVisible, HostCoherent, DeviceCoherentAMD, DeviceUncachedAMD; heaps=52.0GiB local, 26.0GiB, 0.2GiB local
+Chosen: AMD Radeon 780M Graphics (IntegratedGpu) API=1.4.367 computeFamily=0

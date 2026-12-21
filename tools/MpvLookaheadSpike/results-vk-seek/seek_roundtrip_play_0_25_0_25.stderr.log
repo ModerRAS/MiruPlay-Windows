@@ -1,0 +1,77 @@
+[lookahead-vk] INIT pid=21224 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 K=20 H=30.000s taps=160000256 PIPE=miruplay-vk-7f2cd49c69574949
+[lookahead-vk] CONFIG gen=0 rate=48000 ch=16 fmt=0x5 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 H=30.000s raw_mb=128.0 window_mb=10.0
+[lookahead-vk] GPU_JOB gen=0 k=0 m0=0 startBlock=0 outSamples=0 gpuMs=89.50 totalMs=89.51 accepted=0 stale=0
+[lookahead-vk] INPUT_EOF gen=0 raw=45.000s total_out=45.000s
+[lookahead-vk] GPU_JOB gen=0 k=1 m0=3 startBlock=0 outSamples=0 gpuMs=86.35 totalMs=86.35 accepted=0 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=2 m0=6 startBlock=0 outSamples=0 gpuMs=82.96 totalMs=82.96 accepted=0 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=3 m0=9 startBlock=0 outSamples=98304 gpuMs=82.84 totalMs=193.35 accepted=1 stale=0
+[lookahead-vk] FIRST_OUTPUT gen=0 pts=0.000000 samples=9600 wall_ms=523
+[lookahead-vk] GPU_JOB gen=0 k=4 m0=12 startBlock=3 outSamples=98304 gpuMs=87.28 totalMs=144.12 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=5 m0=15 startBlock=6 outSamples=98304 gpuMs=87.92 totalMs=143.82 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=6 m0=18 startBlock=9 outSamples=98304 gpuMs=91.29 totalMs=144.61 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=7 m0=21 startBlock=12 outSamples=98304 gpuMs=91.12 totalMs=144.03 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=8 m0=24 startBlock=15 outSamples=98304 gpuMs=87.37 totalMs=140.78 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=9 m0=27 startBlock=18 outSamples=98304 gpuMs=92.16 totalMs=146.55 accepted=1 stale=0
+[lookahead-vk] RESET gen=1 resets=1 generation_bumped pending_dropped=1 ready_dropped=7 stale=0 ms=28
+[lookahead-vk] CONFIG gen=1 rate=48000 ch=16 fmt=0x5 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 H=30.000s raw_mb=128.0 window_mb=10.0
+[lookahead-vk] STALE_DISCARD job_gen=0 current_gen=1 job=11 k=10 out=98304 phase=response
+[lookahead-vk] GPU_JOB gen=0 k=10 m0=30 startBlock=21 outSamples=98304 gpuMs=91.45 totalMs=145.42 accepted=0 stale=1
+[lookahead-vk] WORKER_RESET gen=1 ok=1 clear_ms=3
+[lookahead-vk] INPUT_EOF gen=1 raw=19.997s total_out=19.997s
+[lookahead-vk] GPU_JOB gen=1 k=0 m0=0 startBlock=0 outSamples=0 gpuMs=83.55 totalMs=83.55 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=1 m0=3 startBlock=0 outSamples=0 gpuMs=81.26 totalMs=81.26 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=2 m0=6 startBlock=0 outSamples=0 gpuMs=81.36 totalMs=81.36 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=3 m0=9 startBlock=0 outSamples=98304 gpuMs=84.31 totalMs=138.93 accepted=1 stale=1
+[lookahead-vk] FIRST_OUTPUT gen=1 pts=25.003000 samples=9600 wall_ms=447
+[lookahead-vk] GPU_JOB gen=1 k=4 m0=12 startBlock=3 outSamples=98304 gpuMs=83.92 totalMs=138.72 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=5 m0=15 startBlock=6 outSamples=98304 gpuMs=80.70 totalMs=133.94 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=6 m0=18 startBlock=9 outSamples=98304 gpuMs=83.47 totalMs=137.86 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=7 m0=21 startBlock=12 outSamples=98304 gpuMs=83.62 totalMs=139.65 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=8 m0=24 startBlock=15 outSamples=98304 gpuMs=81.40 totalMs=137.93 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=9 m0=27 startBlock=18 outSamples=98304 gpuMs=82.92 totalMs=138.45 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=10 m0=30 startBlock=21 outSamples=98304 gpuMs=83.99 totalMs=140.96 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=11 m0=33 startBlock=24 outSamples=98304 gpuMs=82.74 totalMs=139.86 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=1 k=12 m0=36 startBlock=27 outSamples=98304 gpuMs=82.21 totalMs=137.46 accepted=1 stale=1
+[lookahead-vk] RESET gen=2 resets=2 generation_bumped pending_dropped=0 ready_dropped=9 stale=1 ms=13
+[lookahead-vk] CONFIG gen=2 rate=48000 ch=16 fmt=0x5 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 H=30.000s raw_mb=128.0 window_mb=10.0
+[lookahead-vk] WORKER_RESET gen=2 ok=1 clear_ms=2
+[lookahead-vk] GPU_JOB gen=2 k=0 m0=0 startBlock=0 outSamples=0 gpuMs=81.52 totalMs=81.53 accepted=0 stale=1
+[lookahead-vk] INPUT_EOF gen=2 raw=45.000s total_out=45.000s
+[lookahead-vk] GPU_JOB gen=2 k=1 m0=3 startBlock=0 outSamples=0 gpuMs=80.77 totalMs=80.77 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=2 m0=6 startBlock=0 outSamples=0 gpuMs=79.48 totalMs=79.49 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=3 m0=9 startBlock=0 outSamples=98304 gpuMs=80.35 totalMs=134.99 accepted=1 stale=1
+[lookahead-vk] FIRST_OUTPUT gen=2 pts=0.000000 samples=9600 wall_ms=432
+[lookahead-vk] GPU_JOB gen=2 k=4 m0=12 startBlock=3 outSamples=98304 gpuMs=83.59 totalMs=137.62 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=5 m0=15 startBlock=6 outSamples=98304 gpuMs=84.80 totalMs=139.50 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=6 m0=18 startBlock=9 outSamples=98304 gpuMs=85.79 totalMs=137.93 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=7 m0=21 startBlock=12 outSamples=98304 gpuMs=83.67 totalMs=136.43 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=8 m0=24 startBlock=15 outSamples=98304 gpuMs=82.61 totalMs=137.14 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=9 m0=27 startBlock=18 outSamples=98304 gpuMs=82.16 totalMs=135.69 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=10 m0=30 startBlock=21 outSamples=98304 gpuMs=82.57 totalMs=137.23 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=11 m0=33 startBlock=24 outSamples=98304 gpuMs=81.13 totalMs=136.55 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=12 m0=36 startBlock=27 outSamples=98304 gpuMs=85.01 totalMs=139.63 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=13 m0=39 startBlock=30 outSamples=98304 gpuMs=83.94 totalMs=137.30 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=14 m0=42 startBlock=33 outSamples=98304 gpuMs=80.08 totalMs=134.58 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=15 m0=45 startBlock=36 outSamples=98304 gpuMs=82.94 totalMs=136.51 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=16 m0=48 startBlock=39 outSamples=98304 gpuMs=83.97 totalMs=135.88 accepted=1 stale=1
+[lookahead-vk] HORIZON gen=2 produced=30.720s ready=28.272s pending=0 wall_ms=2445
+[lookahead-vk] GPU_JOB gen=2 k=17 m0=51 startBlock=42 outSamples=98304 gpuMs=81.28 totalMs=135.77 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=2 k=18 m0=54 startBlock=45 outSamples=98304 gpuMs=81.81 totalMs=138.47 accepted=1 stale=1
+[lookahead-vk] RESET gen=3 resets=3 generation_bumped pending_dropped=0 ready_dropped=15 stale=1 ms=21
+[lookahead-vk] CONFIG gen=3 rate=48000 ch=16 fmt=0x5 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 H=30.000s raw_mb=128.0 window_mb=10.0
+[lookahead-vk] WORKER_RESET gen=3 ok=1 clear_ms=3
+[lookahead-vk] INPUT_EOF gen=3 raw=19.997s total_out=19.997s
+[lookahead-vk] GPU_JOB gen=3 k=0 m0=0 startBlock=0 outSamples=0 gpuMs=79.20 totalMs=79.20 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=1 m0=3 startBlock=0 outSamples=0 gpuMs=79.12 totalMs=79.12 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=2 m0=6 startBlock=0 outSamples=0 gpuMs=79.44 totalMs=79.44 accepted=0 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=3 m0=9 startBlock=0 outSamples=98304 gpuMs=81.43 totalMs=138.26 accepted=1 stale=1
+[lookahead-vk] FIRST_OUTPUT gen=3 pts=25.003000 samples=9600 wall_ms=438
+[lookahead-vk] GPU_JOB gen=3 k=4 m0=12 startBlock=3 outSamples=98304 gpuMs=80.38 totalMs=134.68 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=5 m0=15 startBlock=6 outSamples=98304 gpuMs=81.29 totalMs=136.85 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=6 m0=18 startBlock=9 outSamples=98304 gpuMs=82.12 totalMs=137.10 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=7 m0=21 startBlock=12 outSamples=98304 gpuMs=83.18 totalMs=138.26 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=8 m0=24 startBlock=15 outSamples=98304 gpuMs=81.51 totalMs=135.71 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=9 m0=27 startBlock=18 outSamples=98304 gpuMs=82.75 totalMs=136.18 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=10 m0=30 startBlock=21 outSamples=98304 gpuMs=83.72 totalMs=137.80 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=11 m0=33 startBlock=24 outSamples=98304 gpuMs=81.74 totalMs=137.80 accepted=1 stale=1
+[lookahead-vk] GPU_JOB gen=3 k=12 m0=36 startBlock=27 outSamples=98304 gpuMs=83.90 totalMs=139.22 accepted=1 stale=1

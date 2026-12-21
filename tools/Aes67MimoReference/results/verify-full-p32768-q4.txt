@@ -1,0 +1,9 @@
+Full-scale check: P=32768 Q=4 L=625001 K=20 D=312500; checking causal block m=19 against CPU float64; input=655360 samples/ch (13.7s)
+  GPU init=2770 ms, 5 batches=404 ms, device=AMD Radeon 780M Graphics
+  CPU oracle arrays: H=2.50 GiB, X=0.16 GiB
+  CPU H FFTs: 8.2s
+  CPU input FFTs: 0.5s
+  CPU MIMO accumulator + IFFT: 0.4s
+  GPU f32 vs CPU f64: maxAbs=1.862E-006 rms=3.760E-007 peakErr=-114.6dBFS rmsErr=-128.5dBFS signal=-6.7dBFS worst@42975
+  relative RMS error = -121.8 dB re signal; sample format floor for this signal ~= -149.3 dBFS (ideal 24-bit rounding)
+VERIFY-FULL PASS

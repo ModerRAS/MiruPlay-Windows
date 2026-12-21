@@ -1,0 +1,15 @@
+[lookahead-vk] INIT pid=56464 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 K=20 H=30.000s taps=160000256 PIPE=miruplay-vk-b137b7107b544673
+[lookahead-vk] CONFIG gen=0 rate=48000 ch=16 fmt=0x5 P=32768 Q=4 L=625001 D=312500 Dq=9 Dr=17588 H=30.000s raw_mb=128.0 window_mb=10.0
+[lookahead-vk] INPUT_EOF gen=0 raw=12.000s total_out=12.000s
+[lookahead-vk] GPU_JOB gen=0 k=0 m0=0 startBlock=0 outSamples=0 gpuMs=81.44 totalMs=81.45 accepted=0 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=1 m0=3 startBlock=0 outSamples=0 gpuMs=82.61 totalMs=82.61 accepted=0 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=2 m0=6 startBlock=0 outSamples=0 gpuMs=79.10 totalMs=79.10 accepted=0 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=3 m0=9 startBlock=0 outSamples=98304 gpuMs=81.44 totalMs=174.50 accepted=1 stale=0
+[lookahead-vk] FIRST_OUTPUT gen=0 pts=0.000000 samples=9600 wall_ms=460
+[lookahead-vk] GPU_JOB gen=0 k=4 m0=12 startBlock=3 outSamples=98304 gpuMs=85.72 totalMs=150.91 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=5 m0=15 startBlock=6 outSamples=98304 gpuMs=83.09 totalMs=147.91 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=6 m0=18 startBlock=9 outSamples=98304 gpuMs=88.37 totalMs=151.71 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=7 m0=21 startBlock=12 outSamples=98304 gpuMs=83.85 totalMs=149.28 accepted=1 stale=0
+[lookahead-vk] GPU_JOB gen=0 k=8 m0=24 startBlock=15 outSamples=98304 gpuMs=84.99 totalMs=148.28 accepted=1 stale=0
+[lookahead-vk] EOF_SENT gen=0 gen_out=12.000s gen_samples=576000 wall_ms=13936 stale=0 gpu_jobs=9
+[lookahead-vk] FINAL outputs=64 samples=576000 resets=0 stale_discarded=0 pending_dropped=0 ready_dropped=0 gpu_jobs=9 worker_resets=0 gpu_ms_avg=83.40 gpu_ms_max=88.37 total_ms_avg=129.53 total_ms_max=174.50 pipe_failed=0
