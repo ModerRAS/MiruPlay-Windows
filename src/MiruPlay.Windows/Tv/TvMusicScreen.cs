@@ -4,7 +4,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using MiruPlay.Windows.Services;
@@ -23,7 +22,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private readonly TvShellWindow _shell;
     private readonly NeteaseArtworkCache _artwork = new();
     private readonly DispatcherTimer _progressTimer;
-    private readonly DispatcherTimer _ambientTimer;
     private readonly List<Button> _searchKeys = [];
     private bool _disposed;
     private int _generation;
@@ -103,7 +101,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private bool _queueBusy;
     private string? _artTrackId;
     private int _artTicket;
-    private bool _ambient;
     private int _npControlIndex = 1;
     private readonly StackPanel _npDrawerList = new();
     private ScrollViewer _npDrawerScroll = null!;
@@ -154,8 +151,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         Background = (Brush)FindResource("TvBackgroundBrush");
         _progressTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(250) };
         _progressTimer.Tick += (_, _) => UpdateNowPlayingDisplay();
-        _ambientTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(14) };
-        _ambientTimer.Tick += (_, _) => EnterAmbient();
         BuildNowPlayingUi();
         _bridge.ConnectionChanged += Bridge_ConnectionChanged;
         _bridge.PlaybackChanged += Bridge_PlaybackChanged;
@@ -164,7 +159,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
 
     public event Action? PresentationChanged;
     internal bool IsNowPlaying => _view == MusicView.NowPlaying;
-    internal void NotifyMediaControl() { if (_view == MusicView.NowPlaying) WakeAmbient(); }
     internal void OpenNowPlaying() => OpenNowPlayingFrom(MusicView.Hub, _hubFocusKey);
 
     public override TvScreenId Id => TvScreenId.Music;
@@ -177,6 +171,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         _ => AppStrings.Get("tv.hint.music.list"),
     };
     internal MusicView ViewForTest => _view;
+    internal IReadOnlyList<Button> NowPlayingButtonsForTest => [_npPrevious, _npPlayPause, _npNext, _npQueue, _npMode, _npLike, _npLyrics, _npVolumeDown, _npVolumeUp];
     internal bool IsEditingText => _view == MusicView.Search && _searchQueryText is not null;
 
     private Brush Res(string key) => (Brush)FindResource(key);
@@ -218,7 +213,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
 
     private void ShowView(MusicView view, string? restoreFocus = null)
     {
-        _view = view; ClearZones(); StopNowPlayingTimers(); _drawerOpen = false; _lyricsOpen = false; _seekPreviewMs = null; _ambient = false; _npChrome.BeginAnimation(OpacityProperty, null); _npChrome.Opacity = 1;
+        _view = view; ClearZones(); StopNowPlayingTimers(); _drawerOpen = false; _lyricsOpen = false; _seekPreviewMs = null; _npChrome.Opacity = 1;
         if (_npDrawer is not null) _npDrawer.Visibility = Visibility.Collapsed;
         if (_npLyricsPanel is not null) _npLyricsPanel.Visibility = Visibility.Collapsed;
         Content = view switch
@@ -253,8 +248,8 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         else if (_view == MusicView.Hub && _lastBridgeState != _bridge.State) { _lastBridgeState = _bridge.State; ShowView(MusicView.Hub, _hubFocusKey); }
     }
     public override string? OnDeactivating() { StopNowPlayingTimers(); return base.OnDeactivating(); }
-    private void StopNowPlayingTimers() { _progressTimer.Stop(); _ambientTimer.Stop(); }
-    private void StartNowPlayingTimers() { _progressTimer.Start(); ResetAmbientTimer(); }
+    private void StopNowPlayingTimers() { _progressTimer.Stop(); }
+    private void StartNowPlayingTimers() { _progressTimer.Start(); }
 
     private Grid CreateFrame(string title, string subtitle, UIElement body, out TextBlock subtitleText)
     {
@@ -916,16 +911,18 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         var times = new Grid { Margin = new Thickness(0, 10, 0, 0) }; _npPosition = Label("00:00", 19, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npDuration = Label("00:00", 19, Res("TvTextSecondaryBrush")); _npDuration.HorizontalAlignment = HorizontalAlignment.Right; times.Children.Add(_npPosition); times.Children.Add(_npDuration); Grid.SetRow(times, 1); seekGrid.Children.Add(times);
         _npSeek = new Button { Content = seekGrid, Style = TvTheme.Style(this, "TvRowButton"), Height = 92, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 18, 0, 0), FocusVisualStyle = null }; SetName(_npSeek, AppStrings.Get("tv.music.control.seek")); Grid.SetRow(_npSeek, 1); _npChrome.Children.Add(_npSeek);
 
+        // The primary button's focused halo needs about 12 px on either side. Keep enough gutter for it
+        // to grow into, not over, its neighbours while the whole row still fits the Now Playing column.
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        _npPrevious = HeroButton(AppStrings.Get("tv.music.control.previous"), AppStrings.Get("tv.music.control.previous"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 8, 0));
-        _npPlayPause = HeroButton(AppStrings.Get("tv.music.control.pause"), AppStrings.Get("tv.music.control.playPause"), "TvPrimaryButton", 164, 60, 21, new Thickness(0, 0, 8, 0));
-        _npNext = HeroButton(AppStrings.Get("tv.music.control.next"), AppStrings.Get("tv.music.control.next"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 8, 0));
-        _npQueue = HeroButton(AppStrings.Get("tv.music.control.queue"), AppStrings.Get("tv.music.control.queue"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 8, 0));
-        _npMode = HeroButton(ModeLabel("playCycle"), AppStrings.Get("tv.music.control.mode"), "TvChipButton", 164, 50, 17, new Thickness(0, 0, 8, 0));
-        _npLike = HeroButton(AppStrings.Get("tv.music.control.like"), AppStrings.Get("tv.music.control.like"), "TvChipButton", 122, 50, 17, new Thickness(0, 0, 8, 0));
-        _npLyrics = HeroButton(AppStrings.Get("tv.music.control.lyrics"), AppStrings.Get("tv.music.control.lyrics"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 8, 0));
-        _npVolumeDown = HeroButton(AppStrings.Get("tv.music.control.volumeDown"), AppStrings.Get("tv.music.control.volumeDown"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 6, 0));
-        _npVolumeReadout = Label("—", 17, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npVolumeReadout.Width = 62; _npVolumeReadout.TextAlignment = TextAlignment.Center; _npVolumeReadout.VerticalAlignment = VerticalAlignment.Center; _npVolumeReadout.ToolTip = AppStrings.Get("tv.music.volume.hint");
+        _npPrevious = HeroButton(AppStrings.Get("tv.music.control.previous"), AppStrings.Get("tv.music.control.previous"), "TvChipButton", 104, 50, 17, new Thickness(0, 0, 14, 0));
+        _npPlayPause = HeroButton(AppStrings.Get("tv.music.control.pause"), AppStrings.Get("tv.music.control.playPause"), "TvPrimaryButton", 164, 60, 21, new Thickness(0, 0, 14, 0));
+        _npNext = HeroButton(AppStrings.Get("tv.music.control.next"), AppStrings.Get("tv.music.control.next"), "TvChipButton", 108, 50, 17, new Thickness(0, 0, 12, 0));
+        _npQueue = HeroButton(AppStrings.Get("tv.music.control.queue"), AppStrings.Get("tv.music.control.queue"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 12, 0));
+        _npMode = HeroButton(ModeLabel("playCycle"), AppStrings.Get("tv.music.control.mode"), "TvChipButton", 152, 50, 17, new Thickness(0, 0, 12, 0));
+        _npLike = HeroButton(AppStrings.Get("tv.music.control.like"), AppStrings.Get("tv.music.control.like"), "TvChipButton", 120, 50, 17, new Thickness(0, 0, 12, 0));
+        _npLyrics = HeroButton(AppStrings.Get("tv.music.control.lyrics"), AppStrings.Get("tv.music.control.lyrics"), "TvChipButton", 112, 50, 17, new Thickness(0, 0, 12, 0));
+        _npVolumeDown = HeroButton(AppStrings.Get("tv.music.control.volumeDown"), AppStrings.Get("tv.music.control.volumeDown"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 12, 0));
+        _npVolumeReadout = Label("—", 17, Res("TvTextSecondaryBrush"), FontWeights.SemiBold); _npVolumeReadout.Width = 68; _npVolumeReadout.TextAlignment = TextAlignment.Center; _npVolumeReadout.VerticalAlignment = VerticalAlignment.Center; _npVolumeReadout.ToolTip = AppStrings.Get("tv.music.volume.hint");
         _npVolumeUp = HeroButton(AppStrings.Get("tv.music.control.volumeUp"), AppStrings.Get("tv.music.control.volumeUp"), "TvChipButton", 116, 50, 17, new Thickness(0, 0, 0, 0));
         _npPrevious.Click += async (_, _) => await _shell.SkipMusicAsync(-1); _npNext.Click += async (_, _) => await _shell.SkipMusicAsync(1); _npPlayPause.Click += (_, _) => _shell.ToggleMusicPlayback(); _npQueue.Click += (_, _) => _ = OpenQueueAsync();
         _npMode.Click += (_, _) => _ = CycleModeAsync(); _npLike.Click += (_, _) => _ = ToggleLikedAsync(); _npLyrics.Click += (_, _) => _ = OpenLyricsAsync(); _npVolumeDown.Click += (_, _) => _ = AdjustVolumeAsync(-0.05); _npVolumeUp.Click += (_, _) => _ = AdjustVolumeAsync(0.05);
@@ -947,7 +944,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
 
     private void UpdateNowPlayingHint()
     {
-        if (_npHint is null) return; _npHint.Text = AppStrings.Get(_view == MusicView.NowPlaying && ActiveZone?.Id == "npSeek" && !_ambient ? "tv.music.seek.hint" : "tv.music.now.hint");
+        if (_npHint is null) return; _npHint.Text = AppStrings.Get(_view == MusicView.NowPlaying && ActiveZone?.Id == "npSeek" ? "tv.music.seek.hint" : "tv.music.now.hint");
     }
     private void UpdateNowPlayingDisplay()
     {
@@ -1042,28 +1039,28 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private async Task OpenLyricsAsync()
     {
         var snapshot = _bridge.Snapshot; var track = snapshot?.Track; if (_view != MusicView.NowPlaying || snapshot is null || track is null || snapshot.Phase == "idle" || !_bridge.IsReady) return; if (_lyricsOpen) return;
-        _ambientTimer.Stop(); if (_ambient) WakeAmbient(); _lyricsOpen = true; _npDrawer.Visibility = Visibility.Collapsed; _drawerOpen = false; _npLyricsPanel.Visibility = Visibility.Visible; _npLyrics.Tag = "active"; RefreshLyricsPanel(track);
+        _lyricsOpen = true; _npDrawer.Visibility = Visibility.Collapsed; _drawerOpen = false; _npLyricsPanel.Visibility = Visibility.Visible; _npLyrics.Tag = "active"; RefreshLyricsPanel(track);
         if (!_lyricLoading && _lyrics is null) { _lyricFailed.Remove(track.Id); EnsureLyrics(track.Id, true); }
         await Task.CompletedTask;
     }
     private void CloseLyricsFocus()
     {
-        _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; _activeLyricIndex = -2; UpdateNowPlayingDisplay(); ResetAmbientTimer();
+        _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; _activeLyricIndex = -2; UpdateNowPlayingDisplay();
     }
     private async Task CycleModeAsync()
     {
         if (_controlBusy) return; var snapshot = _bridge.Snapshot; var current = SupportedMode(snapshot?.Mode); if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || current.Length == 0) return; var next = NextMode(current); if (next == current) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
-        try { await _bridge.SetModeAsync(next); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+        try { await _bridge.SetModeAsync(next); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); } }
     }
     private async Task ToggleLikedAsync()
     {
         if (_controlBusy) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || snapshot.Liked is not bool liked) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
-        try { await _bridge.SetLikedAsync(!liked); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+        try { await _bridge.SetLikedAsync(!liked); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); } }
     }
     private async Task AdjustVolumeAsync(double delta)
     {
         if (_controlBusy) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null || snapshot.Phase == "idle" || snapshot.Volume is not double volume) return; var target = Math.Round(Math.Clamp(volume + delta, 0, 1), 2); if (Math.Abs(target - volume) < 0.001) return; _controlBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
-        try { await _bridge.SetVolumeAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+        try { await _bridge.SetVolumeAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _controlBusy = false; if (!_disposed) { UpdateNowPlayingDisplay(); } }
     }
     private void AdjustSeekPreview(int direction)
     {
@@ -1073,7 +1070,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private async Task CommitSeekAsync()
     {
         if (_seekBusy || _seekPreviewMs is not long target) return; var snapshot = _bridge.Snapshot; if (!_bridge.IsReady || snapshot?.Track is null) { _seekPreviewMs = null; UpdateNowPlayingDisplay(); return; } _seekBusy = true; UpdateNowPlayingControls(snapshot, snapshot.Track);
-        try { await _bridge.SeekAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _seekBusy = false; _seekPreviewMs = null; if (!_disposed) { UpdateNowPlayingDisplay(); ResetAmbientTimer(); } }
+        try { await _bridge.SeekAsync(target); } catch (Exception error) { if (!_disposed) _shell.ShowToast(error is NeteaseBridgeException ? error.Message : AppStrings.Get("tv.music.actionFailed")); } finally { _seekBusy = false; _seekPreviewMs = null; if (!_disposed) { UpdateNowPlayingDisplay(); } }
     }
     private void UpdateNowPlayingControls(NeteasePlaybackSnapshot? snapshot, NeteaseTrack? track)
     {
@@ -1092,22 +1089,16 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     {
         var source = await _artwork.LoadAsync(url); if (_disposed || ticket != _artTicket || source is null) return; _npArtwork.Source = source; _npBackdrop.Source = source; _npArtGlyph.Visibility = Visibility.Collapsed;
     }
-    private void ResetAmbientTimer() { _ambientTimer.Stop(); if (_view == MusicView.NowPlaying && !_drawerOpen && !_lyricsOpen && !_controlBusy && !_seekBusy) _ambientTimer.Start(); }
-    private void EnterAmbient()
-    {
-        _ambientTimer.Stop(); if (_view != MusicView.NowPlaying || _drawerOpen || _lyricsOpen || _controlBusy || _seekBusy || _bridge.Snapshot?.Track is null) return; _ambient = true; var fade = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(700)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } }; _npChrome.BeginAnimation(OpacityProperty, fade);
-    }
-    private void WakeAmbient() { _ambient = false; _npChrome.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(160))); ResetAmbientTimer(); }
 
     private async Task OpenQueueAsync()
     {
-        if (!_bridge.IsReady || _queueBusy || _drawerOpen || _view != MusicView.NowPlaying) return; var snapshot = _bridge.Snapshot; if (snapshot?.Track is null || (snapshot.Queue?.Total ?? 0) <= 0) { _shell.ShowToast(AppStrings.Get("tv.music.noCurrent")); return; } _queueBusy = true; _ambientTimer.Stop(); if (_lyricsOpen) { _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; } _queueTracks.Clear();
+        if (!_bridge.IsReady || _queueBusy || _drawerOpen || _view != MusicView.NowPlaying) return; var snapshot = _bridge.Snapshot; if (snapshot?.Track is null || (snapshot.Queue?.Total ?? 0) <= 0) { _shell.ShowToast(AppStrings.Get("tv.music.noCurrent")); return; } _queueBusy = true; if (_lyricsOpen) { _lyricsOpen = false; _npLyricsPanel.Visibility = Visibility.Collapsed; _npLyrics.Tag = null; } _queueTracks.Clear();
         try
         {
             var offset = Math.Max(0, (snapshot.Queue?.Index ?? 0) - 3); var page = await _bridge.GetQueuePageAsync(offset, 80); if (_disposed || _view != MusicView.NowPlaying) return; _queueTracks.AddRange(page.Tracks); _queueOffset = page.Offset; _queueNextOffset = page.NextOffset; _queueTotal = page.Total; _queueCurrentIndex = page.CurrentIndex; _queueBusy = false; BuildQueueDrawer(snapshot.Track?.Id); _npDrawer.Visibility = Visibility.Visible; _drawerOpen = true;
         }
         catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (!_disposed) _shell.ShowToast(UserMessage(error)); }
-        finally { _queueBusy = false; if (!_drawerOpen) ResetAmbientTimer(); }
+        finally { _queueBusy = false; }
     }
     private void BuildQueueDrawer(string? focusTrackId = null)
     {
@@ -1140,10 +1131,10 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     }
     private async Task JumpInQueueAsync(string trackId)
     {
-        if (_queueBusy) return; _queueBusy = true; try { await _bridge.PlayInQueueAsync(trackId); if (!_disposed && _view == MusicView.NowPlaying) { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; UpdateNowPlayingDisplay(); CloseQueueFocus(); } } catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { _shell.ShowToast(UserMessage(error)); } finally { _queueBusy = false; ResetAmbientTimer(); }
+        if (_queueBusy) return; _queueBusy = true; try { await _bridge.PlayInQueueAsync(trackId); if (!_disposed && _view == MusicView.NowPlaying) { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; UpdateNowPlayingDisplay(); CloseQueueFocus(); } } catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { _shell.ShowToast(UserMessage(error)); } finally { _queueBusy = false; }
     }
-    private void CloseQueueFocus() { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; var control = Zones.FirstOrDefault(z => z.Id == "npControls"); if (control is not null) FocusZone(control, Math.Clamp(_npControlIndex, 0, control.Items.Count - 1)); ResetAmbientTimer(); }
-    private void LeaveNowPlaying() { _drawerOpen = false; _lyricsOpen = false; _npDrawer.Visibility = Visibility.Collapsed; _npLyricsPanel.Visibility = Visibility.Collapsed; _ambientTimer.Stop(); ShowView(_returnView, _returnFocusKey); }
+    private void CloseQueueFocus() { _drawerOpen = false; _npDrawer.Visibility = Visibility.Collapsed; var control = Zones.FirstOrDefault(z => z.Id == "npControls"); if (control is not null) FocusZone(control, Math.Clamp(_npControlIndex, 0, control.Items.Count - 1)); }
+    private void LeaveNowPlaying() { _drawerOpen = false; _lyricsOpen = false; _npDrawer.Visibility = Visibility.Collapsed; _npLyricsPanel.Visibility = Visibility.Collapsed; ShowView(_returnView, _returnFocusKey); }
     protected override bool OnMoveOutOfZone(TvInputAction direction)
     {
         if (_view == MusicView.Hub) return MoveHubOutOfZone(direction);
@@ -1167,8 +1158,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         if (_view == MusicView.NowPlaying)
         {
             if (action == TvInputAction.Back) return HandleBack();
-            if (_ambient) { WakeAmbient(); return true; }
-            ResetAmbientTimer();
             if (_lyricsOpen)
             {
                 if (action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode) return base.HandleAction(action);
@@ -1202,7 +1191,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         _generation++;
         if (_view == MusicView.NowPlaying)
         {
-            if (_ambient) { WakeAmbient(); return true; }
             if (_lyricsOpen) { CloseLyricsFocus(); return true; }
             if (_drawerOpen) { CloseQueueFocus(); return true; }
             LeaveNowPlaying(); return true;
@@ -1216,7 +1204,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     public override bool HandleMenu()
     {
         if (_view != MusicView.NowPlaying) return false;
-        if (_ambient) WakeAmbient();
         if (_lyricsOpen) { CloseLyricsFocus(); return true; }
         if (_drawerOpen) CloseQueueFocus(); else _ = OpenQueueAsync();
         return true;
@@ -1224,6 +1211,6 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return; _disposed = true; _generation++; _lyricTicket++; _progressTimer.Stop(); _ambientTimer.Stop(); _bridge.ConnectionChanged -= Bridge_ConnectionChanged; _bridge.PlaybackChanged -= Bridge_PlaybackChanged; _artwork.Dispose(); ClearZones(); PresentationChanged = null; GC.SuppressFinalize(this);
+        if (_disposed) return; _disposed = true; _generation++; _lyricTicket++; _progressTimer.Stop(); _bridge.ConnectionChanged -= Bridge_ConnectionChanged; _bridge.PlaybackChanged -= Bridge_PlaybackChanged; _artwork.Dispose(); ClearZones(); PresentationChanged = null; GC.SuppressFinalize(this);
     }
 }

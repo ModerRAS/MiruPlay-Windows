@@ -601,7 +601,6 @@ public sealed partial class TvShellWindow : Window, IDisposable
         // Media transport belongs to the active audio engine, never to the focused tile.
         if (_playerScreen is null && _musicBridge?.Snapshot is { Track: not null } musicState && musicState.Phase != "idle" && action is TvInputAction.PlayPause or TvInputAction.NextEpisode or TvInputAction.PrevEpisode)
         {
-            if (_currentScreen is TvMusicScreen music) music.NotifyMediaControl();
             if (action == TvInputAction.PlayPause) ToggleMusicPlayback();
             else _ = SkipMusicAsync(action == TvInputAction.NextEpisode ? 1 : -1);
             return;
