@@ -40,6 +40,22 @@ public sealed class MpvPlayerLauncherTests : IDisposable
     }
 
     [Fact]
+    public async Task Aes67LocalPlaybackNeverFallsBackToTheSystemPlayer()
+    {
+        var progress = new PlaybackProgressStore(Path.Combine(_directory, "aes67-launch-state.db"));
+        var mediaPath = Path.Combine(_directory, "aes67-launch.mkv");
+        File.WriteAllBytes(mediaPath, []);
+        var episode = new LibraryEpisode(1, "local", "key", 1, 1, 1, "Episode", mediaPath, TimeSpan.Zero, []);
+        var settings = new AppSettings(
+            LibMpvPath: Path.Combine(_directory, "missing-aes67-runtime.dll"),
+            AudioAes67Enabled: true,
+            AudioAes67Interface: "192.168.10.20");
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => MpvPlayerLauncher.PlayAsync(episode, settings, progress));
+        Assert.DoesNotContain("shared endpoint consumer", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RemotePlaybackWithoutSharedProxyIsRejected()
     {
         var episode = CreateEpisode(

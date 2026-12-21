@@ -12,6 +12,7 @@ TestResults/
 .playwright-cli/
 output/
 artifacts/
+native/**/target/
 docs/superpowers/
 *.msix
 *.msixbundle

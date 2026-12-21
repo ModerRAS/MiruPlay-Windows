@@ -312,6 +312,67 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
         Assert.Null(session.QualityEnhancement);
     }
 
+    [Fact]
+    public async Task Aes67OutputUsesCustomAoAndDisablesPassthroughAndWasapiBypass()
+    {
+        var client = new FakeLibMpvClient();
+        var mediaPath = Path.Combine(_directory, "aes67.mkv");
+        File.WriteAllBytes(mediaPath, []);
+
+        await using var session = await LibMpvPlaybackSession.StartAsync(
+            client,
+            CreateEpisode(mediaPath),
+            new AppSettings(
+                AudioAes67Enabled: true,
+                AudioAes67Interface: "192.168.10.20",
+                AudioAes67Destination: "239.69.1.2",
+                AudioAes67Port: 5006,
+                AudioAes67Sap: true,
+                AudioPassthroughMode: "force",
+                AudioSrcBypass: "direct"),
+            new PlaybackProgressStore(Path.Combine(_directory, "aes67-state.db")),
+            headless: false,
+            windowHandle: new IntPtr(1234),
+            transportLease: null,
+            videoOptions: null);
+
+        Assert.Equal("aes67", client.Options["ao"]);
+        Assert.Equal("192.168.10.20", client.Options["ao-aes67-interface"]);
+        Assert.Equal("239.69.1.2", client.Options["ao-aes67-destination"]);
+        Assert.Equal("5006", client.Options["ao-aes67-port"]);
+        Assert.Equal("yes", client.Options["ao-aes67-sap"]);
+        Assert.Equal("20", client.Options["ao-aes67-output-delay-ms"]);
+        Assert.Equal("97", client.Options["ao-aes67-payload-type"]);
+        Assert.Equal("l24", client.Options["ao-aes67-encoding"]);
+        Assert.Equal("1000", client.Options["ao-aes67-packet-time-us"]);
+        Assert.Equal("8000", client.Options["ao-aes67-lock-timeout-ms"]);
+        Assert.Equal("0", client.Options["ao-aes67-ptp-domain"]);
+        Assert.False(client.Options.ContainsKey("audio-exclusive"));
+        Assert.DoesNotContain(client.Options.Keys, key => key.StartsWith("audio-spdif", StringComparison.Ordinal));
+        Assert.DoesNotContain(client.Options.Keys, key => key.StartsWith("audio-device", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Aes67OutputIsOptIn()
+    {
+        var client = new FakeLibMpvClient();
+        var mediaPath = Path.Combine(_directory, "local-audio.mkv");
+        File.WriteAllBytes(mediaPath, []);
+
+        await using var session = await LibMpvPlaybackSession.StartAsync(
+            client,
+            CreateEpisode(mediaPath),
+            new AppSettings(),
+            new PlaybackProgressStore(Path.Combine(_directory, "local-audio-state.db")),
+            headless: false,
+            windowHandle: new IntPtr(1234),
+            transportLease: null,
+            videoOptions: null);
+
+        Assert.False(client.Options.ContainsKey("ao"));
+        Assert.DoesNotContain(client.Options.Keys, key => key.StartsWith("ao-aes67-", StringComparison.Ordinal));
+    }
+
     private string CreateShaderDirectory()
     {
         var directory = Path.Combine(_directory, "shaders-" + Guid.NewGuid().ToString("N"));

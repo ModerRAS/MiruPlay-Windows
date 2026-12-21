@@ -26,8 +26,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="Exists('..\..\runtime\libmpv\libmpv-2.dll')">
-    <Content Include="..\..\runtime\libmpv\libmpv-2.dll"
-             Link="runtime\libmpv\libmpv-2.dll"
+    <!-- libmpv-2.dll plus its private runtime dependencies and aes67_tx_ffi.dll. -->
+    <Content Include="..\..\runtime\libmpv\*.dll"
+             Link="runtime\libmpv\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

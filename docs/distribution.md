@@ -89,8 +89,12 @@ verifies its hard-coded SHA-256 value before extraction. The same pattern applie
   `release-manifest.json`. It also asserts `runtime\enhance` is absent from both the portable build
   and the installed copy.
 
-Use `-SkipLibMpvDownload` to require a pre-existing libmpv runtime, or `-SkipInstaller` for a
-portable-only developer build.
+The libmpv runtime is the AES67-enabled custom build archived under
+`native/runtime-dist/`. `Get-LibMpvRuntime.ps1` verifies the archive and copies
+all 140 DLLs; `Publish-Release.ps1` verifies the `libmpv-2.dll` and
+`aes67_tx_ffi.dll` hashes and the DLL count again in the publish output. Use
+`-SkipLibMpvDownload` to require an already populated `runtime/libmpv`, or
+`-SkipInstaller` for a portable-only developer build.
 
 ## Signing policy
 

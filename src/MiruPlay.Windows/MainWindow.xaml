@@ -862,6 +862,139 @@
                         </StackPanel>
                         <ComboBox x:Name="AudioPassthroughDeviceBox" Grid.Column="1" SelectionChanged="AudioPassthroughDevice_SelectionChanged" AutomationProperties.Name="{services:Loc playback.passthroughDevice}" />
                     </Grid>
+                    <Separator Background="{StaticResource SubtleBorder}" />
+                    <TextBlock Text="{services:Loc playback.aes67}" Style="{StaticResource SectionTitle}" Margin="0,28,0,0" />
+                    <TextBlock Text="{services:Loc playback.aes67Hint}" Style="{StaticResource SecondaryText}" Margin="0,6,0,14" TextWrapping="Wrap" />
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="{services:Loc playback.aes67Enable}" FontWeight="SemiBold" />
+                            <TextBlock Text="{services:Loc playback.aes67EnableHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox x:Name="AudioAes67EnabledCheckBox" Grid.Column="1" Click="AudioAes67Enabled_Click" Content="{services:Loc playback.aes67Enable}" AutomationProperties.Name="{services:Loc playback.aes67Enable}" />
+                    </Grid>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="{services:Loc playback.aes67Interface}" FontWeight="SemiBold" />
+                            <TextBlock Text="{services:Loc playback.aes67InterfaceHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <ComboBox x:Name="AudioAes67InterfaceBox" SelectionChanged="AudioAes67InterfaceBox_SelectionChanged" AutomationProperties.Name="{services:Loc playback.aes67Interface}" />
+                            <Button Content="{services:Loc playback.aes67Refresh}" Click="AudioAes67Refresh_Click" HorizontalAlignment="Left" Margin="0,6,0,0" AutomationProperties.Name="{services:Loc playback.aes67Refresh}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="{services:Loc playback.aes67Destination}" FontWeight="SemiBold" />
+                            <TextBlock Text="{services:Loc playback.aes67DestinationHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBox x:Name="AudioAes67DestinationBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67Destination}" />
+                    </Grid>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{services:Loc playback.aes67Port}" FontWeight="SemiBold" />
+                        <TextBox x:Name="AudioAes67PortBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67Port}" />
+                    </Grid>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="{services:Loc playback.aes67Sap}" FontWeight="SemiBold" />
+                            <TextBlock Text="{services:Loc playback.aes67SapHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox x:Name="AudioAes67SapCheckBox" Grid.Column="1" Click="AudioAes67Sap_Click" Content="{services:Loc playback.aes67Sap}" AutomationProperties.Name="{services:Loc playback.aes67Sap}" />
+                    </Grid>
+                    <Expander x:Name="AudioAes67AdvancedExpander" Margin="0,0,0,28" Header="{services:Loc playback.aes67Advanced}">
+                        <StackPanel Margin="0,14,0,0">
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67PayloadType}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67PayloadTypeBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67PayloadType}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67Ttl}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67TtlBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67Ttl}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67Encoding}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="AudioAes67EncodingBox" Grid.Column="1" SelectionChanged="AudioAes67Option_SelectionChanged" AutomationProperties.Name="{services:Loc playback.aes67Encoding}">
+                                    <ComboBoxItem Tag="l24"><TextBlock Text="{services:Loc playback.aes67EncodingL24}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                    <ComboBoxItem Tag="l16"><TextBlock Text="{services:Loc playback.aes67EncodingL16}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                </ComboBox>
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67PacketTime}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="AudioAes67PacketTimeBox" Grid.Column="1" SelectionChanged="AudioAes67Option_SelectionChanged" AutomationProperties.Name="{services:Loc playback.aes67PacketTime}">
+                                    <ComboBoxItem Tag="1000"><TextBlock Text="{services:Loc playback.aes67PacketTime1ms}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                    <ComboBoxItem Tag="4000"><TextBlock Text="{services:Loc playback.aes67PacketTime4ms}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                </ComboBox>
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67PtpDomain}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67PtpDomainBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67PtpDomain}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67SapInterval}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67SapIntervalBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67SapInterval}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67LockTimeout}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67LockTimeoutBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67LockTimeout}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="240" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{services:Loc playback.aes67OutputDelay}" VerticalAlignment="Center" />
+                                <TextBox x:Name="AudioAes67OutputDelayBox" Grid.Column="1" LostFocus="AudioAes67Field_LostFocus" AutomationProperties.Name="{services:Loc playback.aes67OutputDelay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Expander>
+
                     <Grid Margin="0,0,0,28">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

@@ -84,6 +84,7 @@ try {
         'THIRD-PARTY-NOTICES.md',
         'release-manifest.json',
         'runtime\libmpv\libmpv-2.dll',
+        'runtime\libmpv\aes67_tx_ffi.dll',
         'runtime\sdl3\SDL3.dll',
         'runtime\shaders\anime4k\Anime4K_Clamp_Highlights.glsl',
         'runtime\shaders\anime4k\Anime4K_Upscale_CNN_x2_M.glsl',
@@ -156,7 +157,8 @@ try {
         if ($installedProductVersion -notmatch $versionPattern) {
             throw "Installed MiruPlay.dll version '$installedProductVersion' does not match release version $($manifest.appVersion)."
         }
-        if (-not (Test-Path (Join-Path $installDirectory 'runtime\libmpv\libmpv-2.dll'))) { throw 'Silent installation did not install the libmpv runtime.' }
+        if (-not (Test-Path (Join-Path $installDirectory 'runtime\libmpv\libmpv-2.dll')) -or
+        -not (Test-Path (Join-Path $installDirectory 'runtime\libmpv\aes67_tx_ffi.dll'))) { throw 'Silent installation did not install the AES67 libmpv runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\sdl3\SDL3.dll'))) { throw 'Silent installation did not install the SDL3 runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\shaders\anime4k\Anime4K_Clamp_Highlights.glsl'))) { throw 'Silent installation did not install the Anime4K shaders.' }
         $installedMpvFiles = @(Get-ChildItem $installDirectory -Filter 'mpv.exe' -File -Recurse)

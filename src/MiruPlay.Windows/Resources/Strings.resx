@@ -1847,4 +1847,36 @@
   <data name="tv.music.lyrics.previewLabel" xml:space="preserve"><value>当前歌词 · 由网易云提供</value></data>
   <data name="tv.music.queue.subtitle" xml:space="preserve"><value>正在播放第 {0} 首 / 共 {1} 首 · ↑ ↓ 浏览 · Back 关闭</value></data>
   <data name="tv.music.now.contextQueue" xml:space="preserve"><value>队列 {0} / {1}</value></data>
+  <data name="playback.aes67" xml:space="preserve"><value>AES67 网络音频输出</value></data>
+  <data name="playback.aes67Hint" xml:space="preserve"><value>将内嵌 mpv 的音频通过 AES67（ST 2110-30）发送到网络，由 PTP 主时钟同步。默认关闭；需使用支持 AES67 的 MiruPlay libmpv 运行时并指定本机网卡 IPv4。启用后从下次播放生效，强制 48 kHz PCM，禁用直通和本地回退。输出延迟需按真实接收端校准。</value></data>
+  <data name="playback.aes67Enable" xml:space="preserve"><value>启用 AES67 输出</value></data>
+  <data name="playback.aes67EnableHint" xml:space="preserve"><value>仅对之后启动的内嵌 mpv 播放生效；需要可达的 PTP Grandmaster 和真实网卡 IPv4。</value></data>
+  <data name="playback.aes67Interface" xml:space="preserve"><value>本机网卡 IPv4</value></data>
+  <data name="playback.aes67InterfaceHint" xml:space="preserve"><value>从当前已启用的网卡中选择用于 PTP 与 RTP 的本机 IPv4 地址。建议使用有线物理网卡。</value></data>
+  <data name="playback.aes67Destination" xml:space="preserve"><value>RTP 目标地址</value></data>
+  <data name="playback.aes67DestinationHint" xml:space="preserve"><value>默认组播 239.69.0.1；也可填接收端单播 IPv4。</value></data>
+  <data name="playback.aes67Port" xml:space="preserve"><value>RTP 目标端口</value></data>
+  <data name="playback.aes67Sap" xml:space="preserve"><value>SAP 自动通告</value></data>
+  <data name="playback.aes67SapHint" xml:space="preserve"><value>开启后定期组播 SDP 供接收端发现；关闭时需手动导出 SDP。</value></data>
+  <data name="playback.aes67InterfaceInvalid" xml:space="preserve"><value>请选择可用的本机网卡。</value></data>
+  <data name="playback.aes67DestinationInvalid" xml:space="preserve"><value>AES67 RTP 目标地址无效。</value></data>
+  <data name="playback.aes67Unavailable" xml:space="preserve"><value>当前没有可用的 AES67 内嵌 mpv 运行时；请安装包含 ao=aes67 的 MiruPlay 构建。不会回退到本地播放器。</value></data>
+  <data name="playback.aes67EnabledNext" xml:space="preserve"><value>已启用 AES67 输出；下次开始播放时生效。</value></data>
+  <data name="playback.aes67Refresh" xml:space="preserve"><value>刷新网卡</value></data>
+  <data name="playback.aes67Refreshed" xml:space="preserve"><value>网卡列表已刷新。</value></data>
+  <data name="playback.aes67InterfaceNone" xml:space="preserve"><value>未找到已启用且支持组播的 IPv4 网卡</value></data>
+  <data name="playback.aes67InterfaceSavedUnavailable" xml:space="preserve"><value>已保存的网卡（当前不可用）</value></data>
+  <data name="playback.aes67Advanced" xml:space="preserve"><value>高级传输参数</value></data>
+  <data name="playback.aes67PayloadType" xml:space="preserve"><value>Payload type（RTP 动态负载类型）</value></data>
+  <data name="playback.aes67Ttl" xml:space="preserve"><value>TTL（多播跳数）</value></data>
+  <data name="playback.aes67Encoding" xml:space="preserve"><value>RTP 编码</value></data>
+  <data name="playback.aes67EncodingL24" xml:space="preserve"><value>L24（24 位）</value></data>
+  <data name="playback.aes67EncodingL16" xml:space="preserve"><value>L16（16 位）</value></data>
+  <data name="playback.aes67PacketTime" xml:space="preserve"><value>RTP 包时长</value></data>
+  <data name="playback.aes67PacketTime1ms" xml:space="preserve"><value>1 ms</value></data>
+  <data name="playback.aes67PacketTime4ms" xml:space="preserve"><value>4 ms</value></data>
+  <data name="playback.aes67PtpDomain" xml:space="preserve"><value>PTP 域</value></data>
+  <data name="playback.aes67SapInterval" xml:space="preserve"><value>SAP 通告间隔（ms）</value></data>
+  <data name="playback.aes67LockTimeout" xml:space="preserve"><value>PTP 锁定超时（ms）</value></data>
+  <data name="playback.aes67OutputDelay" xml:space="preserve"><value>输出延迟补偿（ms）</value></data>
 </root>

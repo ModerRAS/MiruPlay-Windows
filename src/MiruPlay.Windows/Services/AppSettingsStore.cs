@@ -53,7 +53,20 @@ public sealed record AppSettings(
     string MpvUpscalePreset = "off",
     string MpvAnime4KPreset = "off",
     string FrameInterpolationMode = "off",
-    RifeEnhancementSettings? RifeEnhancement = null);
+    RifeEnhancementSettings? RifeEnhancement = null,
+    bool AudioAes67Enabled = false,
+    string AudioAes67Interface = "",
+    string AudioAes67Destination = "239.69.0.1",
+    int AudioAes67Port = 5004,
+    bool AudioAes67Sap = false,
+    int AudioAes67PayloadType = 97,
+    int AudioAes67Ttl = 32,
+    string AudioAes67Encoding = "l24",
+    int AudioAes67PacketTimeUs = 1000,
+    int AudioAes67SapIntervalMs = 30000,
+    int AudioAes67LockTimeoutMs = 8000,
+    int AudioAes67OutputDelayMs = 20,
+    int AudioAes67PtpDomain = 0);
 
 public sealed class AppSettingsStore
 {
@@ -172,6 +185,19 @@ public sealed class AppSettingsStore
                     ? MpvFrameInterpolationModes.MpvBuiltIn
                     : NormalizeFrameInterpolationMode(settings.FrameInterpolationMode);
             var normalizedRifeEnhancement = RifeEnhancementSettings.Normalize(settings.RifeEnhancement);
+            var normalizedAes67Interface = MpvAes67OutputOptions.NormalizeInterface(settings.AudioAes67Interface);
+            var normalizedAes67Destination = MpvAes67OutputOptions.NormalizeDestination(settings.AudioAes67Destination);
+            var normalizedAes67Port = MpvAes67OutputOptions.NormalizePort(settings.AudioAes67Port);
+            var normalizedAes67PayloadType = MpvAes67OutputOptions.NormalizePayloadType(settings.AudioAes67PayloadType);
+            var normalizedAes67Ttl = MpvAes67OutputOptions.NormalizeTtl(settings.AudioAes67Ttl);
+            var normalizedAes67Encoding = MpvAes67OutputOptions.NormalizeEncoding(settings.AudioAes67Encoding);
+            var normalizedAes67PacketTimeUs = MpvAes67OutputOptions.NormalizePacketTimeUs(settings.AudioAes67PacketTimeUs);
+            var normalizedAes67SapIntervalMs = MpvAes67OutputOptions.NormalizeSapIntervalMs(settings.AudioAes67SapIntervalMs);
+            var normalizedAes67LockTimeoutMs = MpvAes67OutputOptions.NormalizeLockTimeoutMs(settings.AudioAes67LockTimeoutMs);
+            var normalizedAes67OutputDelayMs = MpvAes67OutputOptions.NormalizeOutputDelayMs(settings.AudioAes67OutputDelayMs);
+            var normalizedAes67PtpDomain = MpvAes67OutputOptions.NormalizePtpDomain(settings.AudioAes67PtpDomain);
+            var normalizedAes67Enabled = settings.AudioAes67Enabled && normalizedAes67Interface.Length > 0;
+            if (normalizedAes67Enabled) normalizedPassthroughMode = "off";
             if (settings.AudioSrcBypass != normalizedSrcBypass || settings.AudioOutputSampleRate != normalizedSampleRate ||
                 settings.AppLanguage != normalizedLanguage ||
                 settings.TvRemotePreset != normalizedTvPreset ||
@@ -190,7 +216,19 @@ public sealed class AppSettingsStore
                 settings.MpvAnime4KPreset != normalizedAnime4KPreset ||
                 settings.FrameInterpolationMode != normalizedFrameInterpolation ||
                 settings.RifeEnhancement is null ||
-                !settings.RifeEnhancement.Equals(normalizedRifeEnhancement))
+                !settings.RifeEnhancement.Equals(normalizedRifeEnhancement) ||
+                settings.AudioAes67Enabled != normalizedAes67Enabled ||
+                settings.AudioAes67Interface != normalizedAes67Interface ||
+                settings.AudioAes67Destination != normalizedAes67Destination ||
+                settings.AudioAes67Port != normalizedAes67Port ||
+                settings.AudioAes67PayloadType != normalizedAes67PayloadType ||
+                settings.AudioAes67Ttl != normalizedAes67Ttl ||
+                settings.AudioAes67Encoding != normalizedAes67Encoding ||
+                settings.AudioAes67PacketTimeUs != normalizedAes67PacketTimeUs ||
+                settings.AudioAes67SapIntervalMs != normalizedAes67SapIntervalMs ||
+                settings.AudioAes67LockTimeoutMs != normalizedAes67LockTimeoutMs ||
+                settings.AudioAes67OutputDelayMs != normalizedAes67OutputDelayMs ||
+                settings.AudioAes67PtpDomain != normalizedAes67PtpDomain)
             {
                 settings = settings with
                 {
@@ -213,6 +251,18 @@ public sealed class AppSettingsStore
                     MpvAnime4KPreset = normalizedAnime4KPreset,
                     FrameInterpolationMode = normalizedFrameInterpolation,
                     RifeEnhancement = normalizedRifeEnhancement,
+                    AudioAes67Enabled = normalizedAes67Enabled,
+                    AudioAes67Interface = normalizedAes67Interface,
+                    AudioAes67Destination = normalizedAes67Destination,
+                    AudioAes67Port = normalizedAes67Port,
+                    AudioAes67PayloadType = normalizedAes67PayloadType,
+                    AudioAes67Ttl = normalizedAes67Ttl,
+                    AudioAes67Encoding = normalizedAes67Encoding,
+                    AudioAes67PacketTimeUs = normalizedAes67PacketTimeUs,
+                    AudioAes67SapIntervalMs = normalizedAes67SapIntervalMs,
+                    AudioAes67LockTimeoutMs = normalizedAes67LockTimeoutMs,
+                    AudioAes67OutputDelayMs = normalizedAes67OutputDelayMs,
+                    AudioAes67PtpDomain = normalizedAes67PtpDomain,
                 };
                 needsCleanup = true;
             }

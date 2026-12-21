@@ -93,6 +93,11 @@ public static class MpvPlayerLauncher
                 }
             }
 
+            if (settings.AudioAes67Enabled)
+                throw new InvalidOperationException(
+                    backendError is null ? AppStrings.Get("playback.aes67Unavailable") : AppStrings.Get("play.backendFailed", backendError.Message),
+                    backendError);
+
             if (isRemote || headless)
                 throw new InvalidOperationException(
                     backendError is null ? AppStrings.Get("play.noLibmpv") : AppStrings.Get("play.backendFailed", backendError.Message),

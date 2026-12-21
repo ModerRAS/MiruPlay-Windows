@@ -4,19 +4,21 @@ MiruPlay Windows is distributed under GPL-3.0-or-later. The release package also
 
 ## mpv/libmpv Windows build
 
-- Project: mpv
-- Upstream source: https://github.com/mpv-player/mpv/tree/bcde6b93cca4d128d84e1a60d1a6db2cd81c889e
-- Windows build source: https://github.com/shinchiro/mpv-winbuild-cmake
+- Project: mpv, pinned upstream source https://github.com/mpv-player/mpv/tree/bcde6b93cca4d128d84e1a60d1a6db2cd81c889e
 - License information: https://github.com/mpv-player/mpv/blob/master/Copyright
+- MiruPlay modification: `native/mpv/ao_aes67.c` and `native/mpv/aes67-registration.patch`, built with `-Dgpl=true -Dlibmpv=true` and identified as `mpv v0.42.0-aes67-miruplay.2`.
+- Build environment: MSYS2 UCRT64 GCC 16.2.0, Ninja/Meson, and dynamically linked MSYS2 UCRT64 libraries (FFmpeg 9.1, libplacebo, libass, Vulkan/shaderc and their runtime dependencies).
+- Payload: `native/runtime-dist/miruplay-libmpv-aes67-0.42.0-miruplay.2.zip` (140 DLLs; the list and digests are recorded in `native/runtime-dist/runtime-manifest.json`).
+- Packaged files: `runtime/libmpv/libmpv-2.dll` SHA-256 `f7a557b72dc92c4fac85ecd03ff446f2b6e8fd7bbf4950b7caebbcdf8f1fb2fe`; `runtime/libmpv/aes67_tx_ffi.dll` SHA-256 `d16a25a2226a3200dc9b8509ce5b606d5979b998405be6c5ec3e3e203ae8ee99`.
 
-The matching development archive also supplies the in-process library:
+The runtime DLLs remain the property of their respective upstream projects and are redistributed under their own licenses. Their MSYS2 package names/versions are recorded alongside the payload manifest; the mpv copyright and GPL/LGPL texts plus FFmpeg's license summary and GPL/LGPL texts remain under `licenses/`.
 
-- Asset: `mpv-dev-x86_64-20261111-git-bcde6b93cc.7z`
-- Archive SHA-256: `273c079b11ea5575822f972756f4c9a71149a5c10130353abeb8586738938452`
-- Packaged file: `runtime/libmpv/libmpv-2.dll`
-- DLL SHA-256: `88504ee5560942a955405e99dfb5971368e4cf851321f36565bf2a667271db1b`
+## aes67-tx (native AES67 output bridge)
 
-The pinned build includes FFmpeg and other libraries. Their exact configuration and corresponding source revisions are published by the Windows build project above. MiruPlay loads the matching `libmpv-2.dll` in-process. The package's `licenses` directory includes the matching mpv copyright statement and GPL/LGPL texts plus FFmpeg's license summary and GPL/LGPL texts.
+- Project: aes67-tx 0.1.0
+- Upstream source: https://github.com/ModerRAS/aes67-tx/tree/v0.1.0 (commit `a33a4cfb2e137ca419b7ba0971722c5ae5c883808d646194bae56fb8837210cd`)
+- License: Apache License 2.0; the source copy and license text are kept in `native/vendor/aes67-tx/`.
+- Usage: vendored as the transport engine for the custom `ao=aes67` output. The AES67-enabled runtime ships the bridge DLL beside `libmpv-2.dll`; this notice and the vendored license must accompany redistributions.
 
 ## RIFE frame interpolation enhancement pack (optional, separately distributed)
 
