@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using MiruPlay.Windows.Services;
 using MiruPlay.Windows.Tv;
 
 namespace MiruPlay.Windows.Tests;
@@ -74,7 +75,7 @@ public sealed class TvPlayerControlVisualTests
                 Pump();
                 var music = Assert.IsType<TvMusicScreen>(shell.CurrentScreen);
                 var buttons = music.NowPlayingButtonsForTest;
-                Assert.Equal(9, buttons.Count);
+                Assert.Equal(8, buttons.Count);
 
                 // Each button owns its layout slot. A focused template scales its
                 // background and adds the ring outside that background, so the
@@ -133,6 +134,77 @@ public sealed class TvPlayerControlVisualTests
         Assert.Equal(["_progressTimer"], timers);
     }
 
+    [Fact]
+    public void InlineLyricsStayOnStageHighlightAndAutoScrollWithPlayback()
+    {
+        RunOnSta(() =>
+        {
+            WpfTestHost.EnsureStarted();
+            var directory = Path.Combine(Path.GetTempPath(), "miruplay-inline-lyrics-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var settingsPath = Path.Combine(directory, "settings.json");
+            File.WriteAllText(settingsPath, """{"MediaSourceSchemaVersion":1,"MediaSources":[]}""");
+            var context = new TvAppContext(settingsPath, Path.Combine(directory, "state.db"));
+            var shell = new TvShellWindow(new TvShellOptions { Context = context, LoadLibrary = false, EnableMusicBridge = true });
+            try
+            {
+                shell.InitializeForSmokeTest(); Pump();
+                shell.SimulateAction(TvInputAction.Left);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Down);
+                shell.SimulateAction(TvInputAction.Select); Pump();
+                var music = Assert.IsType<TvMusicScreen>(shell.CurrentScreen);
+                music.OpenNowPlaying(); Pump();
+                Assert.True(music.IsNowPlaying);
+                Assert.DoesNotContain(music.NowPlayingButtonsForTest, button => button.Content?.ToString() == "歌词");
+                music.Measure(new Size(1920, 1080)); music.Arrange(new Rect(0, 0, 1920, 1080)); music.UpdateLayout(); Pump();
+
+                var panel = FieldValue<Border>(music, "_npLyricsPanel");
+                var scroll = FieldValue<ScrollViewer>(music, "_npLyricsScroll");
+                Assert.Equal(Visibility.Visible, panel.Visibility);
+                Assert.True(panel.ActualWidth > 0 && panel.ActualWidth < 700, "Lyrics should occupy the right-hand column, not a full-screen overlay");
+                Assert.True(scroll.ViewportHeight > 300, "Inline lyrics need a real scroll viewport");
+                Assert.Null(typeof(TvMusicScreen).GetField("_lyricsOpen", BindingFlags.Instance | BindingFlags.NonPublic));
+
+                // Keep the deterministic fixture independent of bridge updates while exercising the real scroll animation.
+                FieldValue<DispatcherTimer>(music, "_progressTimer").Stop();
+                var lines = Enumerable.Range(0, 18).Select(i => new NeteaseLyricLine(i * 1500L, $"Line {i}", i % 2 == 0 ? $"译文 {i}" : string.Empty)).ToArray();
+                var lyrics = new NeteaseLyrics("inline-fixture", lines, false);
+                SetField(music, "_lyrics", lyrics); SetField(music, "_lyricTrackId", "inline-fixture"); SetField(music, "_lyricLoading", false); SetField(music, "_lyricError", false);
+                InvokePrivate(music, "RefreshLyricsPanel", new object?[] { null }); music.UpdateLayout(); Pump();
+                Assert.Equal(0, FieldValue<int>(music, "_activeLyricIndex"));
+
+                InvokePrivate(music, "UpdateInlineLyrics", new object?[] { 5100L }); music.UpdateLayout(); Pump();
+                Assert.Equal(3, FieldValue<int>(music, "_activeLyricIndex"));
+                var views = Assert.IsAssignableFrom<System.Collections.IList>(typeof(TvMusicScreen).GetField("_lyricViews", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(music));
+                Assert.Equal(18, views.Count);
+                var rows = views.Cast<object>().Select(view => Assert.IsType<Border>(view.GetType().GetField("Item2")!.GetValue(view))).ToArray();
+                var activeBrush = (SolidColorBrush)TvTheme.Resource(music, "TvAccentSoftBrush");
+                Assert.Equal(activeBrush.Color, BrushColor(rows[3]));
+                Assert.Equal(Colors.Transparent, BrushColor(rows[0]));
+                var firstTarget = FieldValue<double>(music, "_lyricScrollTarget");
+                Assert.True(firstTarget > 0, "The viewport should target the active line below the top spacer");
+                Assert.True(music.HasAnimatedProperties, "Auto-follow should animate the scroll offset, not only remember an index");
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                PumpFor(650);
+
+                InvokePrivate(music, "UpdateInlineLyrics", new object?[] { 12000L }); PumpFor(650);
+                Assert.Equal(8, FieldValue<int>(music, "_activeLyricIndex"));
+                Assert.True(FieldValue<double>(music, "_lyricScrollTarget") > firstTarget, "Later lines should advance the scroll target");
+                Assert.Equal(activeBrush.Color, BrushColor(rows[8]));
+                Assert.Equal(Colors.Transparent, BrushColor(rows[3]));
+                InvokePrivate(music, "UpdateInlineLyrics", new object?[] { 11900L }); PumpFor(80);
+                Assert.Equal(7, FieldValue<int>(music, "_activeLyricIndex"));
+            }
+            finally
+            {
+                shell.Dispose();
+                try { Directory.Delete(directory, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        });
+    }
+
     private static Button Mount(Border root, string style, bool enabled, string? tag = null)
     {
         var button = new Button { Width = 180, Height = 56, Style = TvTheme.Style(root, style), IsEnabled = enabled, Tag = tag };
@@ -160,6 +232,34 @@ public sealed class TvPlayerControlVisualTests
         Assert.Equal(2, animations.Length);
         Assert.Equal(animations[0].To, animations[1].To);
         return Assert.IsType<double>(animations[0].To);
+    }
+
+    private static T FieldValue<T>(object target, string name)
+    {
+        var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return Assert.IsType<T>(field!.GetValue(target));
+    }
+
+    private static void SetField(object target, string name, object? value)
+    {
+        var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        field!.SetValue(target, value);
+    }
+
+    private static object? InvokePrivate(object target, string name, object?[] arguments)
+    {
+        var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+        return method!.Invoke(target, arguments);
+    }
+
+    private static void PumpFor(int milliseconds)
+    {
+        var until = Environment.TickCount64 + milliseconds;
+        do { Pump(); Thread.Sleep(20); } while (Environment.TickCount64 < until);
+        Pump();
     }
 
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);

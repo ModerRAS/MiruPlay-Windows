@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "name": "MiruPlay Bridge",
   "slug": "miruplay-bridge",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "MiruPlay",
   "description": "本机回环桥：让 MiruPlay 大屏浏览网易云主页与个人歌单，并控制播放、私人漫游、进度、模式、应用内音量与喜欢，读取搜索、队列和歌词。",
   "type": "plugin",

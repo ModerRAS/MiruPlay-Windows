@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PROTOCOL = 1;
-  const VERSION = '0.3.0';
+  const VERSION = '0.3.1';
   const DEFAULT_ENDPOINT = 'ws://127.0.0.1:9979/netease';
   const VERIFIED_APP = '3.1.41.205564';
   const VERIFIED_EXPORTS = Object.freeze({ search: 'Y', daily: 'hi', playlists: 'jh', playlistDetail: 'mi', songDetail: 'ji' });
@@ -35,11 +35,21 @@
   }
   function normalizeMode(mode) { const value = asString(mode); return ['playCycle','playOneCycle','playRandom','playOrder'].includes(value) ? value : ''; }
   function nextPlaybackMode(mode) { const sequence = ['playCycle','playOneCycle','playRandom','playOrder']; const i = sequence.indexOf(asString(mode)); return i < 0 ? sequence[0] : sequence[(i + 1) % sequence.length]; }
+  function lyricClockScale(raw) {
+    // The desktop store reports lyric clocks as seconds (13.5, 59.48, …), while the
+    // recorded/millisecond producers use large integral values. Keep both shapes
+    // normalized to milliseconds so progress comparisons happen on one clock.
+    const values = [...(Array.isArray(raw.lyricLines) ? raw.lyricLines : []), ...(Array.isArray(raw.tlyricLines) ? raw.tlyricLines : [])].map(item => Number(item && item.time)).filter(time => Number.isFinite(time) && time > 0);
+    if (!values.length) return 1;
+    const max = Math.max(...values);
+    return max <= 3600 || (max < 60000 && values.some(time => !Number.isInteger(time))) ? 1000 : 1;
+  }
   function normalizeLyrics(raw, trackId) {
     if (!raw || asString(raw.resourceTrackId) !== asString(trackId)) return null;
     const source = Array.isArray(raw.lyricLines) ? raw.lyricLines : [];
-    const trans = new Map((Array.isArray(raw.tlyricLines) ? raw.tlyricLines : []).map(item => [Number(item && item.time), asString(item && (item.lyric != null ? item.lyric : item.text))]));
-    const lines = source.map(item => { const time = Number(item && item.time); return { timeMs: Number.isFinite(time) ? Math.max(0, Math.round(time)) : 0, text: asString(item && (item.lyric != null ? item.lyric : item.text)), translation: trans.get(time) || '' }; }).filter(item => item.text.trim()).sort((a, b) => a.timeMs - b.timeMs);
+    const scale = lyricClockScale(raw); const toMs = item => { const time = Number(item && item.time); return Number.isFinite(time) ? Math.max(0, Math.round(time * scale)) : 0; };
+    const trans = new Map((Array.isArray(raw.tlyricLines) ? raw.tlyricLines : []).map(item => [toMs(item), asString(item && (item.lyric != null ? item.lyric : item.text))]));
+    const lines = source.map(item => { const timeMs = toMs(item); return { timeMs, text: asString(item && (item.lyric != null ? item.lyric : item.text)), translation: trans.get(timeMs) || '' }; }).filter(item => item.text.trim()).sort((a, b) => a.timeMs - b.timeMs);
     if (!lines.length) return { trackId: asString(trackId), lines: [], instrumental: false };
     const instrumental = raw.displayType === 'pure' || (lines.length === 1 && /纯音乐|純音樂|请欣赏|請欣賞/.test(lines[0].text));
     return { trackId: asString(trackId), lines, instrumental };
