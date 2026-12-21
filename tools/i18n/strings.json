@@ -12838,6 +12838,20 @@
     "en-GB": "Lyrics",
     "zh-HK": "歌詞"
   },
+  "tv.music.lyrics.title": {
+    "zh-CN": "歌词",
+    "zh-TW": "歌詞",
+    "zh-HK": "歌詞",
+    "en-US": "Lyrics",
+    "en-GB": "Lyrics"
+  },
+  "tv.music.lyrics.auto": {
+    "zh-CN": "自动滚动",
+    "zh-TW": "自動滾動",
+    "zh-HK": "自動滾動",
+    "en-US": "Auto-scroll",
+    "en-GB": "Auto-scroll"
+  },
   "tv.music.lyrics.loading": {
     "zh-CN": "正在从网易云获取歌词…",
     "zh-TW": "正在從網易雲取得歌詞…",
@@ -12846,11 +12860,11 @@
     "zh-HK": "正在從網易雲取得歌詞…"
   },
   "tv.music.lyrics.unavailable": {
-    "zh-CN": "歌词暂时取不到 · 按「歌词」重试",
-    "zh-TW": "歌詞暫時取不到 · 按「歌詞」重試",
-    "en-US": "Lyrics unavailable · open Lyrics to retry",
-    "en-GB": "Lyrics unavailable · open Lyrics to retry",
-    "zh-HK": "歌詞暫時取不到 · 按「歌詞」重試"
+    "zh-CN": "歌词暂时不可用",
+    "zh-TW": "歌詞暫時無法顯示",
+    "zh-HK": "歌詞暫時無法顯示",
+    "en-US": "Lyrics are temporarily unavailable",
+    "en-GB": "Lyrics are temporarily unavailable"
   },
   "tv.music.lyrics.empty": {
     "zh-CN": "这首歌没有可显示的歌词",

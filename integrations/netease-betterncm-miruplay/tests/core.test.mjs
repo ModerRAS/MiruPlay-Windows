@@ -6,7 +6,7 @@ const core = require('../main.js');
 
 test('protocol and verified exports are stable', () => {
   assert.equal(core.PROTOCOL, 1);
-  assert.equal(core.VERSION, '0.3.0');
+  assert.equal(core.VERSION, '0.3.1');
   assert.equal(core.VERIFIED_APP, '3.1.41.205564');
   assert.deepEqual({ ...core.VERIFIED_EXPORTS }, { search: 'Y', daily: 'hi', playlists: 'jh', playlistDetail: 'mi', songDetail: 'ji' });
 });
@@ -139,6 +139,13 @@ test('normalizes timed lyrics, paired translation, and pure-music placeholder', 
   const empty = core.normalizeLyrics({ resourceTrackId: '11', displayType: 'none', lyricLines: [] }, '11');
   assert.equal(empty.instrumental, false, 'an empty successful fetch is not proof of an instrumental track');
   assert.deepEqual(empty.lines, []);
+});
+
+test('normalizes native fractional-second lyric clocks and integer-second lyrics to milliseconds', () => {
+  const native = core.normalizeLyrics({ resourceTrackId: '12', displayType: 'lrc', lyricLines: [{ time: 13.5, lyric: 'Line A' }, { time: 0, lyric: 'Intro' }, { time: 59.48, lyric: 'Line B' }], tlyricLines: [{ time: 13.5, lyric: '译文 A' }, { time: 59.48, lyric: '译文 B' }] }, '12');
+  assert.deepEqual(native.lines, [{ timeMs: 0, text: 'Intro', translation: '' }, { timeMs: 13500, text: 'Line A', translation: '译文 A' }, { timeMs: 59480, text: 'Line B', translation: '译文 B' }]);
+  const wholeSeconds = core.normalizeLyrics({ resourceTrackId: '13', lyricLines: [{ time: 12, lyric: 'Second line' }, { time: 0, lyric: 'First line' }] }, '13');
+  assert.deepEqual(wholeSeconds.lines.map(line => line.timeMs), [0, 12000]);
 });
 
 test('errors expose only stable codes and safe messages', () => {

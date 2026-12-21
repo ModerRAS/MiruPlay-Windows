@@ -1838,8 +1838,10 @@
   <data name="tv.music.volume.accessible" xml:space="preserve"><value>網易雲應用內音量 {0}%</value></data>
   <data name="tv.music.volume.hint" xml:space="preserve"><value>音量只調網易雲應用內音量，不修改 Windows 系統音量</value></data>
   <data name="tv.music.lyrics.label" xml:space="preserve"><value>歌詞</value></data>
+  <data name="tv.music.lyrics.title" xml:space="preserve"><value>歌詞</value></data>
+  <data name="tv.music.lyrics.auto" xml:space="preserve"><value>自動滾動</value></data>
   <data name="tv.music.lyrics.loading" xml:space="preserve"><value>正在從網易雲取得歌詞…</value></data>
-  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌詞暫時取不到 · 按「歌詞」重試</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌詞暫時無法顯示</value></data>
   <data name="tv.music.lyrics.empty" xml:space="preserve"><value>這首歌沒有可顯示的歌詞</value></data>
   <data name="tv.music.lyrics.retry" xml:space="preserve"><value>正在重試歌詞…</value></data>
   <data name="tv.music.lyrics.footer" xml:space="preserve"><value>歌詞隨播放進度同步 · OK 重試 · Back 返回</value></data>

@@ -1838,8 +1838,10 @@
   <data name="tv.music.volume.accessible" xml:space="preserve"><value>网易云应用内音量 {0}%</value></data>
   <data name="tv.music.volume.hint" xml:space="preserve"><value>音量只调网易云应用内音量，不修改 Windows 系统音量</value></data>
   <data name="tv.music.lyrics.label" xml:space="preserve"><value>歌词</value></data>
+  <data name="tv.music.lyrics.title" xml:space="preserve"><value>歌词</value></data>
+  <data name="tv.music.lyrics.auto" xml:space="preserve"><value>自动滚动</value></data>
   <data name="tv.music.lyrics.loading" xml:space="preserve"><value>正在从网易云获取歌词…</value></data>
-  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌词暂时取不到 · 按「歌词」重试</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>歌词暂时不可用</value></data>
   <data name="tv.music.lyrics.empty" xml:space="preserve"><value>这首歌没有可显示的歌词</value></data>
   <data name="tv.music.lyrics.retry" xml:space="preserve"><value>正在重试歌词…</value></data>
   <data name="tv.music.lyrics.footer" xml:space="preserve"><value>歌词随播放进度同步 · OK 重试 · Back 返回</value></data>

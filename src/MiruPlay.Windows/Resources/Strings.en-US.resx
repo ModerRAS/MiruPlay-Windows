@@ -1838,8 +1838,10 @@
   <data name="tv.music.volume.accessible" xml:space="preserve"><value>NetEase app volume {0}%</value></data>
   <data name="tv.music.volume.hint" xml:space="preserve"><value>Adjusts NetEase app volume only, not Windows system volume</value></data>
   <data name="tv.music.lyrics.label" xml:space="preserve"><value>LYRICS</value></data>
+  <data name="tv.music.lyrics.title" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="tv.music.lyrics.auto" xml:space="preserve"><value>Auto-scroll</value></data>
   <data name="tv.music.lyrics.loading" xml:space="preserve"><value>Fetching lyrics from NetEase…</value></data>
-  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>Lyrics unavailable · open Lyrics to retry</value></data>
+  <data name="tv.music.lyrics.unavailable" xml:space="preserve"><value>Lyrics are temporarily unavailable</value></data>
   <data name="tv.music.lyrics.empty" xml:space="preserve"><value>No lyrics to display for this song</value></data>
   <data name="tv.music.lyrics.retry" xml:space="preserve"><value>Retrying lyrics…</value></data>
   <data name="tv.music.lyrics.footer" xml:space="preserve"><value>Lyrics follow playback · OK retries · Back closes</value></data>
