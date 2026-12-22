@@ -1915,4 +1915,29 @@
   <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>You haven’t created any playlists yet.</value></data>
   <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>You haven’t saved any playlists yet.</value></data>
   <data name="tv.music.mode.roam" xml:space="preserve"><value>Private Roam</value></data>
+  <data name="tv.music.install.title" xml:space="preserve"><value>Bridge plugin setup</value></data>
+  <data name="tv.music.install.unavailable" xml:space="preserve"><value>This build does not include the bridge plugin package, so one-click install is unavailable. Use a release build or install the .plugin file manually.</value></data>
+  <data name="tv.music.install.state.neteaseMissing" xml:space="preserve"><value>NetEase Cloud Music was not detected. Install the desktop client first.</value></data>
+  <data name="tv.music.install.state.needsBetterNcm" xml:space="preserve"><value>NetEase Cloud Music was found, but BetterNCM was not detected. You can install BetterNCM {0} and the bridge plugin in one step; administrator permission will be requested.</value></data>
+  <data name="tv.music.install.state.exitNetease" xml:space="preserve"><value>Quit NetEase Cloud Music completely (including its notification-area icon) before installing.</value></data>
+  <data name="tv.music.install.state.loaderConflict" xml:space="preserve"><value>Another msimg32.dll already exists in the NetEase Cloud Music folder. BetterNCM will not be installed automatically, to avoid breaking an existing injector.</value></data>
+  <data name="tv.music.install.state.needsPlugin" xml:space="preserve"><value>BetterNCM was detected, but the bridge plugin is not installed.</value></data>
+  <data name="tv.music.install.state.updateAvailable" xml:space="preserve"><value>Bridge plugin v{0} is installed; v{1} is available.</value></data>
+  <data name="tv.music.install.state.installed" xml:space="preserve"><value>Bridge plugin v{0} is installed. If NetEase Cloud Music is running, restart it to load the plugin.</value></data>
+  <data name="tv.music.install.action.installBetterNcm" xml:space="preserve"><value>Install BetterNCM and plugin</value></data>
+  <data name="tv.music.install.action.installPlugin" xml:space="preserve"><value>Install plugin</value></data>
+  <data name="tv.music.install.action.updatePlugin" xml:space="preserve"><value>Update plugin</value></data>
+  <data name="tv.music.install.action.uninstallPlugin" xml:space="preserve"><value>Uninstall plugin</value></data>
+  <data name="tv.music.install.busy.downloading" xml:space="preserve"><value>Downloading BetterNCM {0}…</value></data>
+  <data name="tv.music.install.busy.installing" xml:space="preserve"><value>Installing; waiting for permission if prompted…</value></data>
+  <data name="tv.music.install.busy.working" xml:space="preserve"><value>Working…</value></data>
+  <data name="tv.music.install.done" xml:space="preserve"><value>Done. Restart NetEase Cloud Music if you just installed or removed the plugin.</value></data>
+  <data name="tv.music.install.error.neteaseMissing" xml:space="preserve"><value>NetEase Cloud Music was not found; the bridge plugin cannot be installed.</value></data>
+  <data name="tv.music.install.error.payload" xml:space="preserve"><value>The bundled bridge plugin package is unavailable or failed verification.</value></data>
+  <data name="tv.music.install.error.loaderConflict" xml:space="preserve"><value>Another msimg32.dll already exists in the NetEase Cloud Music folder; nothing was changed.</value></data>
+  <data name="tv.music.install.error.neteaseRunning" xml:space="preserve"><value>Quit NetEase Cloud Music completely, then try again.</value></data>
+  <data name="tv.music.install.error.betterNcmMissing" xml:space="preserve"><value>BetterNCM was not detected. Install BetterNCM first.</value></data>
+  <data name="tv.music.install.error.download" xml:space="preserve"><value>Downloading BetterNCM failed or the download did not match its checksum. Check your connection and try again.</value></data>
+  <data name="tv.music.install.error.elevationCancelled" xml:space="preserve"><value>Administrator permission was not granted; the installation was cancelled.</value></data>
+  <data name="tv.music.install.error.failed" xml:space="preserve"><value>Installation failed. Check folder permissions and try again.</value></data>
 </root>

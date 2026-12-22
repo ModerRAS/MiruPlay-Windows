@@ -1915,4 +1915,29 @@
   <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>还没有自己创建的歌单。</value></data>
   <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>还没有收藏的歌单。</value></data>
   <data name="tv.music.mode.roam" xml:space="preserve"><value>私人漫游</value></data>
+  <data name="tv.music.install.title" xml:space="preserve"><value>桥插件安装</value></data>
+  <data name="tv.music.install.unavailable" xml:space="preserve"><value>当前构建未内置桥插件安装包，无法一键安装。请使用 Release 版本，或手动安装 .plugin 文件。</value></data>
+  <data name="tv.music.install.state.neteaseMissing" xml:space="preserve"><value>未检测到网易云音乐安装。请先安装网易云音乐桌面客户端。</value></data>
+  <data name="tv.music.install.state.needsBetterNcm" xml:space="preserve"><value>检测到网易云音乐，但未检测到 BetterNCM。可一键安装 BetterNCM {0} 和桥插件，安装时会请求管理员权限。</value></data>
+  <data name="tv.music.install.state.exitNetease" xml:space="preserve"><value>安装前请先完全退出网易云音乐（包括任务栏通知区域图标）。</value></data>
+  <data name="tv.music.install.state.loaderConflict" xml:space="preserve"><value>网易云目录中已有其他 msimg32.dll。为避免破坏现有注入器，不会自动安装 BetterNCM。</value></data>
+  <data name="tv.music.install.state.needsPlugin" xml:space="preserve"><value>已检测到 BetterNCM，桥插件尚未安装。</value></data>
+  <data name="tv.music.install.state.updateAvailable" xml:space="preserve"><value>桥插件已安装 v{0}，可更新到 v{1}。</value></data>
+  <data name="tv.music.install.state.installed" xml:space="preserve"><value>桥插件 v{0} 已安装。若网易云正在运行，请重启网易云音乐使插件生效。</value></data>
+  <data name="tv.music.install.action.installBetterNcm" xml:space="preserve"><value>一键安装 BetterNCM 和插件</value></data>
+  <data name="tv.music.install.action.installPlugin" xml:space="preserve"><value>一键安装插件</value></data>
+  <data name="tv.music.install.action.updatePlugin" xml:space="preserve"><value>更新插件</value></data>
+  <data name="tv.music.install.action.uninstallPlugin" xml:space="preserve"><value>卸载插件</value></data>
+  <data name="tv.music.install.busy.downloading" xml:space="preserve"><value>正在下载 BetterNCM {0}…</value></data>
+  <data name="tv.music.install.busy.installing" xml:space="preserve"><value>正在安装，可能在等待权限确认…</value></data>
+  <data name="tv.music.install.busy.working" xml:space="preserve"><value>正在处理…</value></data>
+  <data name="tv.music.install.done" xml:space="preserve"><value>已完成。如刚安装或卸载插件，请重启网易云音乐。</value></data>
+  <data name="tv.music.install.error.neteaseMissing" xml:space="preserve"><value>未找到网易云音乐安装，无法安装桥插件。</value></data>
+  <data name="tv.music.install.error.payload" xml:space="preserve"><value>内置桥插件安装包不可用或校验失败。</value></data>
+  <data name="tv.music.install.error.loaderConflict" xml:space="preserve"><value>网易云目录中已有其他 msimg32.dll，未做任何更改。</value></data>
+  <data name="tv.music.install.error.neteaseRunning" xml:space="preserve"><value>请先完全退出网易云音乐，再重试安装。</value></data>
+  <data name="tv.music.install.error.betterNcmMissing" xml:space="preserve"><value>尚未检测到 BetterNCM，请先安装 BetterNCM。</value></data>
+  <data name="tv.music.install.error.download" xml:space="preserve"><value>下载 BetterNCM 失败或校验不通过，请检查网络后重试。</value></data>
+  <data name="tv.music.install.error.elevationCancelled" xml:space="preserve"><value>未获得管理员权限，安装已取消。</value></data>
+  <data name="tv.music.install.error.failed" xml:space="preserve"><value>安装失败，请检查目录权限后重试。</value></data>
 </root>

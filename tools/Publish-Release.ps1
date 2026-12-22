@@ -237,6 +237,23 @@ if ($signed) {
     Sign-File (Join-Path $publishDirectory 'MiruPlay.dll') $signTool
 }
 
+# NetEase bridge plugin: packed from source on every release, shipped inside the app payload.
+$bridgeSourceDirectory = Join-Path $root 'integrations\netease-betterncm-miruplay'
+$bridgePayloadRelativePath = 'integrations/netease-bridge/MiruPlayBridge.plugin'
+$bridgePayloadPath = Join-Path $publishDirectory 'integrations\netease-bridge\MiruPlayBridge.plugin'
+$bridgePacked = & (Join-Path $PSScriptRoot 'Pack-NeteaseBridgePlugin.ps1') -SourceDirectory $bridgeSourceDirectory -OutputPath $bridgePayloadPath -PassThru
+if ($null -eq $bridgePacked -or [string]::IsNullOrWhiteSpace($bridgePacked.Version)) {
+    throw 'NetEase bridge plugin packing did not return package metadata.'
+}
+$bridgePluginVersion = [string]$bridgePacked.Version
+$bridgePluginSha256 = [string]$bridgePacked.Sha256
+$bridgeManualAssetName = "MiruPlayBridge-$bridgePluginVersion.plugin"
+Copy-Item -LiteralPath $bridgePayloadPath -Destination (Join-Path $releaseDirectory $bridgeManualAssetName)
+$betterNcmVersion = '1.3.4'
+$betterNcmLoaderSha256 = 'a7c77af418d7940e63faa58ea036fba1f4baad497947109ea52ed78c8e86608f'
+$betterNcmDownloadUrl = "https://github.com/std-microblock/chromatic/releases/download/$betterNcmVersion/BetterNCMII.dll"
+Write-Output "NetEase bridge plugin: $bridgePayloadPath (v$bridgePluginVersion, sha256 $bridgePluginSha256)"
+
 $sourceRevision = if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_SHA)) {
     $env:GITHUB_SHA
 } elseif (-not (Test-Path (Join-Path $root '.git'))) {
@@ -291,6 +308,19 @@ $manifest = [ordered]@{
                     sha256 = (Get-FileHash (Join-Path $anime4kDirectory $_) -Algorithm SHA256).Hash.ToLowerInvariant()
                 }
             })
+        }
+    }
+    neteaseBridge = [ordered]@{
+        name = [string]$bridgePacked.Name
+        version = $bridgePluginVersion
+        plugin = $bridgePayloadRelativePath
+        sha256 = $bridgePluginSha256
+        manualAsset = $bridgeManualAssetName
+        betterNcm = [ordered]@{
+            version = $betterNcmVersion
+            loader = 'msimg32.dll'
+            downloadUrl = $betterNcmDownloadUrl
+            sha256 = $betterNcmLoaderSha256
         }
     }
 }

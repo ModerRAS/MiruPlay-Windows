@@ -25,6 +25,12 @@ public partial class App : Application, IDisposable
         base.OnStartup(e);
         DispatcherUnhandledException += (_, args) => LogCrash("dispatcher", args.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, args) => LogCrash("domain", args.ExceptionObject as Exception);
+        if (NeteaseBridgeElevatedApply.TryParse(e.Args, out var bridgeApplyRequest) && bridgeApplyRequest is not null)
+        {
+            // UAC-elevated helper for installing BetterNCM and the bridge plugin into the NetEase folder.
+            Shutdown(NeteaseBridgeElevatedApply.Run(bridgeApplyRequest));
+            return;
+        }
         _instanceMutex = new Mutex(true, $"Local\\MiruPlay.Windows.{System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value}", out var isFirstInstance);
         if (!isFirstInstance)
         {

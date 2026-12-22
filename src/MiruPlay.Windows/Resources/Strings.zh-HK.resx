@@ -1915,4 +1915,29 @@
   <data name="tv.music.hub.createdEmpty" xml:space="preserve"><value>還沒有自己建立的歌單。</value></data>
   <data name="tv.music.hub.subscribedEmpty" xml:space="preserve"><value>還沒有收藏的歌單。</value></data>
   <data name="tv.music.mode.roam" xml:space="preserve"><value>私人漫遊</value></data>
+  <data name="tv.music.install.title" xml:space="preserve"><value>橋外掛安裝</value></data>
+  <data name="tv.music.install.unavailable" xml:space="preserve"><value>目前建置未內建橋外掛安裝包，無法一鍵安裝。請使用 Release 版本，或手動安裝 .plugin 檔案。</value></data>
+  <data name="tv.music.install.state.neteaseMissing" xml:space="preserve"><value>未偵測到網易雲音樂安裝。請先安裝網易雲音樂桌面用戶端。</value></data>
+  <data name="tv.music.install.state.needsBetterNcm" xml:space="preserve"><value>偵測到網易雲音樂，但未偵測到 BetterNCM。可一鍵安裝 BetterNCM {0} 和橋外掛，安裝時會請求管理員權限。</value></data>
+  <data name="tv.music.install.state.exitNetease" xml:space="preserve"><value>安裝前請先完全結束網易雲音樂（包括工作列通知區域圖示）。</value></data>
+  <data name="tv.music.install.state.loaderConflict" xml:space="preserve"><value>網易雲目錄中已有其他 msimg32.dll。為避免破壞現有注入器，不會自動安裝 BetterNCM。</value></data>
+  <data name="tv.music.install.state.needsPlugin" xml:space="preserve"><value>已偵測到 BetterNCM，橋外掛尚未安裝。</value></data>
+  <data name="tv.music.install.state.updateAvailable" xml:space="preserve"><value>橋外掛已安裝 v{0}，可更新至 v{1}。</value></data>
+  <data name="tv.music.install.state.installed" xml:space="preserve"><value>橋外掛 v{0} 已安裝。若網易雲正在執行，請重新啟動網易雲音樂使外掛生效。</value></data>
+  <data name="tv.music.install.action.installBetterNcm" xml:space="preserve"><value>一鍵安裝 BetterNCM 和外掛</value></data>
+  <data name="tv.music.install.action.installPlugin" xml:space="preserve"><value>一鍵安裝外掛</value></data>
+  <data name="tv.music.install.action.updatePlugin" xml:space="preserve"><value>更新外掛</value></data>
+  <data name="tv.music.install.action.uninstallPlugin" xml:space="preserve"><value>卸載外掛</value></data>
+  <data name="tv.music.install.busy.downloading" xml:space="preserve"><value>正在下載 BetterNCM {0}…</value></data>
+  <data name="tv.music.install.busy.installing" xml:space="preserve"><value>正在安裝，可能在等待權限確認…</value></data>
+  <data name="tv.music.install.busy.working" xml:space="preserve"><value>正在處理…</value></data>
+  <data name="tv.music.install.done" xml:space="preserve"><value>已完成。如剛安裝或卸載外掛，請重新啟動網易雲音樂。</value></data>
+  <data name="tv.music.install.error.neteaseMissing" xml:space="preserve"><value>找不到網易雲音樂安裝，無法安裝橋外掛。</value></data>
+  <data name="tv.music.install.error.payload" xml:space="preserve"><value>內建橋外掛安裝包不可用或校驗失敗。</value></data>
+  <data name="tv.music.install.error.loaderConflict" xml:space="preserve"><value>網易雲目錄中已有其他 msimg32.dll，未做任何變更。</value></data>
+  <data name="tv.music.install.error.neteaseRunning" xml:space="preserve"><value>請先完全結束網易雲音樂，再重試安裝。</value></data>
+  <data name="tv.music.install.error.betterNcmMissing" xml:space="preserve"><value>尚未偵測到 BetterNCM，請先安裝 BetterNCM。</value></data>
+  <data name="tv.music.install.error.download" xml:space="preserve"><value>下載 BetterNCM 失敗或校驗未通過，請檢查網路後重試。</value></data>
+  <data name="tv.music.install.error.elevationCancelled" xml:space="preserve"><value>未取得管理員權限，安裝已取消。</value></data>
+  <data name="tv.music.install.error.failed" xml:space="preserve"><value>安裝失敗，請檢查目錄權限後重試。</value></data>
 </root>

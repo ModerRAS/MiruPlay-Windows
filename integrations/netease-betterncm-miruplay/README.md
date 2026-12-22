@@ -5,16 +5,22 @@
 ## 已验证环境
 
 - Windows x64 网易云桌面客户端 `3.1.41.205564`，BetterNCM II `1.3.4`。
-- 插件源码与预打包的 `MiruPlayBridge.plugin`（当前 0.3.1）位于本目录。
+- 插件源码位于本目录。`.plugin` 不提交到仓库，由 `tools/Pack-NeteaseBridgePlugin.ps1` 在发布时确定性打包，随安装包内置，并作为 Release 资产提供。
 - 其他客户端版本可能可用，但内部绑定未经验证；客户端升级后若失效，需要重新验证适配器。
 
 ## 安装与连接
 
-1. 退出网易云音乐。
-2. 将 `MiruPlayBridge.plugin` 复制到 `C:\betterncm\plugins`（这是 BetterNCM profile 的正式插件目录）。不要放进 `plugins_dev`。
-3. 启动已登录的网易云音乐，确认 BetterNCM 中 MiruPlay Bridge 已加载；再启动 MiruPlay Windows 并进入 TV/大屏模式（也可使用应用的 `--tv` 启动参数）。
-4. 在左侧导航选择“音乐”。首次使用等待插件自动连接；若先开了网易云，再打开 MiruPlay，插件会按退避间隔自动重连。
-5. 不需要配对码、扫码、额外登录或令牌输入。
+推荐在应用内一键安装：
+
+1. 启动 MiruPlay Windows 并进入 TV/大屏模式（也可使用应用的 `--tv` 启动参数），在左侧导航选择“音乐”。
+2. 未连接时，离线页会自动识别网易云音乐安装目录、BetterNCM 与桥插件状态，并给出可执行的按钮：
+   - 已安装网易云但未检测到 BetterNCM：点击“一键安装 BetterNCM 和插件”。应用从 BetterNCM 官方 Release 下载固定版本 1.3.4（校验 SHA-256），并在 UAC 提示后写入网易云目录。安装前请先完全退出网易云音乐。
+   - 已检测到 BetterNCM：点击“一键安装插件”或“更新插件”，应用把内置的桥插件写入当前 BetterNCM profile 的 `plugins` 目录。
+   - 已安装：可点击“卸载插件”（只删除 `MiruPlayBridge.plugin`）。
+3. 重启已登录的网易云音乐，确认 BetterNCM 中 MiruPlay Bridge 已加载；插件会按退避间隔自动连接 MiruPlay，若先开了网易云再打开 MiruPlay 也会自动重连。
+4. 不需要配对码、扫码、额外登录或令牌输入。
+
+手动安装（备用）：退出网易云音乐，把 Release 资产中的 `MiruPlayBridge-<版本>.plugin`（或便携包里的 `integrations/netease-bridge/MiruPlayBridge.plugin`）复制到 `C:\betterncm\plugins`（设置 `BETTERNCM_PROFILE` 时为该 profile 的 `plugins`）；不要放进 `plugins_dev`。然后启动网易云音乐与 MiruPlay。
 
 ## 能做什么
 
@@ -47,5 +53,5 @@
 - `main.js` 在 Node 中可以 `require`：纯函数（规范化、阶段投影、快照、错误）与浏览器运行时在同一个文件，Node 下只导出纯函数。
 - 运行单元测试：`node --test integrations/netease-betterncm-miruplay/tests/core.test.mjs`。
 - MiruPlay 侧测试：`NeteaseMusicBridgeTests`（回环 WebSocket、握手、版本乱序、类型化 RPC、错误映射、封面 URI 校验，以及 setMode/seek/setVolume/setLiked/playRoam/catalog.home/catalog.liked/lyrics 的参数与回执反序列化）、`TvShellSmokeTests` 中的音乐入口和桥生命周期回归、`TvZoneTests` 中的禁用控件跳转回归。
-- 重新打包：将 `manifest.json` 和 `main.js` 放在 ZIP 根目录，把扩展名改为 `.plugin`。最终安装产物不随 WPF 安装器自动复制，必须明确安装或删除。
-- 回滚：退出网易云，从 `C:\betterncm\plugins` 删除该 `.plugin`，再启动网易云。不会修改网易云程序文件。
+- 打包：运行 `tools/Pack-NeteaseBridgePlugin.ps1 -OutputPath <path>`（`-Verify` 只做确定性校验）。发布脚本在 `Publish-Release.ps1` 内调用它，把产物放进发布目录并写入 `release-manifest.json`。仓库不提交 `.plugin`；安装器只把它放在应用目录，不自动复制到 BetterNCM 的 `plugins` 目录——由应用内显式一键安装（或用户手工复制）完成。
+- 回滚：在应用内点“卸载插件”，或退出网易云后删除 `<profile>\plugins\MiruPlayBridge.plugin`；一键安装 BetterNCM 只是在网易云目录添加 `msimg32.dll`（已有其他 `msimg32.dll` 时不写入），不修改网易云其他程序文件。
