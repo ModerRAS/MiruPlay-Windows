@@ -610,6 +610,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
         if (_navFocused)
         {
             HandleNavAction(action);
+            UpdateHint();
             return;
         }
 

@@ -27,6 +27,7 @@ public sealed class TvSettingsNavigationTests
         Assert.True(shell.IsNavFocused);
         Assert.Equal(TvScreenId.Settings, shell.Navigator.Current);
         Assert.Equal(original, context.Settings.PlaybackEndAction);
+        Assert.Equal(AppStrings.Get("tv.hint.nav"), shell.HintTextBlock.Text);
 
         shell.SimulateAction(TvInputAction.Left);
         Pump();
@@ -38,6 +39,7 @@ public sealed class TvSettingsNavigationTests
         Assert.Equal("settings", screen.ActiveZone?.Id);
         Assert.Equal(row, screen.ActiveIndex);
         Assert.Equal(original, context.Settings.PlaybackEndAction);
+        Assert.Equal(AppStrings.Get("tv.hint.settings"), shell.HintTextBlock.Text);
     });
 
     [Fact]
