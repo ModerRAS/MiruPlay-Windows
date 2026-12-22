@@ -149,6 +149,9 @@ public abstract class TvScreenBase : UserControl
     /// <summary>Screen-local Back handling; returning false lets the shell pop the navigator.</summary>
     public virtual bool HandleBack() => false;
 
+    /// <summary>Back pressed while the navigation rail has focus; return true when the screen handled it.</summary>
+    public virtual bool HandleNavBack() => false;
+
     public virtual bool FocusInitial() => FocusFirstZone();
 
     public virtual bool FocusFromNav() => FocusInitial();

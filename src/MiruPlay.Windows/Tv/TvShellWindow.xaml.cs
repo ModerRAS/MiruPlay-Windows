@@ -135,6 +135,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
     }
 
     internal TvNavigator Navigator => _navigator;
+    internal bool IsNavFocused => _navFocused;
 
     /// <summary>
     /// Deterministic smoke-test entry point: performs the post-load shell setup
@@ -671,7 +672,7 @@ public sealed partial class TvShellWindow : Window, IDisposable
             case TvInputAction.Back:
                 _navFocused = false;
                 ExpandNavigation(false);
-                _currentScreen?.FocusFromNav();
+                if (_currentScreen?.HandleNavBack() != true) _currentScreen?.FocusFromNav();
                 break;
             case TvInputAction.Home:
                 _navFocused = false;
@@ -690,6 +691,17 @@ public sealed partial class TvShellWindow : Window, IDisposable
         _navItems[_navIndex].Button.Focus();
         UpdateHint();
     }
+
+    internal bool FocusSettingsNav()
+    {
+        if (_currentScreen?.Id != TvScreenId.Settings) return false;
+        if (!_navFocused) FocusNav();
+        return _navFocused;
+    }
+
+    internal void LeaveCurrentScreen() => GoBackFromScreen();
+
+    internal void RefreshHint() => UpdateHint();
 
     private void FocusRoot()
     {
@@ -711,6 +723,11 @@ public sealed partial class TvShellWindow : Window, IDisposable
     private void HandleBack()
     {
         if (_currentScreen is { } screen && screen.HandleBack()) return;
+        GoBackFromScreen();
+    }
+
+    private void GoBackFromScreen()
+    {
         if (_navigator.CanGoBack)
         {
             var leaving = _currentScreen;

@@ -8,7 +8,10 @@ using MiruPlay.Windows.Models;
 
 namespace MiruPlay.Windows.Tv;
 
-/// <summary>Grouped TV settings list: left/right adjusts, select cycles, text fields are phone-filled.</summary>
+/// <summary>
+/// Grouped TV settings list. Left/right moves between the sidebar and the list; a setting
+/// must be entered with OK before left/right changes its value (like console game menus).
+/// </summary>
 public sealed class TvSettingsScreen : TvScreenBase
 {
     private readonly TvAppContext _context;
@@ -22,8 +25,12 @@ public sealed class TvSettingsScreen : TvScreenBase
     private TextBlock? _gamepadWarningText;
     private TvZone? _zone;
     private readonly RifeEnableFlow _rifeFlow = new();
+    private readonly Brush _valueBrush;
+    private readonly Brush _editingValueBrush;
     private string _rifeStatusText = string.Empty;
     private bool _rifeStatusCheckStarted;
+    private int _editingIndex = -1;
+    private int _lastIndex;
 
     public TvSettingsScreen(TvAppContext context, TvShellWindow shell)
     {
@@ -31,6 +38,8 @@ public sealed class TvSettingsScreen : TvScreenBase
         _shell = shell;
         TvTheme.Apply(this);
         Background = (Brush)FindResource("TvBackgroundBrush");
+        _valueBrush = (Brush)FindResource("TvTextSecondaryBrush");
+        _editingValueBrush = (Brush)FindResource("TvAccentBrush");
         var scroll = new ScrollViewer
         {
             Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"),
@@ -61,22 +70,97 @@ public sealed class TvSettingsScreen : TvScreenBase
 
     public override TvScreenId Id => TvScreenId.Settings;
 
-    public override string HintText => AppStrings.Get("tv.hint.settings");
+    public override string HintText => AppStrings.Get(_editingIndex >= 0 ? "tv.hint.settingsEditing" : "tv.hint.settings");
+    internal bool IsEditing => _editingIndex >= 0;
 
     public override bool HandleAction(TvInputAction action)
     {
-        if (action is TvInputAction.Left or TvInputAction.Right && ActiveZone is { } zone && zone.Id == "settings")
+        if (_editingIndex >= 0)
         {
             var focusables = _rows.Where(row => row.Focusable).ToList();
-            if (ActiveIndex >= 0 && ActiveIndex < focusables.Count)
+            if (_editingIndex < focusables.Count)
             {
-                var row = focusables[ActiveIndex];
-                row.Adjust(action == TvInputAction.Right ? 1 : -1);
-                row.ValueText.Text = row.Value();
-                return true;
+                switch (action)
+                {
+                    case TvInputAction.Left:
+                    case TvInputAction.Right:
+                        var row = focusables[_editingIndex];
+                        row.Adjust(action == TvInputAction.Right ? 1 : -1);
+                        row.ValueText.Text = row.Value();
+                        return true;
+                    case TvInputAction.Select:
+                    case TvInputAction.Back:
+                        EndEdit();
+                        return true;
+                    default:
+                        // Keep the user inside the active setting until OK/Back.
+                        return true;
+                }
             }
+            _editingIndex = -1;
+        }
+
+        if (action == TvInputAction.Select && ActiveZone is { } activeZone && activeZone.Id == "settings" && ActiveIndex >= 0)
+        {
+            if (BeginEdit(ActiveIndex)) return true;
         }
         return base.HandleAction(action);
+    }
+
+    public override bool HandleBack()
+    {
+        if (_editingIndex >= 0)
+        {
+            EndEdit();
+            return true;
+        }
+        return _shell.FocusSettingsNav();
+    }
+
+    public override bool HandleNavBack()
+    {
+        EndEdit();
+        _shell.LeaveCurrentScreen();
+        return true;
+    }
+
+    public override bool FocusFromNav()
+    {
+        if (_zone is not { Items.Count: > 0 }) return false;
+        FocusZone(_zone, Math.Clamp(_lastIndex, 0, _zone.Items.Count - 1));
+        return true;
+    }
+
+    private bool BeginEdit(int index)
+    {
+        var focusables = _rows.Where(row => row.Focusable).ToList();
+        if (index < 0 || index >= focusables.Count || !focusables[index].Interactive) return false;
+        if (_editingIndex != index)
+        {
+            _editingIndex = index;
+            UpdateEditingAppearance();
+            _shell.RefreshHint();
+        }
+        return true;
+    }
+
+    private void EndEdit()
+    {
+        if (_editingIndex < 0) return;
+        _editingIndex = -1;
+        UpdateEditingAppearance();
+        _shell.RefreshHint();
+    }
+
+    private void UpdateEditingAppearance()
+    {
+        var focusables = _rows.Where(row => row.Focusable).ToList();
+        for (var i = 0; i < focusables.Count; i++)
+        {
+            var editing = i == _editingIndex;
+            focusables[i].ValueText.Foreground = editing ? _editingValueBrush : _valueBrush;
+            focusables[i].ValueText.FontWeight = editing ? FontWeights.SemiBold : FontWeights.Normal;
+        }
     }
 
     public override void OnActivated(string? focusKey)
@@ -171,7 +255,7 @@ public sealed class TvSettingsScreen : TvScreenBase
     {
         if (_zone is { Items.Count: > 0 })
         {
-            FocusZone(_zone, 0);
+            FocusZone(_zone, Math.Clamp(_lastIndex, 0, _zone.Items.Count - 1));
             return true;
         }
         return false;
@@ -188,6 +272,7 @@ public sealed class TvSettingsScreen : TvScreenBase
     {
         _list.Children.Clear();
         _rows.Clear();
+        _editingIndex = -1;
         if (_zone is not null) UnregisterZone(_zone);
         AddGroup("tv.settings.group.playback");
         AddRow("endAction", "tv.settings.endAction", () => ValueEndAction(), step => ChangeEndAction(step));
@@ -241,7 +326,11 @@ public sealed class TvSettingsScreen : TvScreenBase
         AddRow("exit", "tv.settings.exitTv", () => string.Empty, _ => _shell.ExitTvMode(), actionRow: true);
 
         var items = _rows.Where(row => row.Focusable).Select(row => (FrameworkElement)row.Element).ToList();
-        _zone = new TvZone("settings", TvZoneKind.Vertical, items, onFocusChanged: index => items[index].BringIntoView());
+        _zone = new TvZone("settings", TvZoneKind.Vertical, items, onFocusChanged: index =>
+        {
+            _lastIndex = Math.Clamp(index, 0, items.Count - 1);
+            items[index].BringIntoView();
+        });
         RegisterZone(_zone);
         if (ActiveZone is null) FocusInitial();
         if (!_rifeStatusCheckStarted)
@@ -283,7 +372,7 @@ public sealed class TvSettingsScreen : TvScreenBase
             FontSize = 19,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Foreground = (Brush)FindResource("TvTextSecondaryBrush"),
+            Foreground = _valueBrush,
         };
         var row = new Button
         {
@@ -295,13 +384,19 @@ public sealed class TvSettingsScreen : TvScreenBase
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Content = BuildRowContent(labelKey, valueText),
         };
+        var focusableIndex = _rows.Count(existing => existing.Focusable);
         row.Click += (_, _) =>
         {
+            if (!actionRow)
+            {
+                BeginEdit(focusableIndex);
+                return;
+            }
             adjust(1);
             valueText.Text = value();
         };
         _list.Children.Add(row);
-        var settingRow = new SettingRow(id, row, valueText, value, adjust, Focusable: true);
+        var settingRow = new SettingRow(id, row, valueText, value, adjust, Focusable: true, Interactive: !actionRow);
         _rows.Add(settingRow);
         return settingRow;
     }
@@ -332,7 +427,7 @@ public sealed class TvSettingsScreen : TvScreenBase
         };
         row.Click += (_, _) => _shell.ShowToast(AppStrings.Get("tv.settings.phoneHint"));
         _list.Children.Add(row);
-        var settingRow = new SettingRow(id, row, valueText, () => valueText.Text, _ => { }, Focusable: true);
+        var settingRow = new SettingRow(id, row, valueText, () => valueText.Text, _ => { }, Focusable: true, Interactive: false);
         _rows.Add(settingRow);
         return settingRow;
     }
@@ -710,5 +805,6 @@ public sealed class TvSettingsScreen : TvScreenBase
         TextBlock ValueText,
         Func<string> Value,
         Action<int> Adjust,
-        bool Focusable);
+        bool Focusable,
+        bool Interactive);
 }
