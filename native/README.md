@@ -1,23 +1,24 @@
 # Native AES67 output (ao=aes67)
 
-This tree contains the Windows-only native parts for MiruPlay's optional AES67 / ST 2110-30 output. The bundled runtime is a custom build of the pinned mpv source; the stock shinchiro archive does not contain this AO.
+This tree contains the Windows-only native parts for MiruPlay's optional AES67 / ST 2110-30 output and the spatial-audio runtime. The bundled runtime is a custom build of the mpv-omniphony fork (`mgth/mpv` tag `orender-v0.8.0`, based on mpv v0.42.0): it carries `ad_orender` (Atmos/DTS:X object decoding), `ao_asio` and MiruPlay's `ao_aes67`. The stock shinchiro archive contains none of these.
 
 ## Pieces
 
 - `aes67-tx-ffi/`: Rust `cdylib` exposing the stable C ABI in `include/aes67_tx_ffi.h`.
 - `aes67-tx` 0.1.0 is a direct, exact-version crates.io dependency of the bridge (`aes67-tx = "=0.1.0"`). `aes67-tx-ffi/Cargo.lock` pins the registry checksum; no source copy is vendored in this repository. The crate is Apache-2.0; the release includes `licenses/Apache-2.0.txt` and `THIRD-PARTY-NOTICES.md`.
-- `mpv/ao_aes67.c`: pull AO for mpv `bcde6b93cc`. It accepts mono/stereo/5.1/7.1, asks mpv for 48 kHz interleaved float32, reads 480-frame blocks with `ao_read_data(..., pad_silence=true)`, and submits every block to aes67-tx. Paused/EOF blocks are silence and keep the same frame timeline. mpv's existing DSP/loudness filter chain runs before this AO.
+- `mpv/ao_aes67.c`: pull AO for mpv `v0.42.0`/`orender-v0.8.0`. It accepts **any mpv channel layout with 1..=64 channels** (mono/stereo/5.1/7.1 keep their legacy labels and 7.1 reorder; other layouts are passed by index with an explicit channel count, e.g. 12-channel 7.1.4 or 16-channel 9.1.6). It asks mpv for 48 kHz interleaved float32, reads 480-frame blocks with `ao_read_data(..., pad_silence=true)`, and submits every block to aes67-tx. Paused/EOF blocks are silence and keep the same frame timeline. mpv's existing DSP/loudness filter chain runs before this AO.
 - `mpv/aes67-registration.patch`: adds the source to Meson's Windows block and registers `audio_out_aes67` in mpv's static AO table.
-- `runtime-dist/miruplay-libmpv-aes67-0.42.0-miruplay.5.zip`: built runtime payload. It contains `libmpv-2.dll`, `aes67_tx_ffi.dll`, and 138 MSYS2 UCRT64 dependency DLLs (140 DLLs total).
+- `mpv/ao_asio-openaes67.patch`: fork `ao_asio.c` changes for OpenAES67 0.1.1's ASIO 64x64 driver: it reports `ASIOSTInt32MSB` but actually stores little-endian samples, and its driver name is matched to select that quirk; other drivers keep the spec-correct big-endian conversion.
+- `runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.6.zip`: built runtime payload. It contains `libmpv-2.dll`, `aes67_tx_ffi.dll`, `orender.dll`, the three harletty bridge DLLs (`harletty_dolby_bridge.dll`, `harletty_dts_bridge.dll`, `harletty_iamf_bridge.dll`), and 138 dependency DLLs (144 DLLs total).
 
 ## Runtime payload and hashes
 
-- Archive SHA-256: `eb5ac476797dd1a8890d9d026ee4682e17d1da3d11857513d05ecdb40d5f5d55`
-- `libmpv-2.dll` SHA-256: `6781f21ff688f3119fe00ac2e4b16b05d57f79aaf7e35a08b856b64bede42e2f`
-- `aes67_tx_ffi.dll` SHA-256: `fa2a710baf50f9381d2fcdadf8c19831fa7b0bd4036d6621ad9605d0ab333c0e`
-- mpv version string: `mpv v0.42.0-aes67-miruplay.5`; FFmpeg runtime version 9.1.
+- Archive SHA-256: `e09d0f24f19d6cbef99c6743332c960d2521a6c5be2863e1550ca65fce6779c8` (84,310,420 bytes)
+- `libmpv-2.dll` SHA-256: `b20b715f7667ed4442f45832a88e405d1a686ccfab378c2cb1a53e62178ceb08`
+- `aes67_tx_ffi.dll` SHA-256: `f549768e90441ff70491f84e3718974d1846c89038e42b4222b0bb53fa5031ee`
+- Engine: Omniphony v0.8.0 (`orender.dll`); bridges: harletty-bridge v0.10.0 (bridge API 0.6.0). FFmpeg runtime 9.1, libplacebo 387 (`PL_API_VER >= 370` for DV P7 FEL), libdovi present. `libmpv-2.dll` reports `v0.42.0`.
 
-`tools/Get-LibMpvRuntime.ps1` verifies the archive and both principal DLLs, extracts all 140 DLLs into `runtime/libmpv`, and fails on a missing or unexpected payload. `tools/Publish-Release.ps1` checks the same hashes and DLL count again in the publish output. MiruPlay's `LibMpvNativeApi` temporarily adds the runtime directory to the process DLL search path while loading libmpv, so private dependencies beside it resolve without changing the machine PATH.
+`tools/Get-LibMpvRuntime.ps1` verifies the archive and both principal DLLs, extracts all 144 DLLs into `runtime/libmpv`, and fails on a missing or unexpected payload. `tools/Publish-Release.ps1` checks the same hashes and DLL count again in the publish output. MiruPlay's `LibMpvNativeApi` temporarily adds the runtime directory to the process DLL search path while loading libmpv, so private dependencies beside it resolve without changing the machine PATH. Spatial runtime options and generated engine configs are copied from `runtime/spatial/{layouts,configs}` into the app output.
 
 ## Build the bridge
 
@@ -32,17 +33,19 @@ Output: `native/aes67-tx-ffi/target/release/aes67_tx_ffi.dll`. The static CRT ke
 
 ## Build libmpv
 
-The payload was built from the pinned mpv `bcde6b93cc` source in an MSYS2 UCRT64 environment with GCC 16.2.0, Meson, Ninja, FFmpeg 9.1, libplacebo, libass, Vulkan/shaderc, and the other UCRT64 packages needed by the enabled mpv features. In a writable copy of the pinned source:
+The payload was built from the `mgth/mpv` fork tag `orender-v0.8.0` (mpv v0.42.0, commit `65d88ee54f9b9534230b34ec11f310e0a592397e`) in an MSYS2 UCRT64 environment with GCC 16.2.0, Meson, Ninja, FFmpeg 9.1, libplacebo 387, libass, Vulkan/shaderc, the other UCRT64 packages needed by the enabled mpv features, and the Steinberg ASIO SDK (used under its GPLv3 option; not committed). In a writable copy of the fork source:
 
 ```text
 git apply native/mpv/aes67-registration.patch
-copy native/mpv/ao_aes67.c audio/out/ao_aes67.c
-# The build used MPV_VERSION=0.42.0-aes67-miruplay.5 for runtime identification.
-meson setup build-aes67-ucrt --backend=ninja --buildtype=release -Dgpl=true -Dlibmpv=true -Dcplayer=false -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled -Dtests=false --wrap-mode=nodownload
-ninja -C build-aes67-ucrt
+git apply native/mpv/ao_asio-openaes67.patch
+cp native/mpv/ao_aes67.c audio/out/ao_aes67.c
+meson setup _b --backend=ninja --buildtype=release -Dgpl=true -Dlibmpv=true -Dcplayer=false \
+  -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled -Dtests=false \
+  -Dwrap_mode=nodownload -Dorender=enabled -Dasio=enabled -Dasio-sdk=<ASIO-SDK-root>
+ninja -C _b libmpv-2.dll
 ```
 
-The output is `build-aes67-ucrt/libmpv-2.dll` (about 4.2 MB). Its non-system DLL closure was collected with UCRT64 `ldd` and stored flat beside it in the archive. The runtime is GPL-enabled and dynamically linked against MSYS2 UCRT64 libraries; redistribution must keep the corresponding licenses/source offer.
+The output is `_b/libmpv-2.dll` (4,383,491 bytes). Its non-system DLL closure was collected with UCRT64 `ldd`, combined with `orender.dll` (Omniphony v0.8.0) and the three harletty v0.10.0 bridge DLLs, and stored flat in the archive. The runtime is GPL-enabled and dynamically linked against MSYS2 UCRT64 libraries; redistribution must keep the corresponding licenses/source offer. Spatial audio needs `orender.dll` + the three bridge DLLs; the app passes their absolute paths with `--ad-orender-library` and `--ad-orender-bridge-path` (a `;`-separated list of DLL files, not directories).
 
 ## Runtime options
 
@@ -64,11 +67,26 @@ ao-aes67-output-delay-ms=<0..5000>             default 20 (estimate until calibr
 ao-aes67-ptp-domain=<0..127>                   default 0 (AES67-2023 Annex A)
 ```
 
-All transport values above are persisted in MiruPlay settings and exposed in the AES67 advanced section. `--ao-aes67-library=<path>` is diagnostic only. The C ABI is version 2 and takes `payload_type` from the caller; the bridge no longer hardcodes 97. Dynamic RTP payload types 96..127 are accepted, and the SDP uses the same value as the RTP header.
+All transport values above are persisted in MiruPlay settings and exposed in the AES67 advanced section. `--ao-aes67-library=<path>` is diagnostic only. The C ABI is version 3: `layout` presets remain, and `channel_count` (1..=64) plus optional `channel_labels` carry arbitrary layouts such as 9.1.6. `payload_type` comes from the caller; dynamic RTP payload types 96..127 are accepted and the SDP uses the same value as the RTP header.
+
+Spatial audio options written when the user enables it (default off):
+
+```text
+ad=orender,lavc
+ad-orender-library=<runtime>/libmpv/orender.dll
+ad-orender-bridge-path=<runtime>/libmpv/harletty_dolby_bridge.dll;<dts>;<iamf>
+ad-orender-config=<output>/runtime/spatial/configs/<layout>.config.yaml
+ad-orender-channel-mode=host
+ad-orender-host-decoder=lavc
+ad-orender-osc=no
+# only when output=asio (not with AES67): ao=asio, asio-device=<name>
+```
+
+The config YAML embeds `render.current_layout` from Omniphony's layout presets. Only object-bearing streams are VBAP-rendered; plain channel tracks use lavc in `host` mode. `--ad-orender-bridge-path` must list DLL files. `--ad-orender-library` must be an absolute path because the DLL is not beside `MiruPlay.exe`. Spatial audio disables bitstream passthrough; the DSP filter graph is skipped while spatial audio is on. AES67 is a separate AO choice and coexists with spatial audio (it accepts the rendered 12/16-channel PCM). `ao_asio` options: `--ao=asio`, `--asio-device=<driver>`, plus optional `--asio-buffer-size`, `--asio-sample-rate`, `--asio-sample-type`, `--asio-channel-offset`.
 
 ## Verified behavior and remaining limits
 
-- The bundled DLL was loaded in an isolated process and enumerated `aes67: Default (aes67)` in `audio-device-list`. On a real Intel I226-V NIC (`192.168.63.94`) with a reachable PTP grandmaster (`AE-6F-0D-FF-FE-8E-86-FC`, domain 0), the probe acquired lock, emitted SDP/RTP and played through the custom AO. Wrong PTP domain 1 timed out with code -5, produced no sound and did not fall back.
+- The bundled DLL was loaded in an isolated process and enumerated `aes67: Default (aes67)` in `audio-device-list`. On a real NIC with a reachable PTP grandmaster (domain 0), the probe acquired lock, emitted SDP/RTP and played through the custom AO. Wrong PTP domain 1 timed out with code -5, produced no sound and did not fall back.
 - OpenAES67 0.1.1 `rx` captured the MiruPlay stream in L24/48 kHz. Mono, stereo, 5.1 and 7.1 each produced PCM with zero reported loss, duplicates or late packets; dominant-frequency analysis of the received WAV matched every expected channel. SAP discovery returned the MiruPlay SDP with PT 97, 48-frame packets, `SMPTE2110.(71)` and PTP identity.
 - aes67-tx defaults to RTP payload type 96, while OpenAES67 `rx` expects 97 and discarded every packet as `wrongPayloadType`. MiruPlay therefore defaults to 97, but the value is now configurable end-to-end (MiruPlay advanced settings → AO → C ABI → `Config.payload_type`). Rebuilt runtime v2 was verified with default 97 (7,381 packets, zero loss) and an explicit 96 (SDP and startup log both PT 96).
 - Pause held the RTP timeline with silence (about 0.98 s measured gap, 3.01 s total active tone) and EOF continued transmitting silence until process exit, with zero reported receiver loss. A seek from ~1.74 s to 2.0 s jumped from 600 Hz to 900 Hz at the seek deadline without a measurable extended stale tail at the receiver's 5 ms analysis resolution.
@@ -77,3 +95,7 @@ All transport values above are persisted in MiruPlay settings and exposed in the
 - aes67-tx 0.1.0 has no flush/epoch API. The software receiver did not expose a long stale tail on seek, but physical receivers with deeper jitter buffers can still hold old packets; the feeder stays alive across mpv's EOF `ao_stop_streaming()` signal and does not fabricate a sender re-anchor.
 - The AO reports `out_time_ns = block start + 10 ms block span + ao-aes67-output-delay-ms`. The default 20 ms is a starting estimate, not a calibrated physical receiver/display latency. Digital RTP capture and PCM content were verified; audible speaker output, display lip-sync and mid-stream PTP-loss recovery remain unmeasured.
 - 5.1 expects mpv's native FL,FR,FC,LFE,BL,BR order and labels it as L,R,C,LFE,Ls,Rs. 7.1 feeds mpv's native FL,FR,FC,LFE,BL,BR,SL,SR through an explicit map to aes67-tx's L,R,C,LFE,Ls,Rs,Lrs,Rrs order. OpenAES67 `rx` writes the RTP wire order into its WAV without reordering to WAVE channel-mask order, so its received 7.1 channels are `[FL300, FR400, FC500, LFE600, Ls900, Rs1000, Lrs700, Rrs800]`, matching the explicit map.
+- ABI 3 layouts beyond the four presets (e.g. 12-channel 7.1.4, 16-channel 9.1.6) are sent in renderer output order with an explicit `channel_count`; `aes67-tx`'s flow planner limits 4 ms L24/L16 to 16 channels (2 channels per flow, 8 flows) while the 1 ms profile (default) reaches 64 channels. `--ad-orender-channel-mode=host` keeps normal channel-based tracks on lavc; object tracks remain VBAP-rendered. `ao_asio` (fork) accepts positionless N-channel maps up to the driver's output count and uses `--asio-device` when set.
+- **OpenAES67 0.1.1 loopback tests (2026-12-22, local test NIC):** `ao=asio` + `asio-device=OpenAES67 ASIO 64x64` + `--channels 16` through `openaes67 bridge` delivered a 16-tone float32 WAV with every channel at max 0.20 / RMS -17.9 dB and the expected 300..1800 Hz order; `ao=aes67` (1 ms L24, 16 ch) produced two 8-channel flows (`239.69.9.40:5304` and `239.69.9.41:5304`) that OpenAES67 `rx` captured with 3,855 packets / 3.855 s each, 0 lost, matching tones 300..1000 and 1100..1800 Hz. The first ASIO attempt failed because the driver's Int32MSB buffers are little-endian; the quirk patch fixed it (logged as `OpenAES67 ASIO quirk: Int32MSB buffers are little-endian`). `openaes67 bridge` needs a downlink stream to reach prebuffer before it starts uplinking; the test used a 12/16-channel `openaes67 tx` on the downlink group.
+- Real JOC Atmos fixture through `ad_orender` → `ao=asio` (7.1.4) captured 12 channels with the expected RMS after the quirk fix. The synthetic 1 s fixture is active only in channel 0 (same offline), so the multi-channel content proof is the 16-tone PCM tests above, not that fixture.
+- **Real feature-film check (2026-12-22, Dolby Vision Profile 7 + TrueHD 7.1 Atmos MKV, an interior scene):** `ad_orender` selected for the TrueHD object track. Direct `ao=pcm` at 9.1.6 gave 16 channels with 12 active (TFL/TFR/TBL/TBR ≈ −34 dB, TSL/TSR ≈ −64 dB, FWL/FWR silent in this scene). The same scene through `ao=aes67` (1 ms L24, 16 ch) produced two flows captured by OpenAES67 `rx`: 10,061 packets / 10.061 s each, 0 lost, 6 active channels in flow0 (FL,FR,C,LFE,SL,SR) and 6 in flow1 (BL,BR,TFL,TFR,TBL,TBR), matching the PCM capture. Through `ao=asio` (7.1.4) + OpenAES67 `bridge` + `rx` the same scene captured 12 active channels (RMS −13..−39 dB, peaks ≤ −0.27 dB, no 1 kHz test tone). Video regression on the same file with `vo=gpu-next` (D3D11, `hwdec=auto-safe`): logs show `Dolby Vision Profile 7 splitter: BL stream 0, virtual EL stream 1 (dependent_track)`, `[el_pair]` and libplacebo v7.387.0 / API 387 with no errors. Note: `openaes67 bridge` runs 6 s unless `--seconds` is given; a longer capture needs `--seconds`, a 12-channel L24 downlink `tx`, and the L24 `--codec` for both directions.

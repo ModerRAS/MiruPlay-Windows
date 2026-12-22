@@ -23,9 +23,9 @@
 #include "osdep/threads.h"
 #include "osdep/timer.h"
 
-#define AES67_ABI_VERSION 2u
+#define AES67_ABI_VERSION 3u
 #define AES67_BLOCK_FRAMES 480
-#define AES67_MAX_CHANNELS 8
+#define AES67_MAX_CHANNELS 64
 #define AES67_OK 0
 #define AES67_ERR_QUEUE_FULL -6
 #define AES67_ERR_JOIN_TIMEOUT -8
@@ -48,6 +48,9 @@ typedef struct aes67_tx_config {
     uint32_t lock_timeout_ms;
     uint32_t ptp_domain;
     uint32_t payload_type;
+    uint32_t channel_count;
+    const char *const *channel_labels;
+    uint32_t channel_label_count;
 } aes67_tx_config;
 
 typedef struct aes67_tx_counters {
@@ -199,19 +202,17 @@ fail:
 
 #undef LOAD_SYMBOL
 
+/* Returns the legacy preset id (1/2/6/8) when the negotiated map is one of
+ * the standard layouts whose SDP labels and 7.1 reorder are defined, or 0 for
+ * any other layout. ABI 3 carries those as an explicit channel count. */
 static int select_layout(struct ao *ao)
 {
-    struct mp_chmap_sel sel = { .tmp = ao };
     const struct mp_chmap mono = MP_CHMAP_INIT_MONO;
     const struct mp_chmap stereo = MP_CHMAP_INIT_STEREO;
     const struct mp_chmap surround51 = MP_CHMAP6(FL, FR, FC, LFE, BL, BR);
     const struct mp_chmap surround71 = MP_CHMAP8(FL, FR, FC, LFE, BL, BR, SL, SR);
-    mp_chmap_sel_add_map(&sel, &mono);
-    mp_chmap_sel_add_map(&sel, &stereo);
-    mp_chmap_sel_add_map(&sel, &surround51);
-    mp_chmap_sel_add_map(&sel, &surround71);
-    if (!ao_chmap_sel_adjust(ao, &sel, &ao->channels)) {
-        MP_ERR(ao, "AES67 output supports only mono, stereo, 5.1 and 7.1; got %s\n",
+    if (ao->channels.num < 1 || ao->channels.num > AES67_MAX_CHANNELS) {
+        MP_ERR(ao, "AES67 output supports 1..%d channels; got %s\n", AES67_MAX_CHANNELS,
                mp_chmap_to_str(&ao->channels));
         return 0;
     }
@@ -223,7 +224,6 @@ static int select_layout(struct ao *ao)
         return 6;
     if (mp_chmap_equals(&ao->channels, &surround71))
         return 8;
-    MP_ERR(ao, "AES67 output does not know the negotiated layout %s\n", mp_chmap_to_str(&ao->channels));
     return 0;
 }
 
@@ -340,8 +340,13 @@ static int audio_init(struct ao *ao)
     }
     ao->samplerate = 48000;
     ao->format = AF_FORMAT_FLOAT;
+    if (ao->channels.num < 1 || ao->channels.num > AES67_MAX_CHANNELS) {
+        MP_ERR(ao, "AES67 output supports 1..%d channels; got %d\n",
+               AES67_MAX_CHANNELS, ao->channels.num);
+        return -1;
+    }
     int layout = select_layout(ao);
-    if (!layout)
+    if (layout < 0)
         return -1;
     if (!load_api(ao, p))
         return -1;
@@ -362,6 +367,11 @@ static int audio_init(struct ao *ao)
         .lock_timeout_ms = (uint32_t)p->lock_timeout_ms,
         .ptp_domain = (uint32_t)p->ptp_domain,
         .payload_type = (uint32_t)p->payload_type,
+        /* Standard maps keep the preset (SDP labels + 7.1 reorder); anything
+         * else is an explicit count so a spatial layout reaches the wire. */
+        .channel_count = layout ? 0u : (uint32_t)ao->channels.num,
+        .channel_labels = NULL,
+        .channel_label_count = 0,
     };
     char error[512] = { 0 };
     MP_INFO(ao, "waiting up to %d ms for PTP lock on %s for AES67 RTP %s:%d (%s, %d ch)\n",

@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-#define AES67_TX_ABI_VERSION 2u
+#define AES67_TX_ABI_VERSION 3u
 
 /* Error codes. Negative values are failures. */
 enum {
@@ -28,7 +28,9 @@ enum {
     AES67_TX_ERR_OTHER = -12,
 };
 
-/* Channel layouts understood by the bridge. The values are channel counts. */
+/* Standard channel layouts; the values are channel counts. Since ABI 3 a
+ * caller with any other layout passes channel_count (1..=64) below and may
+ * describe the channels with channel_labels instead of using these presets. */
 enum {
     AES67_TX_LAYOUT_MONO = 1,
     AES67_TX_LAYOUT_STEREO = 2,
@@ -73,6 +75,15 @@ typedef struct aes67_tx_config {
     uint32_t lock_timeout_ms;
     uint32_t ptp_domain;
     uint32_t payload_type;     /* RTP dynamic PT, 96..127; MiruPlay default 97 */
+    /* ABI 3: channel_count 0 selects the legacy `layout` preset. Otherwise
+     * channel_count (1..=64) is authoritative; layout is ignored. When
+     * channel_label_count is nonzero, channel_labels must point at that many
+     * NUL-terminated UTF-8 labels in output order (up to 48 bytes each, no
+     * commas or control characters). With no labels a non-preset count gets
+     * the bridge's default CH1..CHn labels. */
+    uint32_t channel_count;
+    const char *const *channel_labels;
+    uint32_t channel_label_count;
 } aes67_tx_config;
 
 /* Snapshot of the aes67-tx counters. Fields are additive; check struct_size. */

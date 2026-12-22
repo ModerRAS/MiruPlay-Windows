@@ -2633,6 +2633,51 @@ public partial class MainWindow : Window, IAsyncDisposable
         StatusText.Text = AppStrings.Get("playback.appliedNextPlayback");
     }
 
+    private void AudioSpatialEnabled_Click(object sender, RoutedEventArgs e)
+    {
+        var enabled = AudioSpatialEnabledCheckBox.IsChecked == true;
+        _settings = _settings with
+        {
+            AudioSpatialEnabled = enabled,
+            AudioPassthroughMode = enabled ? "off" : _settings.AudioPassthroughMode,
+        };
+        _settingsStore.Save(_settings);
+        if (enabled)
+        {
+            AudioPassthroughModeBox.SelectedItem = AudioPassthroughModeBox.Items
+                .OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, "off")) ?? AudioPassthroughModeBox.Items[0];
+        }
+        UpdatePassthroughUiState();
+        UpdateSpatialUiState();
+        StatusText.Text = AppStrings.Get(enabled ? "playback.spatialEnabledNext" : "playback.appliedNextPlayback");
+    }
+
+    private void AudioSpatialLayout_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || AudioSpatialLayoutBox.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        _settings = _settings with { AudioSpatialLayout = MpvSpatialAudioOptions.NormalizeLayout(value) };
+        _settingsStore.Save(_settings);
+        StatusText.Text = AppStrings.Get("playback.appliedNextPlayback");
+    }
+
+    private void AudioSpatialOutput_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || AudioSpatialOutputBox.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        _settings = _settings with { AudioSpatialOutput = MpvSpatialAudioOptions.NormalizeOutput(value) };
+        _settingsStore.Save(_settings);
+        UpdateSpatialUiState();
+        StatusText.Text = AppStrings.Get("playback.appliedNextPlayback");
+    }
+
+    private void AudioSpatialAsioDevice_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || AudioSpatialAsioDeviceBox.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        _settings = _settings with { AudioSpatialAsioDevice = MpvSpatialAudioOptions.NormalizeAsioDevice(value) };
+        _settingsStore.Save(_settings);
+        StatusText.Text = AppStrings.Get("playback.appliedNextPlayback");
+    }
+
     private static int ReadAes67Number(TextBox box, int fallback, Func<int, int> normalize) =>
         int.TryParse(box.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
             ? normalize(value)
@@ -2776,6 +2821,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             _loadingSettings = false;
             UpdatePassthroughUiState();
         }
+        UpdateSpatialUiState();
         StatusText.Text = AppStrings.Get(enabled ? "playback.aes67EnabledNext" : "playback.appliedNextPlayback");
     }
 
@@ -2843,8 +2889,20 @@ public partial class MainWindow : Window, IAsyncDisposable
     {
         var passthrough = MpvAudioPassthroughOptionMapper.IsEnabled(
             MpvAudioPassthroughOptionMapper.ParseMode(_settings.AudioPassthroughMode));
-        AudioDspEnabledCheckBox.IsEnabled = !passthrough;
-        PassthroughConflictText.Visibility = passthrough ? Visibility.Visible : Visibility.Collapsed;
+        AudioDspEnabledCheckBox.IsEnabled = !passthrough && !_settings.AudioSpatialEnabled;
+        AudioPassthroughModeBox.IsEnabled = !_settings.AudioSpatialEnabled;
+        PassthroughConflictText.Visibility = passthrough || _settings.AudioSpatialEnabled ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateSpatialUiState()
+    {
+        var enabled = _settings.AudioSpatialEnabled;
+        AudioSpatialLayoutBox.IsEnabled = enabled;
+        AudioSpatialOutputBox.IsEnabled = enabled && !_settings.AudioAes67Enabled;
+        AudioSpatialAsioDeviceBox.IsEnabled = enabled && MpvSpatialAudioOptions.UsesAsio(_settings);
+        SpatialConflictText.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        AudioPassthroughModeBox.IsEnabled = !enabled;
+        AudioDspEnabledCheckBox.IsEnabled = enabled ? false : AudioDspEnabledCheckBox.IsEnabled;
     }
 
     private void PopulateAudioDeviceOptions()
@@ -2862,6 +2920,24 @@ public partial class MainWindow : Window, IAsyncDisposable
             items.Add(new ComboBoxItem { Tag = current, Content = current });
         AudioPassthroughDeviceBox.ItemsSource = items;
         AudioPassthroughDeviceBox.SelectedItem = items.FirstOrDefault(item => Equals(item.Tag, current)) ?? items[0];
+        PopulateSpatialAsioDeviceOptions();
+    }
+
+    private void PopulateSpatialAsioDeviceOptions()
+    {
+        var current = MpvSpatialAudioOptions.NormalizeAsioDevice(_settings.AudioSpatialAsioDevice);
+        var items = new List<ComboBoxItem>
+        {
+            new() { Tag = string.Empty, Content = AppStrings.Get("playback.spatialAsioDeviceAuto") },
+        };
+        var devices = _playbackCapabilities?.AudioDevices
+            .Where(device => device.Name.StartsWith("asio/", StringComparison.OrdinalIgnoreCase)) ?? [];
+        foreach (var device in devices)
+            items.Add(new ComboBoxItem { Tag = device.Name["asio/".Length..], Content = device.Description });
+        if (current.Length > 0 && !items.Any(item => Equals(item.Tag, current)))
+            items.Add(new ComboBoxItem { Tag = current, Content = current });
+        AudioSpatialAsioDeviceBox.ItemsSource = items;
+        AudioSpatialAsioDeviceBox.SelectedItem = items.FirstOrDefault(item => Equals(item.Tag, current)) ?? items[0];
     }
 
     private void QualityUpscale_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -3283,8 +3359,18 @@ public partial class MainWindow : Window, IAsyncDisposable
             PassthroughCodecAc3.IsChecked = passthroughCodecs.Contains("ac3");
             PassthroughCodecDts.IsChecked = passthroughCodecs.Contains("dts");
             PassthroughCodecDtsHd.IsChecked = passthroughCodecs.Contains("dts-hd");
+            AudioSpatialEnabledCheckBox.IsChecked = _settings.AudioSpatialEnabled;
+            AudioSpatialLayoutBox.SelectedItem = AudioSpatialLayoutBox.Items
+                .OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, MpvSpatialAudioOptions.NormalizeLayout(_settings.AudioSpatialLayout)))
+                ?? AudioSpatialLayoutBox.Items[0];
+            AudioSpatialOutputBox.SelectedItem = AudioSpatialOutputBox.Items
+                .OfType<ComboBoxItem>()
+                .FirstOrDefault(item => Equals(item.Tag, MpvSpatialAudioOptions.NormalizeOutput(_settings.AudioSpatialOutput)))
+                ?? AudioSpatialOutputBox.Items[0];
             PopulateAudioDeviceOptions();
             UpdatePassthroughUiState();
+            UpdateSpatialUiState();
             QualityUpscaleBox.SelectedItem = QualityUpscaleBox.Items
                 .OfType<ComboBoxItem>()
                 .FirstOrDefault(item => Equals(item.Tag, AppSettingsStore.NormalizeMpvUpscalePreset(_settings.MpvUpscalePreset)))

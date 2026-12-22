@@ -1863,6 +1863,17 @@
   <data name="playback.aes67InterfaceInvalid" xml:space="preserve"><value>Select an available local network adapter.</value></data>
   <data name="playback.aes67DestinationInvalid" xml:space="preserve"><value>The AES67 RTP destination is not valid.</value></data>
   <data name="playback.aes67Unavailable" xml:space="preserve"><value>No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled.</value></data>
+  <data name="playback.spatialAudio" xml:space="preserve"><value>Spatial audio (Atmos / DTS:X)</value></data>
+  <data name="playback.spatialAudioHint" xml:space="preserve"><value>Decode object audio with Omniphony and render it to multichannel PCM. Bitstream passthrough and the DSP equaliser are disabled in this mode.</value></data>
+  <data name="playback.spatialConflictHint" xml:space="preserve"><value>Spatial audio disables bitstream passthrough and the DSP equaliser. AES67 output remains available.</value></data>
+  <data name="playback.spatialEnable" xml:space="preserve"><value>Enable spatial audio decoding</value></data>
+  <data name="playback.spatialLayout" xml:space="preserve"><value>Output speaker layout</value></data>
+  <data name="playback.spatialOutput" xml:space="preserve"><value>Local output device type</value></data>
+  <data name="playback.spatialOutputWasapi" xml:space="preserve"><value>WASAPI (default)</value></data>
+  <data name="playback.spatialOutputAsio" xml:space="preserve"><value>ASIO</value></data>
+  <data name="playback.spatialAsioDevice" xml:space="preserve"><value>ASIO driver</value></data>
+  <data name="playback.spatialAsioDeviceAuto" xml:space="preserve"><value>Automatic (first available driver)</value></data>
+  <data name="playback.spatialEnabledNext" xml:space="preserve"><value>Spatial audio settings saved. They take effect when playback next starts.</value></data>
   <data name="playback.aes67EnabledNext" xml:space="preserve"><value>AES67 output enabled. It will take effect when playback next starts.</value></data>
   <data name="playback.aes67Refresh" xml:space="preserve"><value>Refresh adapters</value></data>
   <data name="playback.aes67Refreshed" xml:space="preserve"><value>Network adapters refreshed.</value></data>

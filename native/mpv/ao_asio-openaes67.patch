@@ -1,0 +1,70 @@
+﻿diff --git a/audio/out/ao_asio.c b/audio/out/ao_asio.c
+index e17252c..5db4fc2 100644
+--- a/audio/out/ao_asio.c
++++ b/audio/out/ao_asio.c
+@@ -148,6 +148,20 @@ static void conv_s32(void *dst, const float *src, int n, float vol)
+         d[i] = (int32_t)lrint(clampf(src[i]) * 2147483647.0);
+ }
+ 
++/* Big-endian 32-bit integer (OpenAES67 ASIO 64x64 reports ASIOSTInt32MSB). */
++static void conv_s32_msb(void *dst, const float *src, int n, float vol)
++{
++    (void)vol;
++    uint8_t *d = dst;
++    for (int i = 0; i < n; i++) {
++        uint32_t v = (uint32_t)(int32_t)lrint(clampf(src[i]) * 2147483647.0);
++        d[i*4 + 0] = (uint8_t)((v >> 24) & 0xFF);
++        d[i*4 + 1] = (uint8_t)((v >> 16) & 0xFF);
++        d[i*4 + 2] = (uint8_t)((v >> 8) & 0xFF);
++        d[i*4 + 3] = (uint8_t)(v & 0xFF);
++    }
++}
++
+ static void conv_s24(void *dst, const float *src, int n, float vol)
+ {
+     (void)vol;
+@@ -175,6 +189,7 @@ static size_t sample_bytes(ASIOSampleType t)
+     case ASIOSTInt16LSB:   return 2;
+     case ASIOSTInt24LSB:   return 3;
+     case ASIOSTInt32LSB:   return 4;
++    case ASIOSTInt32MSB:   return 4;
+     case ASIOSTFloat32LSB: return 4;
+     default:               return 0;
+     }
+@@ -186,6 +201,7 @@ static asio_convert_fn convert_fn_for(ASIOSampleType t)
+     case ASIOSTInt16LSB:   return conv_s16;
+     case ASIOSTInt24LSB:   return conv_s24;
+     case ASIOSTInt32LSB:   return conv_s32;
++    case ASIOSTInt32MSB:   return conv_s32_msb;
+     case ASIOSTFloat32LSB: return conv_f32;
+     default:               return NULL;
+     }
+@@ -200,7 +216,7 @@ static const char *sample_type_name(ASIOSampleType t)
+     case ASIOSTFloat32LSB: return "Float32LSB";
+     case ASIOSTInt16MSB:   return "Int16MSB (unsupported)";
+     case ASIOSTInt24MSB:   return "Int24MSB (unsupported)";
+-    case ASIOSTInt32MSB:   return "Int32MSB (unsupported)";
++    case ASIOSTInt32MSB:   return "Int32MSB";
+     case ASIOSTFloat32MSB: return "Float32MSB (unsupported)";
+     case ASIOSTFloat64MSB: return "Float64MSB (unsupported)";
+     case ASIOSTFloat64LSB: return "Float64LSB (unsupported)";
+@@ -649,10 +665,18 @@ static int pick_sample_type(struct asio_state *s)
+     asio_convert_fn fn = convert_fn_for(native);
+     if (!fn) {
+         MP_ERR(s, "Unsupported ASIO sample type: %s. Only Int16LSB, "
+-               "Int24LSB, Int32LSB and Float32LSB are supported.\n",
++               "Int24LSB, Int32LSB, Int32MSB and Float32LSB are supported.\n",
+                sample_type_name(native));
+         return -1;
+     }
++    // OpenAES67's ASIO 64x64 driver reports ASIOSTInt32MSB but stores the
++    // samples little-endian (observed with 0.1.1: writing big-endian yields
++    // noise at full scale). Use its actual layout for that driver only; every
++    // other driver reporting Int32MSB keeps the big-endian conversion.
++    if (native == ASIOSTInt32MSB && strstr(s->driver_name, "OpenAES67")) {
++        fn = conv_s32;
++        MP_VERBOSE(s, "OpenAES67 ASIO quirk: Int32MSB buffers are little-endian\n");
++    }
+     s->sample_type = native;
+     s->convert_fn = fn;
+     return 0;

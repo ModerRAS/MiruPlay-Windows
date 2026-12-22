@@ -23,3 +23,9 @@
 - Fix shared behavior at its common entry point and keep diffs scoped; do not duplicate guards across callers or add speculative abstractions.
 - Add or update the smallest test that proves non-trivial behavior. Before completion, run focused tests, the full test suite, and a Release build.
 - Do not weaken credential isolation, bounded downloads, path traversal checks, or other security controls while changing protocol support or UI behavior.
+
+## Repository Privacy
+
+- This repository is public. Do not put personal or machine-specific test details in committed files: local media titles or filenames, drive or share paths, personal viewing timestamps, private IP addresses, MAC addresses, hostnames, usernames, machine paths, or captured test artifacts.
+- Describe verification generically (for example, "a real TrueHD Atmos feature film" or "a local test NIC"). Keep detailed logs and captures outside the repository.
+- Before finishing, scan changed and new files for such details and remove any stray captures or test artifacts.

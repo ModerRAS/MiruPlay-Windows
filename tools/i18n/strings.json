@@ -13013,6 +13013,83 @@
     "en-US": "No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled.",
     "en-GB": "No AES67-enabled embedded mpv runtime is available. Install a MiruPlay build containing ao=aes67. Local-player fallback is disabled."
   },
+  "playback.spatialAudio": {
+    "zh-CN": "空间音频（Atmos / DTS:X）",
+    "zh-TW": "空間音訊（Atmos / DTS:X）",
+    "zh-HK": "空間音訊（Atmos / DTS:X）",
+    "en-US": "Spatial audio (Atmos / DTS:X)",
+    "en-GB": "Spatial audio (Atmos / DTS:X)"
+  },
+  "playback.spatialAudioHint": {
+    "zh-CN": "用 Omniphony 解码对象音频并渲染为多声道 PCM；码流直通与 DSP 均衡器在此模式下停用。",
+    "zh-TW": "用 Omniphony 解碼物件音訊並渲染為多聲道 PCM；位元流直通與 DSP 等化器在此模式下停用。",
+    "zh-HK": "用 Omniphony 解碼物件音訊並渲染為多聲道 PCM；位元流直通與 DSP 等化器在此模式下停用。",
+    "en-US": "Decode object audio with Omniphony and render it to multichannel PCM. Bitstream passthrough and the DSP equalizer are disabled in this mode.",
+    "en-GB": "Decode object audio with Omniphony and render it to multichannel PCM. Bitstream passthrough and the DSP equaliser are disabled in this mode."
+  },
+  "playback.spatialConflictHint": {
+    "zh-CN": "空间音频开启时会停用码流直通与 DSP 均衡器；AES67 输出仍可用。",
+    "zh-TW": "空間音訊開啟時會停用位元流直通與 DSP 等化器；AES67 輸出仍可用。",
+    "zh-HK": "空間音訊開啟時會停用位元流直通與 DSP 等化器；AES67 輸出仍可用。",
+    "en-US": "Spatial audio disables bitstream passthrough and the DSP equalizer. AES67 output remains available.",
+    "en-GB": "Spatial audio disables bitstream passthrough and the DSP equaliser. AES67 output remains available."
+  },
+  "playback.spatialEnable": {
+    "zh-CN": "启用空间音频解码",
+    "zh-TW": "啟用空間音訊解碼",
+    "zh-HK": "啟用空間音訊解碼",
+    "en-US": "Enable spatial audio decoding",
+    "en-GB": "Enable spatial audio decoding"
+  },
+  "playback.spatialLayout": {
+    "zh-CN": "输出扬声器布局",
+    "zh-TW": "輸出揚聲器佈局",
+    "zh-HK": "輸出揚聲器佈局",
+    "en-US": "Output speaker layout",
+    "en-GB": "Output speaker layout"
+  },
+  "playback.spatialOutput": {
+    "zh-CN": "本地输出设备类型",
+    "zh-TW": "本機輸出裝置類型",
+    "zh-HK": "本機輸出裝置類型",
+    "en-US": "Local output device type",
+    "en-GB": "Local output device type"
+  },
+  "playback.spatialOutputWasapi": {
+    "zh-CN": "WASAPI（默认）",
+    "zh-TW": "WASAPI（預設）",
+    "zh-HK": "WASAPI（預設）",
+    "en-US": "WASAPI (default)",
+    "en-GB": "WASAPI (default)"
+  },
+  "playback.spatialOutputAsio": {
+    "zh-CN": "ASIO",
+    "zh-TW": "ASIO",
+    "zh-HK": "ASIO",
+    "en-US": "ASIO",
+    "en-GB": "ASIO"
+  },
+  "playback.spatialAsioDevice": {
+    "zh-CN": "ASIO 驱动",
+    "zh-TW": "ASIO 驅動程式",
+    "zh-HK": "ASIO 驅動程式",
+    "en-US": "ASIO driver",
+    "en-GB": "ASIO driver"
+  },
+  "playback.spatialAsioDeviceAuto": {
+    "zh-CN": "自动（第一个可用驱动）",
+    "zh-TW": "自動（第一個可用驅動程式）",
+    "zh-HK": "自動（第一個可用驅動程式）",
+    "en-US": "Automatic (first available driver)",
+    "en-GB": "Automatic (first available driver)"
+  },
+  "playback.spatialEnabledNext": {
+    "zh-CN": "空间音频设置已保存；下次开始播放时生效。",
+    "zh-TW": "空間音訊設定已儲存；下次開始播放時生效。",
+    "zh-HK": "空間音訊設定已儲存；下次開始播放時生效。",
+    "en-US": "Spatial audio settings saved. They take effect when playback next starts.",
+    "en-GB": "Spatial audio settings saved. They take effect when playback next starts."
+  },
   "playback.aes67EnabledNext": {
     "zh-CN": "已启用 AES67 输出；下次开始播放时生效。",
     "zh-TW": "已啟用 AES67 輸出；下次開始播放時生效。",

@@ -16,9 +16,11 @@ public sealed class BundledLibMpvRuntimeTests
         Assert.Equal(0, client.SetOptionString("config", "no"));
         Assert.Equal(0, client.SetOptionString("vo", "null"));
         Assert.Equal(0, client.SetOptionString("vid", "no"));
+        // The merged runtime keeps ad_orender and ao_asio alongside MiruPlay's ao_aes67.
+        Assert.Equal(0, client.SetOptionString("ad-orender-library", Path.Combine(runtimeDirectory, "orender.dll")));
         Assert.Equal(0, client.Initialize());
 
-        Assert.Contains("aes67-miruplay.5", client.GetPropertyString("mpv-version"));
+        Assert.Contains("v0.42.0", client.GetPropertyString("mpv-version"));
         var devices = client.GetPropertyNode("audio-device-list")?.ArrayValue;
         Assert.NotNull(devices);
         Assert.Contains(devices, device => device.MapValue?["name"]?.StringValue == "aes67");

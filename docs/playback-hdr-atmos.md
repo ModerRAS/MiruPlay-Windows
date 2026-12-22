@@ -60,14 +60,15 @@ Atmos 在消费级片源里是 TrueHD（UHD BD）或 E-AC-3 JOC（流媒体）�
 - 运行时要求：FEL 需要 libplacebo 具备 enhancement-layer/NLQ API（本仓库以 PL_API_VER ≥ 370 作为保守判定）与带 `dovi_split` 的 FFmpeg。更换 libmpv 构建后，设置页能力探测会自动变为“不支持”，不会假装支持。
 - 测试片源：FEL 效果需用户自备双层 DV 片源（例如社区 BL_EL_Dolby Vision FEL Test Samples，约 85 秒处画面差异可判据）；**本仓库不分发任何受版权保护的测试片源**。
 
-## 4. ASIO / Omniphony（P2，不在当前版本）
+## 4. ASIO / Omniphony 空间音频（默认关闭，可选）
 
-- 上游 mpv 没有 ASIO 音频输出，也没有对象音频（Atmos/DTS:X）实时渲染能力；后者需要 [mpv-omniphony](https://github.com/mgth/mpv-omniphony) fork（`ad_orender` + `ao_asio`）+ liborender + harletty-bridge + ASIO 驱动。
-- 该路线的 Windows FEL 版 libmpv SDK 未发布（FEL 轨只发播放器 zip），若需要“FEL + ASIO”同一运行时需自行构建；omniphony 组件为 GPL-3.0-or-later（与 MiruPlay 的 GPL-3.0-or-later 兼容），harletty-bridge 为 Apache-2.0 但上游明确不随包分发，需用户自行提供。
-- 当前版本只做官方运行时的 WASAPI 码流直通；ASIO/空间音频作为可选 sidecar/自建构建是后续独立事项。
+- 上游 mpv 没有 ASIO 音频输出，也没有对象音频（Atmos/DTS:X）实时渲染能力；后者需要 [mpv-omniphony](https://github.com/mgth/mpv-omniphony) fork（`ad_orender` + `ao_asio`）+ liborender + harletty-bridge。
+- 2026-12-21 复核：mpv-omniphony / Omniphony **v0.8.0** 已发布 Windows `libmpv-omniphony-v0.8.0-windows-x86_64.zip`（GPL-3.0-or-later，与 MiruPlay 兼容），harletty-bridge **v0.10.0** 拆成 Dolby/DTS/IAMF 三个 GPL 包装的桥 DLL（不再是 Apache-2.0 单一包）。它把对象软件渲染成 N 声道 PCM，和现有功放位流直通是两条互斥路线；输出 7.1.4/9.1.6 需要 >8 声道设备或 ASIO。
+- 已按调研建议接入自建合并运行时（mpv v0.42.0 `orender-v0.8.0` + `ad_orender` + `ao_asio` + `ao_aes67`）：设置页新增“空间音频”开关（默认关）、布局（5.1/7.1/5.1.2/7.1.4/9.1.6）与输出（WASAPI/ASIO）；开启后显式 `ad=orender,lavc`、自管 `runtime/spatial/configs/<layout>.config.yaml`、`ad-orender-library` 与三个桥 DLL 绝对路径；对象轨走 VBAP，纯声道轨仍走 lavc（`ad-orender-channel-mode=host`）。直通改为备选并在空间音频开启时强制关闭；空间音频开启时跳过 DSP 图；AES67 可与空间音频同时使用（ABI 3 支持任意 1..=64 声道，1 ms 包时可到 64 声道，4 ms 包时上限 16 声道）。ASIO 用 `--ao=asio --asio-device=<name>`；空间音频开启且输出为 ASIO 时不设 `ao=wasapi`/`audio-exclusive`。
+- 调研依据与风险清单见 [mpv-omniphony / Omniphony 接入调研](mpv-omniphony-integration-research.md)。
 
 ## 5. 验证状态
 
 - 已自动化验证：选项映射（HDR 三模式、直通编解码集合、互斥/回退判定）、设置归一化与持久化、旧 settings.json 兼容、WebControl API 校验、电视设置页选项、i18n 五语言。
 - 已在本机（无 AVR/无 HDR 电视/无 DV 片源）验证：WASAPI 直通失败时 mpv 自动回退 PCM 的路径、pinned libmpv 的版本/能力探测。
-- 未实测：真实 HDMI→AVR 的 Atmos/TrueHD/E-AC3 直通、真实 HDR 显示链路下的三种模式画质、DV P7 FEL 片源的实际合成效果与性能、ASIO/omniphony 链路。这些需要在具备相应硬件的环境做 P1 验证。
+- 未实测：真实 HDMI→AVR 的 Atmos/TrueHD/E-AC3 直通、真实 HDR 显示链路下的三种模式画质、DV P7 FEL 片源的实际合成效果与性能、ASIO/omniphony 多声道链路（含 16 声道 AES67 实网发送）。这些需要在具备相应硬件的环境做 P1 验证。
