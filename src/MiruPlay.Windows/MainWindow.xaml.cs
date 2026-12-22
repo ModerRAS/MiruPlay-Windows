@@ -67,6 +67,8 @@ public partial class MainWindow : Window, IAsyncDisposable
     private int _libraryGeneration;
     private long? _loadedSourceId;
     private CancellationTokenSource? _posterCacheCancellation;
+    private string? _activeGenreFilter;
+    private bool _suppressGenreFilterSelection;
     private bool _loadingSettings;
     private readonly bool _backgroundMode;
     private bool _shutdownStarted;
@@ -558,6 +560,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         {
             var catalog = await Task.Run(() => _mediaSourceRegistry.LoadCatalog(source.Id));
             if (generation != _libraryGeneration) return;
+            _activeGenreFilter = null;
             var series = catalog.Series.Select(item => item with
             {
                 Episodes = item.Episodes.Select(episode => episode with { SourceId = source.Id }).ToList(),
@@ -598,6 +601,7 @@ public partial class MainWindow : Window, IAsyncDisposable
     {
         _filteredSeries = series;
         _visibleSeriesCount = Math.Min(SeriesPageSize, series.Count);
+        UpdateGenreFilters();
         RenderSeriesPage();
         UpdateBrowseSections();
         EmptyState.Visibility = series.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -698,16 +702,60 @@ public partial class MainWindow : Window, IAsyncDisposable
     private void ApplySearchFilter()
     {
         var query = SearchBox.Text.Trim();
-        if (query.Length == 0)
+        IEnumerable<LibrarySeries> matching = _allSeries;
+        if (_activeGenreFilter is { Length: > 0 } genre)
         {
-            ShowSeries(_allSeries);
-            return;
+            if (!_allSeries.Any(series => series.Genres.Contains(genre, StringComparer.CurrentCultureIgnoreCase)))
+                _activeGenreFilter = null;
+            else
+                matching = matching.Where(series => series.Genres.Contains(genre, StringComparer.CurrentCultureIgnoreCase));
         }
+        if (query.Length > 0)
+        {
+            matching = matching.Where(series =>
+                series.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                (series.OriginalTitle?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
+                series.Genres.Any(value => value.Contains(query, StringComparison.CurrentCultureIgnoreCase)));
+        }
+        ShowSeries(query.Length == 0 && _activeGenreFilter is null ? _allSeries : matching.ToList());
+    }
 
-        ShowSeries(_allSeries.Where(series =>
-            series.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-            (series.OriginalTitle?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
-            series.Genres.Any(genre => genre.Contains(query, StringComparison.CurrentCultureIgnoreCase))).ToList());
+    private void GenreFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressGenreFilterSelection || sender is not ComboBox { SelectedItem: LibraryGenreFilter filter }) return;
+        var key = string.IsNullOrEmpty(filter.Key) ? null : filter.Key;
+        if (string.Equals(_activeGenreFilter, key, StringComparison.Ordinal)) return;
+        _activeGenreFilter = key;
+        ApplySearchFilter();
+    }
+
+    private void UpdateGenreFilters()
+    {
+        var filters = new List<LibraryGenreFilter>
+        {
+            new(string.Empty, AppStrings.Get("tv.library.filter.allGenres"), _allSeries.Count, _activeGenreFilter is null),
+        };
+        filters.AddRange(_allSeries
+            .SelectMany(series => series.Genres.DefaultIfEmpty(AppStrings.Get("wpf.status.uncategorized")))
+            .GroupBy(genre => genre, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase)
+            .Select(group => new LibraryGenreFilter(
+                group.Key,
+                group.Key,
+                group.Count(),
+                StringComparer.CurrentCultureIgnoreCase.Equals(_activeGenreFilter, group.Key))));
+        var selected = filters.FirstOrDefault(filter => filter.IsActive) ?? filters[0];
+        _suppressGenreFilterSelection = true;
+        try
+        {
+            GenreFilterBox.ItemsSource = filters;
+            GenreFilterBox.SelectedItem = selected;
+        }
+        finally
+        {
+            _suppressGenreFilterSelection = false;
+        }
+        GenreFilterSection.Visibility = _allSeries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SeriesCard_Click(object sender, RoutedEventArgs e)
@@ -1081,18 +1129,6 @@ public partial class MainWindow : Window, IAsyncDisposable
             .ToList();
         FeaturedList.ItemsSource = featured;
         FeaturedSection.Visibility = featured.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-        var groups = _settings.PosterWallArrangement == "RELEASE_SEASON"
-            ? _filteredSeries.GroupBy(LibraryOrganization.ReleaseSeasonTitle)
-                .Select(group => new LibraryGenreGroup(group.Key, group.ToList())).ToList()
-            : _filteredSeries
-                .SelectMany(series => series.Genres.DefaultIfEmpty(AppStrings.Get("wpf.status.uncategorized")), (series, genre) => new { series, genre })
-                .GroupBy(item => item.genre, StringComparer.CurrentCultureIgnoreCase)
-                .OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase)
-                .Select(group => new LibraryGenreGroup(group.Key, group.Select(item => item.series).ToList()))
-                .ToList();
-        GenreGroupList.ItemsSource = groups;
-        GenreGroupList.Visibility = groups.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateContinueWatching()
@@ -1640,17 +1676,23 @@ public partial class MainWindow : Window, IAsyncDisposable
     {
         Interlocked.Increment(ref _playbackGeneration);
         var session = _activeSession;
+        var hadPlayback = session is not null || _activePlaybackEpisode is not null;
         if (session is not null)
         {
             _supersededSessions.Add(session);
             session.SubtitleTracksChanged -= ActiveSession_SubtitleTracksChanged;
             session.AudioTracksChanged -= ActiveSession_AudioTracksChanged;
             session.PlaybackInfoChanged -= ActiveSession_PlaybackInfoChanged;
-            await session.DisposeAsync();
-            if (ReferenceEquals(_activeSession, session)) _activeSession = null;
         }
-        _activePlaybackQueue = null;
-        HidePlaybackPage(showDetail: _activePlaybackSeries is not null);
+        if (ReferenceEquals(_activeSession, session))
+        {
+            _activeSession = null;
+            _activePlaybackQueue = null;
+        }
+        // Navigating back must not wait for native player teardown. Hide first,
+        // then let progress persistence and libmpv shutdown finish off the UI thread.
+        if (hadPlayback) HidePlaybackPage(showDetail: _activePlaybackSeries is not null);
+        if (session is not null) await session.DisposeAsync();
     }
 
     private void SetFullscreen(bool enabled)

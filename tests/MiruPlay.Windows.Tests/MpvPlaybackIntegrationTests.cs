@@ -203,6 +203,53 @@ public sealed class MpvPlaybackIntegrationTests : IDisposable
 
     [Fact]
     [Trait("Category", "Integration")]
+    public async Task RealLibMpvLeavePlaybackReturnsWithoutWaitingForEmbeddedTeardown()
+    {
+        var libMpvPath = Environment.GetEnvironmentVariable("MIRUPLAY_LIBMPV_PATH");
+        var mediaPath = Environment.GetEnvironmentVariable("MIRUPLAY_PLAYBACK_SMOKE_MEDIA");
+        if (libMpvPath is null || mediaPath is null || !File.Exists(libMpvPath) || !File.Exists(mediaPath))
+        {
+            Assert.False(
+                Environment.GetEnvironmentVariable("MIRUPLAY_REQUIRE_LIBMPV_SMOKE") == "1",
+                "The required libmpv smoke paths are missing.");
+            return;
+        }
+        var settings = new AppSettings(LibMpvPath: libMpvPath);
+
+        // 1) Back while still playing: the caller must be able to hide the playback
+        // page immediately, before libmpv finishes stopping.
+        var leavingStore = new PlaybackProgressStore(Path.Combine(_directory, "leaving-state.db"));
+        var leavingEpisode = Episode(10, "leaving-episode", "leaving-progress", "Leaving IPC smoke", mediaPath);
+        var leavingSession = await MpvPlayerLauncher.PlayAsync(
+            leavingEpisode, settings, leavingStore, headless: true);
+        Assert.NotNull(leavingSession);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        Assert.True(leavingSession.IsActive, leavingSession.LastError);
+        var leavingWatch = System.Diagnostics.Stopwatch.StartNew();
+        var leavingDispose = leavingSession.DisposeAsync().AsTask();
+        var leavingCallMs = leavingWatch.ElapsedMilliseconds;
+        Assert.True(leavingCallMs < 500, $"DisposeAsync blocked its caller for {leavingCallMs} ms.");
+        await leavingDispose.WaitAsync(TimeSpan.FromSeconds(15));
+
+        // 2) Natural EOF: Completion is already finished when playback returns to the
+        // library. Native terminate_destroy must still run off the calling thread.
+        var endedStore = new PlaybackProgressStore(Path.Combine(_directory, "ended-state.db"));
+        var endedEpisode = Episode(11, "ended-episode", "ended-progress", "Ended IPC smoke", mediaPath);
+        var endedSession = await MpvPlayerLauncher.PlayAsync(
+            endedEpisode, settings, endedStore, headless: true);
+        Assert.NotNull(endedSession);
+        await endedSession.ExecuteCommandAsync(new PlaybackControlCommand("speed", Speed: 4f));
+        await endedSession.Completion.WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.True(endedSession.WasCompleted, endedSession.LastError);
+        var endedWatch = System.Diagnostics.Stopwatch.StartNew();
+        var endedDispose = endedSession.DisposeAsync().AsTask();
+        var endedCallMs = endedWatch.ElapsedMilliseconds;
+        Assert.True(endedCallMs < 500, $"DisposeAsync blocked its caller for {endedCallMs} ms after natural completion.");
+        await endedDispose.WaitAsync(TimeSpan.FromSeconds(15));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
     public async Task RealLibMpvAcceptsPerChannelLinearPhaseDspThroughItsOwnSession()
     {
         var libMpvPath = Environment.GetEnvironmentVariable("MIRUPLAY_LIBMPV_PATH");

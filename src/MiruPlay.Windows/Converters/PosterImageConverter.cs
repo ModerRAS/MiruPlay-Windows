@@ -6,6 +6,10 @@ namespace MiruPlay.Windows.Converters;
 
 public sealed class PosterImageConverter : IValueConverter
 {
+    // The desktop poster tile is 174 DIPs wide (348 device pixels at 200% scaling).
+    // Decoding originals at full resolution made every wall rebuild expensive.
+    private const int PosterDecodePixelWidth = 400;
+
     public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is not string path ||
@@ -18,6 +22,7 @@ public sealed class PosterImageConverter : IValueConverter
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = PosterDecodePixelWidth;
             image.StreamSource = input;
             image.EndInit();
             image.Freeze();
