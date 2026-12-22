@@ -1863,6 +1863,17 @@
   <data name="playback.aes67InterfaceInvalid" xml:space="preserve"><value>請選擇可用的本機網絡卡。</value></data>
   <data name="playback.aes67DestinationInvalid" xml:space="preserve"><value>AES67 RTP 目標位址無效。</value></data>
   <data name="playback.aes67Unavailable" xml:space="preserve"><value>目前沒有可用的 AES67 內嵌 mpv 執行階段；請安裝包含 ao=aes67 的 MiruPlay 建置。不會退回本機播放器。</value></data>
+  <data name="playback.spatialAudio" xml:space="preserve"><value>空間音訊（Atmos / DTS:X）</value></data>
+  <data name="playback.spatialAudioHint" xml:space="preserve"><value>用 Omniphony 解碼物件音訊並渲染為多聲道 PCM；位元流直通與 DSP 等化器在此模式下停用。</value></data>
+  <data name="playback.spatialConflictHint" xml:space="preserve"><value>空間音訊開啟時會停用位元流直通與 DSP 等化器；AES67 輸出仍可用。</value></data>
+  <data name="playback.spatialEnable" xml:space="preserve"><value>啟用空間音訊解碼</value></data>
+  <data name="playback.spatialLayout" xml:space="preserve"><value>輸出揚聲器佈局</value></data>
+  <data name="playback.spatialOutput" xml:space="preserve"><value>本機輸出裝置類型</value></data>
+  <data name="playback.spatialOutputWasapi" xml:space="preserve"><value>WASAPI（預設）</value></data>
+  <data name="playback.spatialOutputAsio" xml:space="preserve"><value>ASIO</value></data>
+  <data name="playback.spatialAsioDevice" xml:space="preserve"><value>ASIO 驅動程式</value></data>
+  <data name="playback.spatialAsioDeviceAuto" xml:space="preserve"><value>自動（第一個可用驅動程式）</value></data>
+  <data name="playback.spatialEnabledNext" xml:space="preserve"><value>空間音訊設定已儲存；下次開始播放時生效。</value></data>
   <data name="playback.aes67EnabledNext" xml:space="preserve"><value>已啟用 AES67 輸出；下次開始播放時生效。</value></data>
   <data name="playback.aes67Refresh" xml:space="preserve"><value>重新整理網絡卡</value></data>
   <data name="playback.aes67Refreshed" xml:space="preserve"><value>網絡卡清單已重新整理。</value></data>

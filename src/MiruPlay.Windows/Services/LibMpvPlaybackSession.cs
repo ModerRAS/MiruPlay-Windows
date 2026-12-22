@@ -691,7 +691,8 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
             foreach (var argument in MpvAes67OutputOptions.BuildArguments(settings)) SetOptionArgument(argument);
         }
 
-        var audioPassthroughMode = settings.AudioAes67Enabled
+        var spatialAudioEnabled = settings.AudioSpatialEnabled;
+        var audioPassthroughMode = settings.AudioAes67Enabled || spatialAudioEnabled
             ? MpvAudioPassthroughMode.Off
             : MpvAudioPassthroughOptionMapper.ParseMode(settings.AudioPassthroughMode);
         if (MpvAudioPassthroughOptionMapper.IsEnabled(audioPassthroughMode))
@@ -708,7 +709,15 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         }
         else
         {
-            if (!settings.AudioAes67Enabled) ApplyAudioSrcBypass(settings);
+            if (!settings.AudioAes67Enabled && !MpvSpatialAudioOptions.UsesAsio(settings))
+                ApplyAudioSrcBypass(settings);
+
+            if (spatialAudioEnabled)
+            {
+                foreach (var argument in MpvSpatialAudioOptions.BuildArguments(
+                             settings, MpvSpatialAudioOptions.ResolveRuntimeDirectory()))
+                    SetOptionArgument(argument);
+            }
 
             var audioDsp = (settings.AudioDsp ?? AudioDspConfig.Neutral()).Normalize();
             var preset = audioDsp.Presets!.First(item => item.Id.Equals(audioDsp.SelectedPresetId, StringComparison.OrdinalIgnoreCase));
@@ -718,7 +727,10 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
                 layout,
                 48_000,
                 AudioBalanceLevels.FromStorageValue(settings.AudioBalance));
-            if (graph.MpvArguments.Count > 0)
+            // The DSP graph's channelsplit only handles stereo/5.1/7.1; object
+            // rendering already produces the final N-channel mix, so skip the
+            // whole graph while spatial audio is on.
+            if (!spatialAudioEnabled && graph.MpvArguments.Count > 0)
             {
                 foreach (var argument in graph.MpvArguments) SetOptionArgument(argument);
                 _appliedAudioDsp = graph;

@@ -1,13 +1,14 @@
 param(
     [string]$Destination = (Join-Path $PSScriptRoot '..\runtime\libmpv'),
-    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-aes67-0.42.0-miruplay.5.zip')
+    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-spatial-0.42.0-miruplay.6.zip')
 )
 
 $ErrorActionPreference = 'Stop'
-$expectedArchiveHash = 'eb5ac476797dd1a8890d9d026ee4682e17d1da3d11857513d05ecdb40d5f5d55'
-$expectedLibraryHash = '6781f21ff688f3119fe00ac2e4b16b05d57f79aaf7e35a08b856b64bede42e2f'
-$expectedBridgeHash = 'fa2a710baf50f9381d2fcdadf8c19831fa7b0bd4036d6621ad9605d0ab333c0e'
-$expectedDllCount = 140
+$expectedArchiveHash = 'e09d0f24f19d6cbef99c6743332c960d2521a6c5be2863e1550ca65fce6779c8'
+$expectedLibraryHash = 'b20b715f7667ed4442f45832a88e405d1a686ccfab378c2cb1a53e62178ceb08'
+$expectedBridgeHash = 'f549768e90441ff70491f84e3718974d1846c89038e42b4222b0bb53fa5031ee'
+$expectedEngineHash = '0e921b352d49a4b6b9ff245a8e1be05880eec50a172b0eda2da690102e43f306'
+$expectedDllCount = 144
 $archive = [System.IO.Path]::GetFullPath($ArchivePath)
 $destination = [System.IO.Path]::GetFullPath($Destination)
 $extractDirectory = Join-Path $destination '.extract-libmpv'
@@ -37,15 +38,23 @@ if ($extractedDlls.Count -ne $expectedDllCount) {
 }
 $extractedLibrary = Join-Path $extractDirectory 'libmpv-2.dll'
 $extractedBridge = Join-Path $extractDirectory 'aes67_tx_ffi.dll'
-if (-not (Test-Path $extractedLibrary) -or -not (Test-Path $extractedBridge)) {
+$extractedEngine = Join-Path $extractDirectory 'orender.dll'
+if (-not (Test-Path $extractedLibrary) -or -not (Test-Path $extractedBridge) -or -not (Test-Path $extractedEngine)) {
     Remove-Item $extractDirectory -Recurse -Force -ErrorAction SilentlyContinue
-    throw 'The verified archive must contain libmpv-2.dll and aes67_tx_ffi.dll.'
+    throw 'The verified archive must contain libmpv-2.dll, aes67_tx_ffi.dll and orender.dll.'
 }
 $actualLibraryHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $extractedLibrary).Hash.ToLowerInvariant()
 $actualBridgeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $extractedBridge).Hash.ToLowerInvariant()
-if ($actualLibraryHash -ne $expectedLibraryHash -or $actualBridgeHash -ne $expectedBridgeHash) {
+$actualEngineHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $extractedEngine).Hash.ToLowerInvariant()
+if ($actualLibraryHash -ne $expectedLibraryHash -or $actualBridgeHash -ne $expectedBridgeHash -or $actualEngineHash -ne $expectedEngineHash) {
     Remove-Item $extractDirectory -Recurse -Force -ErrorAction SilentlyContinue
-    throw "AES67 libmpv runtime digest mismatch: libmpv=$actualLibraryHash bridge=$actualBridgeHash"
+    throw "AES67 libmpv runtime digest mismatch: libmpv=$actualLibraryHash bridge=$actualBridgeHash engine=$actualEngineHash"
+}
+foreach ($required in @('harletty_dolby_bridge.dll', 'harletty_dts_bridge.dll', 'harletty_iamf_bridge.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $extractDirectory $required))) {
+        Remove-Item $extractDirectory -Recurse -Force -ErrorAction SilentlyContinue
+        throw "The verified archive must contain $required."
+    }
 }
 foreach ($dll in $extractedDlls) {
     Move-Item -LiteralPath $dll.FullName -Destination (Join-Path $destination $dll.Name) -Force

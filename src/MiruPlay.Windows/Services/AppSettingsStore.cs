@@ -66,7 +66,11 @@ public sealed record AppSettings(
     int AudioAes67SapIntervalMs = 30000,
     int AudioAes67LockTimeoutMs = 8000,
     int AudioAes67OutputDelayMs = 20,
-    int AudioAes67PtpDomain = 0);
+    int AudioAes67PtpDomain = 0,
+    bool AudioSpatialEnabled = false,
+    string AudioSpatialLayout = "7.1.4",
+    string AudioSpatialOutput = "wasapi",
+    string AudioSpatialAsioDevice = "");
 
 public sealed class AppSettingsStore
 {
@@ -198,6 +202,12 @@ public sealed class AppSettingsStore
             var normalizedAes67PtpDomain = MpvAes67OutputOptions.NormalizePtpDomain(settings.AudioAes67PtpDomain);
             var normalizedAes67Enabled = settings.AudioAes67Enabled && normalizedAes67Interface.Length > 0;
             if (normalizedAes67Enabled) normalizedPassthroughMode = "off";
+            var normalizedSpatialLayout = MpvSpatialAudioOptions.NormalizeLayout(settings.AudioSpatialLayout);
+            var normalizedSpatialOutput = MpvSpatialAudioOptions.NormalizeOutput(settings.AudioSpatialOutput);
+            var normalizedSpatialAsioDevice = MpvSpatialAudioOptions.NormalizeAsioDevice(settings.AudioSpatialAsioDevice);
+            // Bitstream passthrough and object rendering are two alternative ways
+            // to hear Atmos/DTS:X; spatial decoding wins while it is enabled.
+            if (settings.AudioSpatialEnabled) normalizedPassthroughMode = "off";
             if (settings.AudioSrcBypass != normalizedSrcBypass || settings.AudioOutputSampleRate != normalizedSampleRate ||
                 settings.AppLanguage != normalizedLanguage ||
                 settings.TvRemotePreset != normalizedTvPreset ||
@@ -228,7 +238,10 @@ public sealed class AppSettingsStore
                 settings.AudioAes67SapIntervalMs != normalizedAes67SapIntervalMs ||
                 settings.AudioAes67LockTimeoutMs != normalizedAes67LockTimeoutMs ||
                 settings.AudioAes67OutputDelayMs != normalizedAes67OutputDelayMs ||
-                settings.AudioAes67PtpDomain != normalizedAes67PtpDomain)
+                settings.AudioAes67PtpDomain != normalizedAes67PtpDomain ||
+                settings.AudioSpatialLayout != normalizedSpatialLayout ||
+                settings.AudioSpatialOutput != normalizedSpatialOutput ||
+                settings.AudioSpatialAsioDevice != normalizedSpatialAsioDevice)
             {
                 settings = settings with
                 {
@@ -263,6 +276,9 @@ public sealed class AppSettingsStore
                     AudioAes67LockTimeoutMs = normalizedAes67LockTimeoutMs,
                     AudioAes67OutputDelayMs = normalizedAes67OutputDelayMs,
                     AudioAes67PtpDomain = normalizedAes67PtpDomain,
+                    AudioSpatialLayout = normalizedSpatialLayout,
+                    AudioSpatialOutput = normalizedSpatialOutput,
+                    AudioSpatialAsioDevice = normalizedSpatialAsioDevice,
                 };
                 needsCleanup = true;
             }

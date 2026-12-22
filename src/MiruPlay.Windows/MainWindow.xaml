@@ -761,6 +761,32 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="240" />
                         </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="{services:Loc playback.spatialAudio}" FontWeight="SemiBold" />
+                            <TextBlock Text="{services:Loc playback.spatialAudioHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SpatialConflictText" Text="{services:Loc playback.spatialConflictHint}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <CheckBox x:Name="AudioSpatialEnabledCheckBox" Click="AudioSpatialEnabled_Click" Content="{services:Loc playback.spatialEnable}" AutomationProperties.Name="{services:Loc playback.spatialEnable}" />
+                            <ComboBox x:Name="AudioSpatialLayoutBox" Margin="0,8,0,0" SelectionChanged="AudioSpatialLayout_SelectionChanged" AutomationProperties.Name="{services:Loc playback.spatialLayout}">
+                                <ComboBoxItem Tag="5.1"><TextBlock Text="5.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="7.1"><TextBlock Text="7.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="5.1.2"><TextBlock Text="5.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="7.1.4"><TextBlock Text="7.1.4" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="9.1.6"><TextBlock Text="9.1.6" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox x:Name="AudioSpatialOutputBox" Margin="0,8,0,0" SelectionChanged="AudioSpatialOutput_SelectionChanged" AutomationProperties.Name="{services:Loc playback.spatialOutput}">
+                                <ComboBoxItem Tag="wasapi"><TextBlock Text="{services:Loc playback.spatialOutputWasapi}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="asio"><TextBlock Text="{services:Loc playback.spatialOutputAsio}" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox x:Name="AudioSpatialAsioDeviceBox" Margin="0,8,0,0" SelectionChanged="AudioSpatialAsioDevice_SelectionChanged" AutomationProperties.Name="{services:Loc playback.spatialAsioDevice}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{services:Loc wpf.main.subLang}" FontWeight="SemiBold" />
                             <TextBlock Text="{services:Loc wpf.main.subHint}" Style="{StaticResource SecondaryText}" Margin="0,4,18,0" />

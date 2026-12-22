@@ -89,10 +89,13 @@ verifies its hard-coded SHA-256 value before extraction. The same pattern applie
   `release-manifest.json`. It also asserts `runtime\enhance` is absent from both the portable build
   and the installed copy.
 
-The libmpv runtime is the AES67-enabled custom build archived under
-`native/runtime-dist/`. `Get-LibMpvRuntime.ps1` verifies the archive and copies
-all 140 DLLs; `Publish-Release.ps1` verifies the `libmpv-2.dll` and
-`aes67_tx_ffi.dll` hashes and the DLL count again in the publish output. Use
+The libmpv runtime is the spatial-audio + AES67 custom build archived under
+`native/runtime-dist/` (`miruplay-libmpv-spatial-0.42.0-miruplay.6.zip`: mpv
+`orender-v0.8.0` with `ad_orender`, `ao_asio`, `ao_aes67`, `orender.dll` and
+the three harletty decoder bridges). `Get-LibMpvRuntime.ps1` verifies the
+archive and copies all 144 DLLs; `Publish-Release.ps1` verifies the
+`libmpv-2.dll` and `aes67_tx_ffi.dll` hashes and the DLL count again in the
+publish output. Use
 `-SkipLibMpvDownload` to require an already populated `runtime/libmpv`, or
 `-SkipInstaller` for a portable-only developer build.
 

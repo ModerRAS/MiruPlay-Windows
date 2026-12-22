@@ -4,14 +4,20 @@ MiruPlay Windows is distributed under GPL-3.0-or-later. The release package also
 
 ## mpv/libmpv Windows build
 
-- Project: mpv, pinned upstream source https://github.com/mpv-player/mpv/tree/bcde6b93cca4d128d84e1a60d1a6db2cd81c889e
-- License information: https://github.com/mpv-player/mpv/blob/master/Copyright
-- MiruPlay modification: `native/mpv/ao_aes67.c` and `native/mpv/aes67-registration.patch`, built with `-Dgpl=true -Dlibmpv=true` and identified as `mpv v0.42.0-aes67-miruplay.2`.
-- Build environment: MSYS2 UCRT64 GCC 16.2.0, Ninja/Meson, and dynamically linked MSYS2 UCRT64 libraries (FFmpeg 9.1, libplacebo, libass, Vulkan/shaderc and their runtime dependencies).
-- Payload: `native/runtime-dist/miruplay-libmpv-aes67-0.42.0-miruplay.2.zip` (140 DLLs; the list and digests are recorded in `native/runtime-dist/runtime-manifest.json`).
-- Packaged files: `runtime/libmpv/libmpv-2.dll` SHA-256 `f7a557b72dc92c4fac85ecd03ff446f2b6e8fd7bbf4950b7caebbcdf8f1fb2fe`; `runtime/libmpv/aes67_tx_ffi.dll` SHA-256 `d16a25a2226a3200dc9b8509ce5b606d5979b998405be6c5ec3e3e203ae8ee99`.
+- Project: mpv v0.42.0 with the spatial decoder of [mpv-omniphony](https://github.com/mgth/mpv-omniphony) (fork source `mgth/mpv` tag `orender-v0.8.0`), plus MiruPlay's `native/mpv/ao_aes67.c` and `native/mpv/aes67-registration.patch`.
+- License information: https://github.com/mpv-player/mpv/blob/master/Copyright and the fork's `README.md` / `THIRD-PARTY-NOTICES.md`. The fork is GPL-2.0-or-later; `ao_asio.c` is GPLv3 (Steinberg ASIO SDK headers used under its GPLv3 option), and `ad_orender.c` is GPLv3. The combined build is GPL-3.0-or-later, matching MiruPlay.
+- Build: MSYS2 UCRT64 GCC 16.2.0, Ninja/Meson, `-Dgpl=true -Dlibmpv=true -Dorender=enabled -Dasio=enabled -Dasio-sdk=...`, FFmpeg 9.1 (with `dovi_split`), libplacebo 387 (`PL_API_VER >= 370`, Dolby Vision Profile 7 FEL), libass, Vulkan/shaderc and the runtime's other MSYS2 UCRT64 libraries.
+- Payload: `native/runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.6.zip` (144 DLLs: libmpv, aes67_tx_ffi, orender.dll, three harletty bridge DLLs and 138 dependency DLLs; list and digests in `native/runtime-dist/runtime-manifest.json`). Archive SHA-256 `bc56341434b6b6d913857648cc0a9f653038b45b20126f9707e40288d290ae6e`.
+- Packaged files: `runtime/libmpv/libmpv-2.dll` SHA-256 `2a812bd7e209901b0abe4ce3ac0a856fa450e8d6683eb1f99b4e66fb67f0cc14`; `runtime/libmpv/aes67_tx_ffi.dll` SHA-256 `f549768e90441ff70491f84e3718974d1846c89038e42b4222b0bb53fa5031ee`.
 
 The runtime DLLs remain the property of their respective upstream projects and are redistributed under their own licenses. Their MSYS2 package names/versions are recorded alongside the payload manifest; the mpv copyright and GPL/LGPL texts plus FFmpeg's license summary and GPL/LGPL texts remain under `licenses/`.
+
+## Omniphony spatial audio engine and harletty-bridge (ad_orender runtime)
+
+- Engine: [Omniphony](https://github.com/mgth/Omniphony) v0.8.0 (`orender.dll`, `omniphony-tracker.exe`, VBAP renderer, decoder bridge API), GPL-3.0-or-later. License text: `licenses/Omniphony-GPL-3.0.txt`.
+- Decoder bridge: [harletty-bridge](https://github.com/harletty/harletty-bridge) v0.10.0 — `harletty_dolby_bridge.dll` (Dolby TrueHD / E-AC-3 JOC / AC-3, including the Apache-2.0 `truehd` decoder), `harletty_dts_bridge.dll` (DTS / DTS-HD / DTS:X / Auro-3D; the DCA code is LGPL-2.1-or-later), `harletty_iamf_bridge.dll` (IAMF/Eclipsa; `iamf-rs`). The bridges are GPL-3.0-or-later. License and notice texts: `licenses/harletty/`.
+- Speaker layout presets and the generated `runtime/spatial/configs/*.yaml` files come from Omniphony v0.8.0 `layouts/` (same GPL-3.0-or-later).
+- Decoder code is an independent implementation (Dolby/DTS official certification is not claimed). It renders to N-channel float PCM; it does not pass through Atmos/DTS:X bitstreams to an AVR.
 
 ## aes67-tx (native AES67 output bridge)
 

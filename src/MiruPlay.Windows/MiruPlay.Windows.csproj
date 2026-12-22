@@ -33,6 +33,19 @@
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Speaker layouts read by the ad_orender decoder (Omniphony v0.8.0, GPL-3.0-or-later). -->
+    <Content Include="..\..\runtime\spatial\layouts\*.yaml"
+             Link="runtime\spatial\layouts\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <!-- Per-layout engine configs with render.current_layout embedded (ad-orender-config). -->
+    <Content Include="..\..\runtime\spatial\configs\*.yaml"
+             Link="runtime\spatial\configs\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup Condition="Exists('..\..\runtime\sdl3\SDL3.dll')">
     <Content Include="..\..\runtime\sdl3\SDL3.dll"
              Link="runtime\sdl3\SDL3.dll"

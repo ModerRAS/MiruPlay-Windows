@@ -11,7 +11,7 @@ use std::{
     time::Duration,
 };
 
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 3;
 pub const OK: i32 = 0;
 pub const ERR_ARGUMENT: i32 = -1;
 pub const ERR_CONFIG: i32 = -2;
@@ -54,6 +54,9 @@ pub struct Aes67TxConfig {
     pub lock_timeout_ms: u32,
     pub ptp_domain: u32,
     pub payload_type: u32,
+    pub channel_count: u32,
+    pub channel_labels: *const *const c_char,
+    pub channel_label_count: u32,
 }
 
 #[repr(C)]
@@ -103,6 +106,56 @@ fn layout(value: u32) -> Option<Layout> {
         }),
         _ => None,
     }
+}
+
+/// Resolves the channel list for ABI 3. `channel_count == 0` keeps the legacy
+/// preset selection through `layout`. A nonzero count is authoritative: it may
+/// reuse a standard preset when no explicit labels are given, otherwise it
+/// carries its own SDP labels (the renderer's speaker layout, up to 64).
+fn resolve_layout(raw: &Aes67TxConfig) -> Result<Layout, String> {
+    let count = raw.channel_count;
+    if count == 0 {
+        return layout(raw.layout).ok_or_else(|| format!("unsupported channel layout {}", raw.layout));
+    }
+    if !(1..=64).contains(&count) {
+        return Err(format!("channel_count must be in 1..=64, got {count}"));
+    }
+    if raw.channel_label_count == 0 {
+        if let Some(preset) = layout(count) {
+            return Ok(preset);
+        }
+        return Ok(Layout {
+            inputs: count as usize,
+            map: None,
+            labels: (1..=count).map(|index| format!("CH{index}")).collect(),
+        });
+    }
+    if raw.channel_label_count != count {
+        return Err(format!(
+            "channel_label_count {} does not match channel_count {count}",
+            raw.channel_label_count
+        ));
+    }
+    if raw.channel_labels.is_null() {
+        return Err("channel_labels is NULL".to_owned());
+    }
+    let pointers = unsafe { std::slice::from_raw_parts(raw.channel_labels, count as usize) };
+    let mut labels = Vec::with_capacity(count as usize);
+    for pointer in pointers {
+        if pointer.is_null() {
+            return Err("channel_labels contains NULL".to_owned());
+        }
+        let bytes = unsafe { CStr::from_ptr(*pointer) }.to_bytes();
+        if bytes.is_empty() || bytes.len() > 47 {
+            return Err("channel label must be 1..=47 bytes".to_owned());
+        }
+        let label = std::str::from_utf8(bytes).map_err(|_| "channel label is not UTF-8".to_owned())?;
+        if label.chars().any(|c| c == ',' || c.is_control()) {
+            return Err("channel label must not contain commas or control characters".to_owned());
+        }
+        labels.push(label.to_owned());
+    }
+    Ok(Layout { inputs: count as usize, map: None, labels })
 }
 
 fn error_code(error: &Error) -> i32 {
@@ -158,7 +211,7 @@ fn build_config(raw: &Aes67TxConfig) -> Result<Config, String> {
     if raw.struct_size as usize != std::mem::size_of::<Aes67TxConfig>() {
         return Err(format!("unexpected config size {}", raw.struct_size));
     }
-    let layout = layout(raw.layout).ok_or_else(|| format!("unsupported channel layout {}", raw.layout))?;
+    let layout = resolve_layout(raw)?;
     let name = if raw.name.is_null() {
         "MiruPlay".to_owned()
     } else {
@@ -483,12 +536,15 @@ mod tests {
             lock_timeout_ms: 8000,
             ptp_domain: 0,
             payload_type: 97,
+            channel_count: 0,
+            channel_labels: std::ptr::null(),
+            channel_label_count: 0,
         }
     }
 
     #[test]
     fn abi_version_is_stable() {
-        assert_eq!(aes67_tx_abi_version(), 2);
+        assert_eq!(aes67_tx_abi_version(), 3);
     }
 
     #[test]
@@ -597,6 +653,68 @@ mod tests {
         let interface = CString::new("0.0.0.0").unwrap();
         let destination = CString::new("239.69.0.1").unwrap();
         assert!(build_config(&raw(name.as_ptr(), interface.as_ptr(), destination.as_ptr())).is_err());
+    }
+
+    #[test]
+    fn arbitrary_channel_counts_up_to_64_use_generated_labels() {
+        let name = CString::new("test").unwrap();
+        let interface = CString::new("192.168.10.20").unwrap();
+        let destination = CString::new("239.69.0.1").unwrap();
+        let base = raw(name.as_ptr(), interface.as_ptr(), destination.as_ptr());
+        let mut input = Aes67TxConfig { ..base };
+        input.channel_count = 16;
+        let config = build_config(&input).unwrap();
+        assert_eq!(config.channels, 16);
+        assert_eq!(config.inputs, Some(16));
+        assert_eq!(config.channel_map, None);
+        assert_eq!(config.labels.as_ref().unwrap().len(), 16);
+        assert_eq!(config.labels.as_ref().unwrap()[0], "CH1");
+        assert_eq!(config.labels.as_ref().unwrap()[15], "CH16");
+        assert!(config.validate().is_ok());
+
+        input.channel_count = 64;
+        let wide = build_config(&input).unwrap();
+        assert_eq!(wide.channels, 64);
+        assert!(wide.validate().is_ok(), "64ch L24 at 1 ms fits the eight-flow ceiling");
+
+        input.channel_count = 65;
+        assert!(build_config(&input).is_err());
+        input.channel_count = 0;
+        assert!(build_config(&input).is_ok(), "zero keeps the legacy layout selector");
+    }
+
+    #[test]
+    fn explicit_channel_labels_are_validated() {
+        let name = CString::new("test").unwrap();
+        let interface = CString::new("192.168.10.20").unwrap();
+        let destination = CString::new("239.69.0.1").unwrap();
+        let base = raw(name.as_ptr(), interface.as_ptr(), destination.as_ptr());
+        let owned: Vec<CString> = (1..=16).map(|i| CString::new(format!("S{i}")).unwrap()).collect();
+        let pointers: Vec<*const c_char> = owned.iter().map(|label| label.as_ptr()).collect();
+        let mut input = Aes67TxConfig { ..base };
+        input.channel_count = 16;
+        input.channel_labels = pointers.as_ptr();
+        input.channel_label_count = 16;
+        let config = build_config(&input).unwrap();
+        assert_eq!(config.labels.as_ref().unwrap()[15], "S16");
+        assert!(config.validate().is_ok());
+
+        input.channel_label_count = 15;
+        assert!(build_config(&input).is_err());
+        input.channel_label_count = 16;
+        input.channel_labels = std::ptr::null();
+        assert!(build_config(&input).is_err());
+
+        let comma = CString::new("L,R").unwrap();
+        let bad_pointers = vec![comma.as_ptr(); 16];
+        input.channel_labels = bad_pointers.as_ptr();
+        assert!(build_config(&input).is_err());
+
+        let mut wide = Aes67TxConfig { ..base };
+        wide.channel_count = 17;
+        wide.packet_time_us = 4_000;
+        let wide = build_config(&wide).unwrap();
+        assert!(wide.validate().is_err(), "17ch L24 at 4 ms needs nine flows");
     }
 
     #[test]
