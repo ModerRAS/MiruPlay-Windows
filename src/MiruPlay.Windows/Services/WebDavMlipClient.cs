@@ -106,7 +106,7 @@ public sealed class WebDavMlipClient : IDisposable
         return new RemoteMlipSnapshot(
             catalog.SchemaVersion,
             catalog.Series.Count,
-            catalog.Series.Sum(series => series.Episodes.Count),
+            catalog.Series.Sum(series => series.EpisodeCount),
             cachePath);
     }
 

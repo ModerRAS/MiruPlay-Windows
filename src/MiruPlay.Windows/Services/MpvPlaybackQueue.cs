@@ -17,20 +17,17 @@ public sealed class MpvPlaybackQueue
     private int _index;
     private LibraryEpisode? _selectedVersion;
 
-    public MpvPlaybackQueue(IReadOnlyList<LibraryEpisode> episodes, string currentProgressKey)
+    public MpvPlaybackQueue(IReadOnlyList<LibraryEpisode> episodes, string currentEpisodeIdentity)
     {
         _entries = NextEpisodeResolver.BuildVersionQueue(episodes);
-        _index = _entries
-            .Select((entry, index) => (entry, index))
-            .FirstOrDefault(item => item.entry.Versions.Any(version => version.ProgressKey == currentProgressKey))
-            .index;
-        if (_entries.Count == 0 || !_entries[_index].Versions.Any(version => version.ProgressKey == currentProgressKey))
+        _index = FindIndex(currentEpisodeIdentity);
+        if (_index < 0)
         {
             _index = -1;
         }
         else
         {
-            _selectedVersion = _entries[_index].Versions.First(version => version.ProgressKey == currentProgressKey);
+            _selectedVersion = ResolveVersion(_entries[_index], currentEpisodeIdentity);
         }
     }
 
@@ -63,17 +60,28 @@ public sealed class MpvPlaybackQueue
         return _selectedVersion;
     }
 
-    public void ResetTo(string progressKey)
+    public void ResetTo(string episodeIdentity)
     {
-        var index = _entries
-            .Select((entry, index) => (entry, index))
-            .FirstOrDefault(item => item.entry.Versions.Any(version => version.ProgressKey == progressKey))
-            .index;
-        _index = index >= 0 && index < _entries.Count && _entries[index].Versions.Any(version => version.ProgressKey == progressKey)
-            ? index
-            : -1;
-        _selectedVersion = null;
+        _index = FindIndex(episodeIdentity);
+        _selectedVersion = _index >= 0 ? ResolveVersion(_entries[_index], episodeIdentity) : null;
     }
+
+    // MLIP stores one progress key per logical episode, so all versions of an episode can share it.
+    // Callers that know the concrete file pass MediaPath; legacy callers may still pass ProgressKey.
+    private int FindIndex(string identity)
+    {
+        for (var index = 0; index < _entries.Count; index++)
+            if (_entries[index].Versions.Any(version => Matches(version, identity))) return index;
+        return -1;
+    }
+
+    private static LibraryEpisode? ResolveVersion(MpvPlaybackQueueEntry entry, string identity) =>
+        entry.Versions.FirstOrDefault(version => string.Equals(version.MediaPath, identity, StringComparison.Ordinal))
+        ?? entry.Versions.FirstOrDefault(version => string.Equals(version.ProgressKey, identity, StringComparison.Ordinal));
+
+    private static bool Matches(LibraryEpisode version, string identity) =>
+        string.Equals(version.MediaPath, identity, StringComparison.Ordinal) ||
+        string.Equals(version.ProgressKey, identity, StringComparison.Ordinal);
 
     private static LibraryEpisode? NearestVersion(MpvPlaybackQueueEntry entry, string mediaPath) =>
         entry.Versions

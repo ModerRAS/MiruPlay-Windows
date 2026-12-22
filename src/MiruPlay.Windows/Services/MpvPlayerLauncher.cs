@@ -80,7 +80,8 @@ public static class MpvPlayerLauncher
                         startPositionMs,
                         endPositionMs,
                         forceStartPosition,
-                        httpProxy).ConfigureAwait(false);
+                        httpProxy,
+                        versionKey: episode.MediaPath).ConfigureAwait(false);
                     playbackProxy = null;
                     return new MpvPlaybackLaunchResult(
                         embeddedSession,

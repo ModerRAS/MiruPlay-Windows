@@ -30,7 +30,7 @@ public static class TvEpisodeVersions
     {
         var preferred = Representative(group);
         for (var index = 0; index < group.Versions.Count; index++)
-            if (group.Versions[index].ProgressKey == preferred.ProgressKey) return index;
+            if (string.Equals(group.Versions[index].MediaPath, preferred.MediaPath, StringComparison.Ordinal)) return index;
         return 0;
     }
 

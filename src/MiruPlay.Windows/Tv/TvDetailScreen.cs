@@ -245,7 +245,7 @@ public sealed class TvDetailScreen : TvScreenBase
         header.Children.Add(title);
         var count = new TextBlock
         {
-            Text = AppStrings.Get("tv.detail.episodeCount", _series.Episodes.Count),
+            Text = AppStrings.Get("tv.detail.episodeCount", _series.EpisodeCount),
             FontSize = 16,
             Foreground = (Brush)FindResource("TvTextMutedBrush"),
             VerticalAlignment = VerticalAlignment.Center,

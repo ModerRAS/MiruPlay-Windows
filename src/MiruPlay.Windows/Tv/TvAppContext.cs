@@ -145,27 +145,31 @@ public sealed class TvAppContext : IAsyncDisposable
     /// <summary>Progress for a series card: the furthest along in-progress episode, else completed count.</summary>
     public static (double Percent, string Label, bool Completed) SeriesProgress(LibrarySeries series)
     {
-        var inProgress = series.Episodes.Where(episode => episode.IsInProgress)
+        var inProgress = series.Seasons.SelectMany(season => season.Groups)
+            .Select(TvEpisodeVersions.Representative)
+            .Where(episode => episode.IsInProgress)
             .OrderByDescending(episode => episode.LastWatchedEpochMs)
             .FirstOrDefault();
         if (inProgress is not null)
             return (inProgress.ProgressPercent, inProgress.DisplayNumber, false);
-        if (series.Episodes.Count == 0) return (0, string.Empty, false);
-        return (0, AppStrings.Get("tv.card.watched", series.CompletedEpisodeCount, series.Episodes.Count),
-            series.Episodes.All(episode => episode.IsCompleted));
+        if (series.EpisodeCount == 0) return (0, string.Empty, false);
+        return (0, AppStrings.Get("tv.card.watched", series.CompletedEpisodeCount, series.EpisodeCount),
+            series.CompletedEpisodeCount == series.EpisodeCount);
     }
 
-    public static LibraryEpisode? ResumeEpisode(LibrarySeries series) =>
-        series.Episodes.Where(episode => episode.IsInProgress)
+    public static LibraryEpisode? ResumeEpisode(LibrarySeries series)
+    {
+        var groups = series.Seasons.SelectMany(season => season.Groups).ToList();
+        var inProgress = groups.Select(TvEpisodeVersions.Representative)
+            .Where(episode => episode.IsInProgress)
             .OrderByDescending(episode => episode.LastWatchedEpochMs)
             .ThenBy(episode => episode.Season)
             .ThenBy(episode => episode.Number)
-            .FirstOrDefault()
-        ?? series.Episodes.Where(episode => !episode.IsCompleted)
-            .OrderBy(episode => episode.Season)
-            .ThenBy(episode => episode.Number)
-            .FirstOrDefault()
-        ?? series.Episodes.OrderBy(episode => episode.Season).ThenBy(episode => episode.Number).FirstOrDefault();
+            .FirstOrDefault();
+        if (inProgress is not null) return inProgress;
+        var next = groups.FirstOrDefault(group => !group.Versions.Any(version => version.IsCompleted));
+        return next?.DefaultEpisode ?? groups.FirstOrDefault()?.DefaultEpisode;
+    }
 
     public static LibraryEpisode? FirstEpisode(LibrarySeries series) => series.Episodes
         .OrderBy(episode => episode.Season)
@@ -189,20 +193,7 @@ public sealed class TvAppContext : IAsyncDisposable
     private void Rebuild()
     {
         var progress = _progressStore.GetAll();
-        Catalog = Catalog.Select(item => item with
-        {
-            Episodes = item.Episodes.Select(episode =>
-            {
-                var tracked = progress.GetValueOrDefault(episode.ProgressKey);
-                return tracked is null ? episode : episode with
-                {
-                    WatchedPositionMs = tracked.PositionMs,
-                    WatchedDurationMs = tracked.DurationMs,
-                    LastWatchedEpochMs = tracked.LastWatchedEpochMs,
-                    PlayCount = tracked.PlayCount,
-                };
-            }).ToList(),
-        }).ToList();
+        Catalog = PlaybackProgressProjection.Apply(Catalog, progress, _progressStore.GetLastPlayedVersions()).ToList();
         AllSeries = LibraryOrganization.Apply(Catalog, Settings);
         Home = BuildHome(AllSeries);
     }
@@ -269,7 +260,7 @@ public static class TvPresentation
         {
             year,
             genre,
-            AppStrings.Get("tv.card.episodes", series.Episodes.Count),
+            AppStrings.Get("tv.card.episodes", series.EpisodeCount),
             series.CompletionText is { Length: > 0 } completion ? completion : null,
         }.Where(value => !string.IsNullOrWhiteSpace(value)));
     }

@@ -576,7 +576,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             _settingsStore.Save(_settings);
             LibraryRootValue.Text = source.Location;
             LibrarySchemaText.Text = source.Type == "RSS" ? AppStrings.Get("sources.rss") : $"MLIP v{catalog.SchemaVersion}";
-            LibrarySummaryText.Text = AppStrings.Get("wpf.status.libSummary", _allSeries.Count, _allSeries.Sum(item => item.Episodes.Count));
+            LibrarySummaryText.Text = AppStrings.Get("wpf.status.libSummary", _allSeries.Count, _allSeries.Sum(item => item.EpisodeCount));
             SearchBox.Text = string.Empty;
             ShowSeries(_allSeries);
             ApplySettingsToView();
@@ -860,7 +860,7 @@ public partial class MainWindow : Window, IAsyncDisposable
                 ? _mediaSourceRegistry.CreatePlaybackProxy(source.Id, episode)
                 : null;
             var series = _allSeries.FirstOrDefault(item => item.Episodes.Any(candidate => candidate.ProgressKey == episode.ProgressKey));
-            _activePlaybackQueue = series is null ? null : new MpvPlaybackQueue(series.Episodes, episode.ProgressKey);
+            _activePlaybackQueue = series is null ? null : new MpvPlaybackQueue(series.Episodes, episode.MediaPath);
             if (!episode.ProgressKey.StartsWith("music:", StringComparison.Ordinal)) _activeMusicQueue = null;
             _activePlaybackSeries = series;
             _activePlaybackEpisode = episode;
@@ -976,7 +976,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             var series = _allSeries.FirstOrDefault(item => item.Episodes.Any(episode => episode.ProgressKey == playedEpisode.ProgressKey));
             if (series is not null)
             {
-                var queue = new MpvPlaybackQueue(series.Episodes, playedEpisode.ProgressKey);
+                var queue = new MpvPlaybackQueue(series.Episodes, playedEpisode.MediaPath);
                 if (_settings.EpisodeVersionSelectionPolicy == "manual" && queue.NextEntry is { Versions.Count: > 1 } entry)
                 {
                     var dialog = new EpisodeVersionSelectionWindow(entry.Versions) { Owner = this };
@@ -1047,20 +1047,7 @@ public partial class MainWindow : Window, IAsyncDisposable
     private List<LibrarySeries> ApplyProgress(IReadOnlyList<LibrarySeries> series)
     {
         var progressByEpisode = _progressStore.GetAll();
-        return series.Select(item => item with
-        {
-            Episodes = item.Episodes.Select(episode =>
-            {
-                var progress = progressByEpisode.GetValueOrDefault(episode.ProgressKey);
-                return progress is null ? episode : episode with
-                {
-                    WatchedPositionMs = progress.PositionMs,
-                    WatchedDurationMs = progress.DurationMs,
-                    LastWatchedEpochMs = progress.LastWatchedEpochMs,
-                    PlayCount = progress.PlayCount,
-                };
-            }).ToList(),
-        }).ToList();
+        return PlaybackProgressProjection.Apply(series, progressByEpisode, _progressStore.GetLastPlayedVersions()).ToList();
     }
 
     private void UpdateBrowseSections()
@@ -1074,7 +1061,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         RecentSection.Visibility = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         var featured = _filteredSeries
-            .OrderByDescending(series => series.Episodes.Count)
+            .OrderByDescending(series => series.EpisodeCount)
             .ThenByDescending(series => series.Year ?? 0)
             .ThenBy(series => series.Title, StringComparer.CurrentCultureIgnoreCase)
             .Take(6)
@@ -2568,13 +2555,13 @@ public partial class MainWindow : Window, IAsyncDisposable
         NewSeasonPageView.SetSeries(_allSeries);
         UpdateContinueWatching();
         ApplySearchFilter();
-        LibrarySummaryText.Text = AppStrings.Get("wpf.status.libSummary", _allSeries.Count, _allSeries.Sum(item => item.Episodes.Count));
+        LibrarySummaryText.Text = AppStrings.Get("wpf.status.libSummary", _allSeries.Count, _allSeries.Sum(item => item.EpisodeCount));
         if (SeriesDetailPageView.CurrentSeries is { } detail &&
             _allSeries.FirstOrDefault(item => item.ApiId == detail.ApiId || item.AlternateApiIds.Contains(detail.ApiId, StringComparer.Ordinal)) is { } refreshed)
             PresentSeriesDetails(refreshed);
         if (_activePlaybackEpisode is not { } episode) return;
         _activePlaybackSeries = _allSeries.FirstOrDefault(item => item.Episodes.Any(candidate => candidate.ProgressKey == episode.ProgressKey));
-        _activePlaybackQueue = _activePlaybackSeries is null ? null : new MpvPlaybackQueue(_activePlaybackSeries.Episodes, episode.ProgressKey);
+        _activePlaybackQueue = _activePlaybackSeries is null ? null : new MpvPlaybackQueue(_activePlaybackSeries.Episodes, episode.MediaPath);
         PlaybackPageView.Prepare(_activePlaybackSeries, _activePlaybackQueue, episode);
         PlaybackPageView.SetFullscreen(_isFullscreen);
         if (_activeSession is not null) PlaybackPageView.UpdateSession(_activeSession);

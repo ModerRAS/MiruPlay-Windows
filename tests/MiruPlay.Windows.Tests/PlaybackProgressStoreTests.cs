@@ -5,12 +5,14 @@ namespace MiruPlay.Windows.Tests;
 public sealed class PlaybackProgressStoreTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"miruplay-progress-{Guid.NewGuid():N}");
+    private readonly string _databasePath;
     private readonly PlaybackProgressStore _store;
 
     public PlaybackProgressStoreTests()
     {
         Directory.CreateDirectory(_directory);
-        _store = new PlaybackProgressStore(Path.Combine(_directory, "state.db"));
+        _databasePath = Path.Combine(_directory, "state.db");
+        _store = new PlaybackProgressStore(_databasePath);
     }
 
     [Fact]
@@ -38,6 +40,18 @@ public sealed class PlaybackProgressStoreTests : IDisposable
         Assert.Equal(100_000, progress.DurationMs);
         Assert.Equal(1, progress.PlayCount);
         Assert.True(progress.IsCompleted);
+    }
+
+    [Fact]
+    public void PlayedVersionPersistsAndLatestChoiceWins()
+    {
+        _store.RecordPlayedVersion("episode-1", @"C:\Library\A\01.mkv");
+        _store.RecordPlayedVersion("episode-1", @"C:\Library\B\01.mkv");
+
+        var reopened = new PlaybackProgressStore(_databasePath);
+        var versions = reopened.GetLastPlayedVersions();
+
+        Assert.Equal(@"C:\Library\B\01.mkv", versions["episode-1"]);
     }
 
     [Fact]

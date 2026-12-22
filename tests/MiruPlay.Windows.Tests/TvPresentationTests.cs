@@ -1,4 +1,5 @@
 using MiruPlay.Windows.Models;
+using MiruPlay.Windows.Services;
 using MiruPlay.Windows.Tv;
 
 namespace MiruPlay.Windows.Tests;
@@ -95,6 +96,68 @@ public sealed class TvPresentationTests
         var titledLine = TvPresentation.EpisodeLine(fromTitle);
         Assert.Equal("第 1 集  ·  第 01 集 标题", titledLine);
         Assert.DoesNotContain("%E7", titledLine, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SeriesProgressAndCompletionUseLogicalEpisodesNotFileVersions()
+    {
+        var series = Series(
+            Episode(1, 1, 1, 1_440_000, 1_440_000, 1),
+            Episode(2, 1, 1, 1_440_000, 1_440_000, 1),
+            Episode(3, 1, 2, 0, 1_440_000));
+
+        Assert.Equal(2, series.EpisodeCount);
+        Assert.Equal(1, series.CompletedEpisodeCount);
+        var (_, label, completed) = TvAppContext.SeriesProgress(series);
+        Assert.Equal(AppStrings.Get("tv.card.watched", 1, 2), label);
+        Assert.False(completed);
+        Assert.Contains("2 集", TvPresentation.MetadataLine(series));
+        Assert.DoesNotContain("3 集", TvPresentation.MetadataLine(series));
+    }
+
+    [Fact]
+    public void ProjectedProgressAndResumeUseTheVersionActuallyWatched()
+    {
+        const string episodeKey = "episode-1";
+        var versionA = Episode(1, 1, 1, 0, 1_440_000) with
+        {
+            ProgressKey = episodeKey,
+            MediaPath = @"C:\Library\A\01.mkv",
+        };
+        var versionB = Episode(2, 1, 1, 0, 1_440_000) with
+        {
+            ProgressKey = episodeKey,
+            MediaPath = @"C:\Library\B\01.mkv",
+        };
+        var next = Episode(3, 1, 2, 0, 1_440_000) with
+        {
+            ProgressKey = "episode-2",
+            MediaPath = @"C:\Library\A\02.mkv",
+        };
+        var series = Series(versionA, versionB, next);
+        var progress = new Dictionary<string, PlaybackProgress>
+        {
+            [episodeKey] = new(episodeKey, 600_000, 1_440_000, 1_000, 1),
+        };
+        var playedVersions = new Dictionary<string, string>
+        {
+            [episodeKey] = versionB.MediaPath,
+        };
+
+        var projected = PlaybackProgressProjection.Apply([series], progress, playedVersions);
+        var resolved = Assert.Single(projected);
+        var resolvedA = resolved.Episodes.Single(item => item.Id == 1);
+        var resolvedB = resolved.Episodes.Single(item => item.Id == 2);
+
+        Assert.False(resolvedA.IsInProgress);
+        Assert.Equal(0, resolvedA.WatchedPositionMs);
+        Assert.True(resolvedB.IsInProgress);
+        Assert.Equal(600_000, resolvedB.WatchedPositionMs);
+        Assert.Equal(2, TvAppContext.ResumeEpisode(resolved)?.Id);
+        var (percent, label, completed) = TvAppContext.SeriesProgress(resolved);
+        Assert.InRange(percent, 41, 42);
+        Assert.Equal("第 1 集", label);
+        Assert.False(completed);
     }
 
     [Fact]

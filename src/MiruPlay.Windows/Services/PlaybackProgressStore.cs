@@ -19,6 +19,7 @@ internal interface IPlaybackProgressStore
 {
     PlaybackProgress? Get(string episodeKey);
     void Save(string episodeKey, long positionMs, long durationMs, bool completed = false);
+    void RecordPlayedVersion(string episodeKey, string versionKey);
 }
 
 public sealed class PlaybackProgressStore : IPlaybackProgressStore
@@ -101,6 +102,39 @@ public sealed class PlaybackProgressStore : IPlaybackProgressStore
         command.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// Remembers which physical version of a logical episode was actually played,
+    /// so Continue and Resume reopen that version instead of the first path.
+    /// </summary>
+    public void RecordPlayedVersion(string episodeKey, string versionKey)
+    {
+        if (string.IsNullOrEmpty(episodeKey) || string.IsNullOrEmpty(versionKey)) return;
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO playback_version(episode_key, version_key, last_played_ms)
+            VALUES ($episode, $version, $played)
+            ON CONFLICT(episode_key) DO UPDATE SET
+                version_key = excluded.version_key,
+                last_played_ms = excluded.last_played_ms;
+            """;
+        command.Parameters.AddWithValue("$episode", episodeKey);
+        command.Parameters.AddWithValue("$version", versionKey);
+        command.Parameters.AddWithValue("$played", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        command.ExecuteNonQuery();
+    }
+
+    public IReadOnlyDictionary<string, string> GetLastPlayedVersions()
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT episode_key, version_key FROM playback_version ORDER BY last_played_ms DESC";
+        using var reader = command.ExecuteReader();
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        while (reader.Read()) result[reader.GetString(0)] = reader.GetString(1);
+        return result;
+    }
+
     public static string BuildMlipEpisodeKey(string libraryRoot, string episodeUuid)
     {
         var normalizedRoot = libraryRoot.StartsWith("\\\\", StringComparison.Ordinal)
@@ -136,7 +170,12 @@ public sealed class PlaybackProgressStore : IPlaybackProgressStore
                 last_watched_ms INTEGER NOT NULL,
                 play_count INTEGER NOT NULL DEFAULT 0
             );
-            PRAGMA user_version = 1;
+            CREATE TABLE IF NOT EXISTS playback_version(
+                episode_key TEXT PRIMARY KEY,
+                version_key TEXT NOT NULL,
+                last_played_ms INTEGER NOT NULL
+            );
+            PRAGMA user_version = 2;
             """;
         command.ExecuteNonQuery();
     }

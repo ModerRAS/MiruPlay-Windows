@@ -1589,7 +1589,7 @@ public sealed class WebControlServer : IAsyncDisposable
         genres = series.Genres,
         studio = (string?)null,
         director = (string?)null,
-        episodeCount = series.Episodes.Count,
+        episodeCount = series.EpisodeCount,
         airDate = series.AirDate ?? series.Year?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         rating = 0,
         bangumiId = series.ExternalId("Bangumi")?.NumericValue,

@@ -119,8 +119,11 @@ public sealed record LibrarySeries(
     public bool HasMultipleVersions => Seasons.Any(season => season.Groups.Any(group => group.HasVersions));
     public bool HasExtras => Extras.Count > 0;
     public long LastWatchedEpochMs => Episodes.Count == 0 ? 0 : Episodes.Max(episode => episode.LastWatchedEpochMs);
-    public int CompletedEpisodeCount => Episodes.Count(episode => episode.IsCompleted);
-    public string CompletionText => Episodes.Count == 0 ? string.Empty : AppStrings.Get("lib.watchedCount", CompletedEpisodeCount, Episodes.Count);
+    /// <summary>Logical episode count: multiple files/versions of one episode count once.</summary>
+    public int EpisodeCount => Seasons.Sum(season => season.Groups.Count);
+    public int CompletedEpisodeCount => Seasons.SelectMany(season => season.Groups)
+        .Count(group => group.Versions.Any(episode => episode.IsCompleted));
+    public string CompletionText => EpisodeCount == 0 ? string.Empty : AppStrings.Get("lib.watchedCount", CompletedEpisodeCount, EpisodeCount);
     public Uri? PosterUri => PosterPath switch
     {
         null => null,
@@ -133,7 +136,7 @@ public sealed record LibrarySeries(
     {
         AirDate ?? Year?.ToString(System.Globalization.CultureInfo.InvariantCulture),
         Genres.Count > 0 ? Genres[0] : null,
-        AppStrings.Get("lib.episodeCount", Episodes.Count),
+        AppStrings.Get("lib.episodeCount", EpisodeCount),
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
 

@@ -91,7 +91,7 @@ public sealed class TvPlayerScreen : TvScreenBase, IDisposable
     {
         _series = series;
         _episode = episode;
-        _queue = new MpvPlaybackQueue(series.Episodes, episode.ProgressKey);
+        _queue = new MpvPlaybackQueue(series.Episodes, episode.MediaPath);
         await StartEpisodeAsync(episode, resume).ConfigureAwait(true);
     }
 
