@@ -460,6 +460,24 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         {
             try
             {
+                // A naturally ended file stays loaded because keep-open is on.
+                // Destroying libmpv in that state after spatial video playback was
+                // observed to crash the process on EOF.  Unload the kept-open file
+                // the same way an explicit stop does, then give the native output
+                // thread time to drain before terminating the client.
+                if (Completion.IsCompletedSuccessfully && Volatile.Read(ref _naturalEnd) != 0)
+                {
+                    _client.Command(["stop"]);
+                    await Task.Delay(200).ConfigureAwait(false);
+                }
+            }
+            catch (Exception error)
+            {
+                RecordError(error);
+            }
+
+            try
+            {
                 _client.Dispose();
             }
             catch (Exception error)

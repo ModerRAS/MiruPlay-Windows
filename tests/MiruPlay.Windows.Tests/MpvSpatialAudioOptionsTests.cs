@@ -56,6 +56,7 @@ public sealed class MpvSpatialAudioOptionsTests : IDisposable
         Assert.True(MpvSpatialAudioOptions.UsesAsio(asio));
         Assert.Contains("--ao=asio", arguments);
         Assert.Contains("--asio-device=ASIO4ALL v2", arguments);
+        Assert.DoesNotContain(arguments, argument => argument.StartsWith("--ao-asio-device=", StringComparison.Ordinal));
 
         var aes67 = asio with { AudioAes67Enabled = true, AudioAes67Interface = "192.168.1.20" };
         Assert.False(MpvSpatialAudioOptions.UsesAsio(aes67));
