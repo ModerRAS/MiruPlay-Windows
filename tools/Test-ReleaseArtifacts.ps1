@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)]
     [string]$ReleaseDirectory,
-    [switch]$SkipInstaller
+    [switch]$SkipInstaller,
+    [switch]$SkipLaunch
 )
 
 $ErrorActionPreference = 'Stop'
@@ -133,11 +134,55 @@ try {
         if ($shaderHash -ne $shader.sha256) { throw "Anime4K shader digest does not match the manifest: $($shader.name)" }
     }
 
+    if (-not $manifest.neteaseBridge) { throw 'release-manifest.json is missing the NetEase bridge metadata section.' }
+    $bridge = $manifest.neteaseBridge
+    if ($bridge.version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected NetEase bridge plugin version: $($bridge.version)" }
+    if ($bridge.plugin -ne 'integrations/netease-bridge/MiruPlayBridge.plugin') { throw "Unexpected NetEase bridge plugin path: $($bridge.plugin)" }
+    if ($bridge.sha256.Length -ne 64 -or $bridge.sha256 -match '[^0-9a-f]') { throw 'NetEase bridge plugin digest is not a lowercase SHA-256.' }
+    $bridgePath = Join-Path $portableDirectory 'integrations\netease-bridge\MiruPlayBridge.plugin'
+    if (-not (Test-Path $bridgePath)) { throw 'Portable package is missing the bundled NetEase bridge plugin payload.' }
+    if ((Get-FileHash $bridgePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $bridge.sha256) {
+        throw 'Bundled NetEase bridge plugin digest does not match release-manifest.json.'
+    }
+    $bridgeManualAssetName = "MiruPlayBridge-$($bridge.version).plugin"
+    if ($bridge.manualAsset -ne $bridgeManualAssetName) { throw "Unexpected NetEase bridge manual asset name: $($bridge.manualAsset)" }
+    $bridgeManualAsset = Join-Path $release $bridgeManualAssetName
+    if (-not (Test-Path $bridgeManualAsset)) { throw "Release is missing the manual plugin asset $bridgeManualAssetName." }
+    if ((Get-FileHash $bridgeManualAsset -Algorithm SHA256).Hash.ToLowerInvariant() -ne $bridge.sha256) {
+        throw 'Manual NetEase bridge plugin asset digest does not match release-manifest.json.'
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $bridgeArchive = [System.IO.Compression.ZipFile]::OpenRead($bridgePath)
+    try {
+        $bridgeEntries = @($bridgeArchive.Entries | ForEach-Object FullName | Sort-Object)
+        if (($bridgeEntries -join ',') -ne 'main.js,manifest.json') {
+            throw "Bundled NetEase bridge plugin must contain only main.js and manifest.json; found $($bridgeEntries -join ', ')."
+        }
+        $bridgeManifestEntry = $bridgeArchive.GetEntry('manifest.json')
+        $bridgeReader = New-Object System.IO.StreamReader($bridgeManifestEntry.Open(), [System.Text.Encoding]::UTF8)
+        try { $bundledBridgeManifest = $bridgeReader.ReadToEnd() | ConvertFrom-Json } finally { $bridgeReader.Dispose() }
+        if ($bundledBridgeManifest.slug -ne 'miruplay-bridge' -or $bundledBridgeManifest.version -ne $bridge.version) {
+            throw 'Bundled NetEase bridge plugin manifest does not match release-manifest.json.'
+        }
+    } finally { $bridgeArchive.Dispose() }
+    if (-not $bridge.betterNcm -or $bridge.betterNcm.version -notmatch '^\d+\.\d+\.\d+$') {
+        throw 'release-manifest.json is missing pinned BetterNCM loader metadata.'
+    }
+    $loaderUri = [Uri]$bridge.betterNcm.downloadUrl
+    if ($loaderUri.Scheme -ne 'https' -or $loaderUri.UserInfo -or $loaderUri.Fragment) {
+        throw 'BetterNCM loader URL is not a plain HTTPS release asset URL.'
+    }
+    if ($bridge.betterNcm.sha256.Length -ne 64 -or $bridge.betterNcm.sha256 -match '[^0-9a-f]') {
+        throw 'BetterNCM loader digest is not a lowercase SHA-256.'
+    }
+
     $portableMpvFiles = @(Get-ChildItem $portableDirectory -Filter 'mpv.exe' -File -Recurse)
     if ((Test-Path (Join-Path $portableDirectory 'runtime\mpv')) -or $portableMpvFiles.Count -gt 0) {
         throw 'Portable package contains the removed external mpv runtime.'
     }
-    Test-AppLaunch (Join-Path $portableDirectory 'MiruPlay.exe')
+    if (-not $SkipLaunch) {
+        Test-AppLaunch (Join-Path $portableDirectory 'MiruPlay.exe')
+    }
 
     $installerTested = $false
     if (-not $SkipInstaller) {
@@ -161,6 +206,7 @@ try {
         -not (Test-Path (Join-Path $installDirectory 'runtime\libmpv\aes67_tx_ffi.dll'))) { throw 'Silent installation did not install the AES67 libmpv runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\sdl3\SDL3.dll'))) { throw 'Silent installation did not install the SDL3 runtime.' }
         if (-not (Test-Path (Join-Path $installDirectory 'runtime\shaders\anime4k\Anime4K_Clamp_Highlights.glsl'))) { throw 'Silent installation did not install the Anime4K shaders.' }
+        if (-not (Test-Path (Join-Path $installDirectory 'integrations\netease-bridge\MiruPlayBridge.plugin'))) { throw 'Silent installation did not install the NetEase bridge plugin payload.' }
         $installedMpvFiles = @(Get-ChildItem $installDirectory -Filter 'mpv.exe' -File -Recurse)
         if ((Test-Path (Join-Path $installDirectory 'runtime\mpv')) -or $installedMpvFiles.Count -gt 0) {
             throw 'Installed package contains the removed external mpv runtime.'
@@ -172,7 +218,9 @@ try {
         if (Test-Path (Join-Path $installDirectory 'edition.txt')) {
             throw 'Installation must not contain edition.txt.'
         }
-        Test-AppLaunch $installedExecutable
+        if (-not $SkipLaunch) {
+            Test-AppLaunch $installedExecutable
+        }
         $uninstallerPath = Join-Path $installDirectory 'unins000.exe'
         if (-not (Test-Path $uninstallerPath)) { throw 'Installer did not create an uninstaller.' }
         $uninstaller = Start-Process -FilePath $uninstallerPath -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
@@ -186,7 +234,8 @@ try {
         RuntimeIdentifier = $manifest.runtimeIdentifier
         Signing = $manifest.signing
         VerifiedHashes = $verifiedHashes
-        PortableLaunch = $true
+        PortableLaunch = -not $SkipLaunch
+        InstalledLaunch = -not $SkipLaunch -and $installerTested
         InstallerTested = $installerTested
         InstallerUninstall = $installerTested
         WindowsUpdateManifest = -not $SkipInstaller

@@ -16,6 +16,27 @@ public sealed class ReleasePackagingTests
     }
 
     [Fact]
+    public void ReleasePipelinePacksTheNetEaseBridgeFromSourceInsteadOfCommittingTheArtifact()
+    {
+        var root = FindRepositoryRoot();
+        var publish = File.ReadAllText(Path.Combine(root, "tools", "Publish-Release.ps1"));
+        var validator = File.ReadAllText(Path.Combine(root, "tools", "Test-ReleaseArtifacts.ps1"));
+        var ci = File.ReadAllText(Path.Combine(root, ".github", "workflows", "ci.yml"));
+        var readme = File.ReadAllText(Path.Combine(root, "integrations", "netease-betterncm-miruplay", "README.md"));
+        Assert.False(File.Exists(Path.Combine(root, "integrations", "netease-betterncm-miruplay", "MiruPlayBridge.plugin")));
+        Assert.True(File.Exists(Path.Combine(root, "tools", "Pack-NeteaseBridgePlugin.ps1")));
+        Assert.Contains("Pack-NeteaseBridgePlugin.ps1", publish, StringComparison.Ordinal);
+        Assert.Contains("neteaseBridge = [ordered]@{", publish, StringComparison.Ordinal);
+        Assert.Contains("manualAsset = $bridgeManualAssetName", publish, StringComparison.Ordinal);
+        Assert.Contains("betterNcm = [ordered]@{", publish, StringComparison.Ordinal);
+        Assert.Contains("integrations/netease-bridge/MiruPlayBridge.plugin", publish, StringComparison.Ordinal);
+        Assert.Contains("NetEase bridge plugin", validator, StringComparison.Ordinal);
+        Assert.Contains("node --test integrations/netease-betterncm-miruplay/tests/core.test.mjs", ci, StringComparison.Ordinal);
+        Assert.Contains("Pack-NeteaseBridgePlugin.ps1 -Verify", ci, StringComparison.Ordinal);
+        Assert.Contains("一键安装", readme, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ReleasePipelineBuildsOnePackageWithoutBundlingTheEnhancementPack()
     {
         var root = FindRepositoryRoot();

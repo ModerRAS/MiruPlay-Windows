@@ -24,6 +24,9 @@ runtime/sdl3/*
 runtime/shaders/*
 runtime/enhance/
 
+# Generated BetterNCM plugin packages (packed from source by tools/Pack-NeteaseBridgePlugin.ps1)
+*.plugin
+
 # Local agent/harness state and scratch worktrees
 .agents/
 .superpowers/

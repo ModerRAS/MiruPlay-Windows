@@ -21,6 +21,9 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     private string _listPlaybackSignature = string.Empty;
     private readonly NeteaseMusicBridge _bridge;
     private readonly TvShellWindow _shell;
+    private readonly NeteaseBridgeInstaller? _bridgeInstaller;
+    private bool _bridgeInstallBusy;
+    private string? _bridgeInstallNotice;
     private readonly NeteaseArtworkCache _artwork = new();
     private readonly DispatcherTimer _progressTimer;
     private readonly List<Button> _searchKeys = [];
@@ -145,6 +148,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
     public TvMusicScreen(NeteaseMusicBridge bridge, TvShellWindow shell)
     {
         _bridge = bridge; _shell = shell; _lastBridgeState = bridge.State;
+        _bridgeInstaller = NeteaseBridgeInstaller.TryCreateDefault();
         TvTheme.Apply(this);
         Background = (Brush)FindResource("TvBackgroundBrush");
         _progressTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(250) };
@@ -536,6 +540,117 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
         catch (Exception error) when (error is NeteaseBridgeException or InvalidOperationException) { if (gen == _generation && !_disposed) ShowError(AppStrings.Get("tv.music.hub.roam.failedTitle"), error, OpenPrivateRoam, MusicView.Hub, focus); }
     }
 
+    private static string BridgeInstallStateText(NeteaseBridgeInstallSnapshot snapshot) => snapshot.Stage switch
+    {
+        NeteaseBridgeInstallStage.NeteaseMissing => AppStrings.Get("tv.music.install.state.neteaseMissing"),
+        NeteaseBridgeInstallStage.NeedsBetterNcm =>
+            AppStrings.Get("tv.music.install.state.needsBetterNcm", snapshot.LoaderVersion) +
+            (snapshot.NeteaseRunning ? " " + AppStrings.Get("tv.music.install.state.exitNetease") : string.Empty),
+        NeteaseBridgeInstallStage.LoaderConflict => AppStrings.Get("tv.music.install.state.loaderConflict"),
+        NeteaseBridgeInstallStage.NeedsPlugin => AppStrings.Get("tv.music.install.state.needsPlugin"),
+        NeteaseBridgeInstallStage.UpdateAvailable => AppStrings.Get("tv.music.install.state.updateAvailable", snapshot.InstalledPluginVersion ?? "?", snapshot.PayloadVersion),
+        NeteaseBridgeInstallStage.Installed => AppStrings.Get("tv.music.install.state.installed", snapshot.InstalledPluginVersion ?? snapshot.PayloadVersion),
+        _ => string.Empty
+    };
+
+    private StackPanel BuildBridgeInstallSection(List<FrameworkElement> buttons)
+    {
+        var section = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+        section.Children.Add(Label(AppStrings.Get("tv.music.install.title"), 20, Res("TvTextBrush"), FontWeights.SemiBold));
+        var installer = _bridgeInstaller;
+        if (installer is null)
+        {
+            var unavailable = Label(AppStrings.Get("tv.music.install.unavailable"), 18, Res("TvTextSecondaryBrush"), wrap: true);
+            unavailable.Margin = new Thickness(0, 6, 0, 0);
+            section.Children.Add(unavailable);
+            return section;
+        }
+
+        var snapshot = installer.Inspect();
+        var status = Label(BridgeInstallStateText(snapshot), 19, Res("TvTextBrush"), wrap: true);
+        status.Margin = new Thickness(0, 6, 0, 0);
+        section.Children.Add(status);
+        if (!string.IsNullOrEmpty(_bridgeInstallNotice))
+        {
+            var notice = Label(_bridgeInstallNotice, 18, Res("TvTextSecondaryBrush"), wrap: true);
+            notice.Margin = new Thickness(0, 6, 0, 0);
+            section.Children.Add(notice);
+        }
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        void AddAction(string key, string styleKey, Func<IProgress<NeteaseBridgeInstallPhase>?, Task> operation, Func<string> busyText)
+        {
+            var button = new Button
+            {
+                Content = AppStrings.Get(key),
+                Style = TvTheme.Style(this, styleKey),
+                Margin = new Thickness(0, 0, 12, 0),
+                FocusVisualStyle = null,
+                IsEnabled = !_bridgeInstallBusy,
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+            SetName(button, AppStrings.Get(key));
+            button.Click += async (_, _) =>
+            {
+                if (_bridgeInstallBusy) return;
+                _bridgeInstallBusy = true;
+                _bridgeInstallNotice = null;
+                status.Text = busyText();
+                foreach (var action in actions.Children.OfType<Button>()) action.IsEnabled = false;
+                try
+                {
+                    var progress = new Progress<NeteaseBridgeInstallPhase>(phase => status.Text = phase == NeteaseBridgeInstallPhase.DownloadingLoader
+                        ? AppStrings.Get("tv.music.install.busy.downloading", snapshot.LoaderVersion)
+                        : AppStrings.Get("tv.music.install.busy.installing"));
+                    await operation(progress);
+                    _bridgeInstallNotice = AppStrings.Get("tv.music.install.done");
+                }
+                catch (NeteaseBridgeInstallException error)
+                {
+                    _bridgeInstallNotice = AppStrings.Get(error.ResourceKey);
+                }
+                catch (Exception)
+                {
+                    _bridgeInstallNotice = AppStrings.Get("tv.music.install.error.failed");
+                }
+                finally
+                {
+                    _bridgeInstallBusy = false;
+                    if (!_disposed && _view == MusicView.Hub) ShowView(MusicView.Hub, $"hub:{_hubIndex}");
+                }
+            };
+            actions.Children.Add(button);
+            buttons.Add(button);
+        }
+
+        switch (snapshot.Stage)
+        {
+            case NeteaseBridgeInstallStage.NeedsBetterNcm:
+                AddAction("tv.music.install.action.installBetterNcm", "TvPrimaryButton",
+                    progress => installer.InstallBetterNcmAndPluginAsync(progress),
+                    () => AppStrings.Get("tv.music.install.busy.downloading", snapshot.LoaderVersion));
+                break;
+            case NeteaseBridgeInstallStage.NeedsPlugin:
+                AddAction("tv.music.install.action.installPlugin", "TvPrimaryButton",
+                    _ => installer.InstallPluginAsync(),
+                    () => AppStrings.Get("tv.music.install.busy.working"));
+                break;
+            case NeteaseBridgeInstallStage.UpdateAvailable:
+                AddAction("tv.music.install.action.updatePlugin", "TvPrimaryButton",
+                    _ => installer.InstallPluginAsync(),
+                    () => AppStrings.Get("tv.music.install.busy.working"));
+                break;
+        }
+        if (snapshot.Stage is NeteaseBridgeInstallStage.Installed or NeteaseBridgeInstallStage.UpdateAvailable)
+        {
+            AddAction("tv.music.install.action.uninstallPlugin", "TvSecondaryButton",
+                _ => { installer.UninstallPlugin(); return Task.CompletedTask; },
+                () => AppStrings.Get("tv.music.install.busy.working"));
+        }
+        if (actions.Children.Count > 0) section.Children.Add(actions);
+        return section;
+    }
+
     private Grid BuildLegacyHub()
     {
         var connected = _bridge.State == NeteaseBridgeConnectionState.Ready;
@@ -552,6 +667,7 @@ public sealed class TvMusicScreen : TvScreenBase, IDisposable
             foreach (var key in new[] { "tv.music.offline.step1", "tv.music.offline.step2", "tv.music.offline.step3" })
             { var step = Label(AppStrings.Get(key), 20, Res("TvTextBrush"), wrap: true); step.Margin = new Thickness(0, 6, 0, 6); steps.Children.Add(step); }
             stack.Children.Add(steps);
+            stack.Children.Add(BuildBridgeInstallSection(buttons));
             var retry = new Button { Content = AppStrings.Get("tv.music.action.refresh"), Style = TvTheme.Style(this, "TvPrimaryButton"), Width = 220, HorizontalAlignment = HorizontalAlignment.Left, FocusVisualStyle = null }; retry.Click += (_, _) => { _lastBridgeState = _bridge.State; _shell.RetryMusicBridge(); ShowView(MusicView.Hub, $"hub:{_hubIndex}"); }; SetName(retry, AppStrings.Get("tv.music.action.refresh"));
             stack.Children.Add(retry); status.Child = stack; body.Children.Add(status); buttons.Add(retry);
             var troubleshooting = Label(AppStrings.Get("tv.music.offline.order"), 18, Res("TvTextMutedBrush"), wrap: true); troubleshooting.Margin = new Thickness(4, 22, 0, 0); body.Children.Add(troubleshooting);

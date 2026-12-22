@@ -13376,5 +13376,180 @@
     "zh-HK": "私人漫遊",
     "en-US": "Private Roam",
     "en-GB": "Private Roam"
+  },
+  "tv.music.install.title": {
+    "zh-CN": "桥插件安装",
+    "zh-TW": "橋外掛安裝",
+    "zh-HK": "橋外掛安裝",
+    "en-US": "Bridge plugin setup",
+    "en-GB": "Bridge plugin setup"
+  },
+  "tv.music.install.unavailable": {
+    "zh-CN": "当前构建未内置桥插件安装包，无法一键安装。请使用 Release 版本，或手动安装 .plugin 文件。",
+    "zh-TW": "目前建置未內建橋外掛安裝包，無法一鍵安裝。請使用 Release 版本，或手動安裝 .plugin 檔案。",
+    "zh-HK": "目前建置未內建橋外掛安裝包，無法一鍵安裝。請使用 Release 版本，或手動安裝 .plugin 檔案。",
+    "en-US": "This build does not include the bridge plugin package, so one-click install is unavailable. Use a release build or install the .plugin file manually.",
+    "en-GB": "This build does not include the bridge plugin package, so one-click install is unavailable. Use a release build or install the .plugin file manually."
+  },
+  "tv.music.install.state.neteaseMissing": {
+    "zh-CN": "未检测到网易云音乐安装。请先安装网易云音乐桌面客户端。",
+    "zh-TW": "未偵測到網易雲音樂安裝。請先安裝網易雲音樂桌面用戶端。",
+    "zh-HK": "未偵測到網易雲音樂安裝。請先安裝網易雲音樂桌面用戶端。",
+    "en-US": "NetEase Cloud Music was not detected. Install the desktop client first.",
+    "en-GB": "NetEase Cloud Music was not detected. Install the desktop client first."
+  },
+  "tv.music.install.state.needsBetterNcm": {
+    "zh-CN": "检测到网易云音乐，但未检测到 BetterNCM。可一键安装 BetterNCM {0} 和桥插件，安装时会请求管理员权限。",
+    "zh-TW": "偵測到網易雲音樂，但未偵測到 BetterNCM。可一鍵安裝 BetterNCM {0} 和橋外掛，安裝時會請求管理員權限。",
+    "zh-HK": "偵測到網易雲音樂，但未偵測到 BetterNCM。可一鍵安裝 BetterNCM {0} 和橋外掛，安裝時會請求管理員權限。",
+    "en-US": "NetEase Cloud Music was found, but BetterNCM was not detected. You can install BetterNCM {0} and the bridge plugin in one step; administrator permission will be requested.",
+    "en-GB": "NetEase Cloud Music was found, but BetterNCM was not detected. You can install BetterNCM {0} and the bridge plugin in one step; administrator permission will be requested."
+  },
+  "tv.music.install.state.exitNetease": {
+    "zh-CN": "安装前请先完全退出网易云音乐（包括任务栏通知区域图标）。",
+    "zh-TW": "安裝前請先完全結束網易雲音樂（包括工作列通知區域圖示）。",
+    "zh-HK": "安裝前請先完全結束網易雲音樂（包括工作列通知區域圖示）。",
+    "en-US": "Quit NetEase Cloud Music completely (including its notification-area icon) before installing.",
+    "en-GB": "Quit NetEase Cloud Music completely (including its notification-area icon) before installing."
+  },
+  "tv.music.install.state.loaderConflict": {
+    "zh-CN": "网易云目录中已有其他 msimg32.dll。为避免破坏现有注入器，不会自动安装 BetterNCM。",
+    "zh-TW": "網易雲目錄中已有其他 msimg32.dll。為避免破壞現有注入器，不會自動安裝 BetterNCM。",
+    "zh-HK": "網易雲目錄中已有其他 msimg32.dll。為避免破壞現有注入器，不會自動安裝 BetterNCM。",
+    "en-US": "Another msimg32.dll already exists in the NetEase Cloud Music folder. BetterNCM will not be installed automatically, to avoid breaking an existing injector.",
+    "en-GB": "Another msimg32.dll already exists in the NetEase Cloud Music folder. BetterNCM will not be installed automatically, to avoid breaking an existing injector."
+  },
+  "tv.music.install.state.needsPlugin": {
+    "zh-CN": "已检测到 BetterNCM，桥插件尚未安装。",
+    "zh-TW": "已偵測到 BetterNCM，橋外掛尚未安裝。",
+    "zh-HK": "已偵測到 BetterNCM，橋外掛尚未安裝。",
+    "en-US": "BetterNCM was detected, but the bridge plugin is not installed.",
+    "en-GB": "BetterNCM was detected, but the bridge plugin is not installed."
+  },
+  "tv.music.install.state.updateAvailable": {
+    "zh-CN": "桥插件已安装 v{0}，可更新到 v{1}。",
+    "zh-TW": "橋外掛已安裝 v{0}，可更新至 v{1}。",
+    "zh-HK": "橋外掛已安裝 v{0}，可更新至 v{1}。",
+    "en-US": "Bridge plugin v{0} is installed; v{1} is available.",
+    "en-GB": "Bridge plugin v{0} is installed; v{1} is available."
+  },
+  "tv.music.install.state.installed": {
+    "zh-CN": "桥插件 v{0} 已安装。若网易云正在运行，请重启网易云音乐使插件生效。",
+    "zh-TW": "橋外掛 v{0} 已安裝。若網易雲正在執行，請重新啟動網易雲音樂使外掛生效。",
+    "zh-HK": "橋外掛 v{0} 已安裝。若網易雲正在執行，請重新啟動網易雲音樂使外掛生效。",
+    "en-US": "Bridge plugin v{0} is installed. If NetEase Cloud Music is running, restart it to load the plugin.",
+    "en-GB": "Bridge plugin v{0} is installed. If NetEase Cloud Music is running, restart it to load the plugin."
+  },
+  "tv.music.install.action.installBetterNcm": {
+    "zh-CN": "一键安装 BetterNCM 和插件",
+    "zh-TW": "一鍵安裝 BetterNCM 和外掛",
+    "zh-HK": "一鍵安裝 BetterNCM 和外掛",
+    "en-US": "Install BetterNCM and plugin",
+    "en-GB": "Install BetterNCM and plugin"
+  },
+  "tv.music.install.action.installPlugin": {
+    "zh-CN": "一键安装插件",
+    "zh-TW": "一鍵安裝外掛",
+    "zh-HK": "一鍵安裝外掛",
+    "en-US": "Install plugin",
+    "en-GB": "Install plugin"
+  },
+  "tv.music.install.action.updatePlugin": {
+    "zh-CN": "更新插件",
+    "zh-TW": "更新外掛",
+    "zh-HK": "更新外掛",
+    "en-US": "Update plugin",
+    "en-GB": "Update plugin"
+  },
+  "tv.music.install.action.uninstallPlugin": {
+    "zh-CN": "卸载插件",
+    "zh-TW": "卸載外掛",
+    "zh-HK": "卸載外掛",
+    "en-US": "Uninstall plugin",
+    "en-GB": "Uninstall plugin"
+  },
+  "tv.music.install.busy.downloading": {
+    "zh-CN": "正在下载 BetterNCM {0}…",
+    "zh-TW": "正在下載 BetterNCM {0}…",
+    "zh-HK": "正在下載 BetterNCM {0}…",
+    "en-US": "Downloading BetterNCM {0}…",
+    "en-GB": "Downloading BetterNCM {0}…"
+  },
+  "tv.music.install.busy.installing": {
+    "zh-CN": "正在安装，可能在等待权限确认…",
+    "zh-TW": "正在安裝，可能在等待權限確認…",
+    "zh-HK": "正在安裝，可能在等待權限確認…",
+    "en-US": "Installing; waiting for permission if prompted…",
+    "en-GB": "Installing; waiting for permission if prompted…"
+  },
+  "tv.music.install.busy.working": {
+    "zh-CN": "正在处理…",
+    "zh-TW": "正在處理…",
+    "zh-HK": "正在處理…",
+    "en-US": "Working…",
+    "en-GB": "Working…"
+  },
+  "tv.music.install.done": {
+    "zh-CN": "已完成。如刚安装或卸载插件，请重启网易云音乐。",
+    "zh-TW": "已完成。如剛安裝或卸載外掛，請重新啟動網易雲音樂。",
+    "zh-HK": "已完成。如剛安裝或卸載外掛，請重新啟動網易雲音樂。",
+    "en-US": "Done. Restart NetEase Cloud Music if you just installed or removed the plugin.",
+    "en-GB": "Done. Restart NetEase Cloud Music if you just installed or removed the plugin."
+  },
+  "tv.music.install.error.neteaseMissing": {
+    "zh-CN": "未找到网易云音乐安装，无法安装桥插件。",
+    "zh-TW": "找不到網易雲音樂安裝，無法安裝橋外掛。",
+    "zh-HK": "找不到網易雲音樂安裝，無法安裝橋外掛。",
+    "en-US": "NetEase Cloud Music was not found; the bridge plugin cannot be installed.",
+    "en-GB": "NetEase Cloud Music was not found; the bridge plugin cannot be installed."
+  },
+  "tv.music.install.error.payload": {
+    "zh-CN": "内置桥插件安装包不可用或校验失败。",
+    "zh-TW": "內建橋外掛安裝包不可用或校驗失敗。",
+    "zh-HK": "內建橋外掛安裝包不可用或校驗失敗。",
+    "en-US": "The bundled bridge plugin package is unavailable or failed verification.",
+    "en-GB": "The bundled bridge plugin package is unavailable or failed verification."
+  },
+  "tv.music.install.error.loaderConflict": {
+    "zh-CN": "网易云目录中已有其他 msimg32.dll，未做任何更改。",
+    "zh-TW": "網易雲目錄中已有其他 msimg32.dll，未做任何變更。",
+    "zh-HK": "網易雲目錄中已有其他 msimg32.dll，未做任何變更。",
+    "en-US": "Another msimg32.dll already exists in the NetEase Cloud Music folder; nothing was changed.",
+    "en-GB": "Another msimg32.dll already exists in the NetEase Cloud Music folder; nothing was changed."
+  },
+  "tv.music.install.error.neteaseRunning": {
+    "zh-CN": "请先完全退出网易云音乐，再重试安装。",
+    "zh-TW": "請先完全結束網易雲音樂，再重試安裝。",
+    "zh-HK": "請先完全結束網易雲音樂，再重試安裝。",
+    "en-US": "Quit NetEase Cloud Music completely, then try again.",
+    "en-GB": "Quit NetEase Cloud Music completely, then try again."
+  },
+  "tv.music.install.error.betterNcmMissing": {
+    "zh-CN": "尚未检测到 BetterNCM，请先安装 BetterNCM。",
+    "zh-TW": "尚未偵測到 BetterNCM，請先安裝 BetterNCM。",
+    "zh-HK": "尚未偵測到 BetterNCM，請先安裝 BetterNCM。",
+    "en-US": "BetterNCM was not detected. Install BetterNCM first.",
+    "en-GB": "BetterNCM was not detected. Install BetterNCM first."
+  },
+  "tv.music.install.error.download": {
+    "zh-CN": "下载 BetterNCM 失败或校验不通过，请检查网络后重试。",
+    "zh-TW": "下載 BetterNCM 失敗或校驗未通過，請檢查網路後重試。",
+    "zh-HK": "下載 BetterNCM 失敗或校驗未通過，請檢查網路後重試。",
+    "en-US": "Downloading BetterNCM failed or the download did not match its checksum. Check your connection and try again.",
+    "en-GB": "Downloading BetterNCM failed or the download did not match its checksum. Check your connection and try again."
+  },
+  "tv.music.install.error.elevationCancelled": {
+    "zh-CN": "未获得管理员权限，安装已取消。",
+    "zh-TW": "未取得管理員權限，安裝已取消。",
+    "zh-HK": "未取得管理員權限，安裝已取消。",
+    "en-US": "Administrator permission was not granted; the installation was cancelled.",
+    "en-GB": "Administrator permission was not granted; the installation was cancelled."
+  },
+  "tv.music.install.error.failed": {
+    "zh-CN": "安装失败，请检查目录权限后重试。",
+    "zh-TW": "安裝失敗，請檢查目錄權限後重試。",
+    "zh-HK": "安裝失敗，請檢查目錄權限後重試。",
+    "en-US": "Installation failed. Check folder permissions and try again.",
+    "en-GB": "Installation failed. Check folder permissions and try again."
   }
 }

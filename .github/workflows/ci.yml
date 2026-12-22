@@ -85,6 +85,11 @@ jobs:
         run: dotnet build MiruPlay.Windows.slnx -c Release --no-restore
       - name: Test
         run: dotnet test MiruPlay.Windows.slnx -c Release --no-build
+      - name: Test NetEase bridge plugin
+        run: node --test integrations/netease-betterncm-miruplay/tests/core.test.mjs
+      - name: Verify NetEase bridge plugin packaging
+        shell: powershell
+        run: .\tools\Pack-NeteaseBridgePlugin.ps1 -Verify
       - name: Audit dependencies
         run: dotnet list MiruPlay.Windows.slnx package --vulnerable --include-transitive
 
