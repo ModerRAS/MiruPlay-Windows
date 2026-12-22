@@ -506,6 +506,47 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task DisposalReturnsBeforeBlockingNativeTeardownFinishes()
+    {
+        var teardownEntered = new ManualResetEventSlim(false);
+        var releaseTeardown = new ManualResetEventSlim(false);
+        var client = new FakeLibMpvClient(
+            new LibMpvEvent(8, 0, 0, IntPtr.Zero),
+            new LibMpvEvent(7, 0, 0, IntPtr.Zero, new LibMpvEndFileEvent(LibMpvEndFileReason.Eof, 0)))
+        {
+            OnDispose = () =>
+            {
+                teardownEntered.Set();
+                releaseTeardown.Wait(TimeSpan.FromSeconds(3));
+            },
+        };
+        var mediaPath = Path.Combine(_directory, "blocking-teardown.mkv");
+        File.WriteAllBytes(mediaPath, []);
+        var session = await LibMpvPlaybackSession.StartAsync(
+            client,
+            CreateEpisode(mediaPath),
+            new AppSettings(),
+            new RecordingProgressStore(),
+            headless: true,
+            windowHandle: null,
+            transportLease: null,
+            videoOptions: null);
+        await session.Completion.WaitAsync(TimeSpan.FromSeconds(2));
+
+        // Completion is already finished here: the old implementation ran
+        // terminate_destroy inline on the caller, which is the WPF UI thread.
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var dispose = session.DisposeAsync().AsTask();
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromMilliseconds(500));
+        Assert.True(teardownEntered.Wait(TimeSpan.FromSeconds(2)));
+        Assert.False(dispose.IsCompleted);
+
+        releaseTeardown.Set();
+        await dispose.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.Equal(1, client.DisposeCount);
+    }
+
+    [Fact]
     public async Task PeriodicProgressSaveRunsAtFifteenSecondsAndSkipsUnchangedSamples()
     {
         var client = new FakeLibMpvClient();
@@ -925,6 +966,7 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
         public List<IReadOnlyList<string>> Commands { get; } = [];
         public LibMpvNodeValue? TrackList { get; set; }
         public int DisposeCount { get; private set; }
+        public Action? OnDispose { get; set; }
         public int SetPropertyString(string name, string value)
         {
             Properties[name] = value;
@@ -958,7 +1000,11 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
             Thread.Sleep(1);
             return new(0, 0, 0, IntPtr.Zero);
         }
-        public void Dispose() => DisposeCount++;
+        public void Dispose()
+        {
+            DisposeCount++;
+            OnDispose?.Invoke();
+        }
     }
 
     private sealed class RecordingProgressStore : IPlaybackProgressStore

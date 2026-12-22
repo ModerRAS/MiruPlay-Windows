@@ -172,25 +172,19 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                        <ItemsControl x:Name="GenreGroupList" Margin="0,0,0,24">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,0,0,18">
-                                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
-                                        <ItemsControl ItemsSource="{Binding Series}">
-                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Width="174" Height="54" Margin="0,0,12,10" Style="{StaticResource MediaCardButton}" Tag="{Binding}" Click="SeriesCard_Click" AutomationProperties.Name="{Binding Title}">
-                                                        <StackPanel Margin="10,8"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding CompletionText}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,3,0,0" /></StackPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <StackPanel x:Name="GenreFilterSection" Orientation="Horizontal" Margin="0,0,0,18" Visibility="Collapsed">
+                            <TextBlock Text="{services:Loc tv.library.filter.genre}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox x:Name="GenreFilterBox" MinWidth="300" MaxWidth="620" SelectionChanged="GenreFilter_SelectionChanged" AutomationProperties.Name="{services:Loc tv.library.filter.genre}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Count}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
                         <TextBlock x:Name="AllSeriesTitle" Text="{services:Loc wpf.main.allWorks}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" Visibility="Collapsed" />
                         <ItemsControl x:Name="SeriesList" HorizontalAlignment="Stretch">
                             <ItemsControl.ItemsPanel>
@@ -212,7 +206,7 @@
                                             </Grid.RowDefinitions>
                                             <Grid Background="{StaticResource AccentBlue}">
                                                 <TextBlock Text="{Binding Initial}" FontSize="54" FontWeight="Bold" Foreground="#55FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                <Image Source="{Binding PosterPath, Converter={StaticResource PosterImageConverter}}" Stretch="UniformToFill" />
+                                                <Image controls:AsyncPosterImage.Source="{Binding PosterPath}" Stretch="UniformToFill" />
                                             </Grid>
                                             <StackPanel Grid.Row="1" Margin="10,8">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
@@ -259,7 +253,7 @@
                                 <StackPanel>
                                     <Grid Height="230" Background="{StaticResource AccentBlue}">
                                         <TextBlock Text="{Binding Initial}" FontSize="58" FontWeight="Bold" Foreground="#55FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <Image Source="{Binding PosterPath, Converter={StaticResource PosterImageConverter}}" Stretch="UniformToFill" />
+                                        <Image controls:AsyncPosterImage.Source="{Binding PosterPath}" Stretch="UniformToFill" />
                                     </Grid>
                                     <TextBlock Text="{Binding Title}" FontSize="25" FontWeight="Bold" TextWrapping="Wrap" Margin="0,18,0,0" />
                                     <TextBlock Text="{Binding OriginalTitle}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,5,0,0" />

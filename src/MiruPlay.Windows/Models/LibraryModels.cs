@@ -78,9 +78,9 @@ public sealed record LibrarySeason(
     public int VersionCount => Groups.Sum(group => group.Versions.Count);
 }
 
-public sealed record LibraryGenreGroup(string Name, IReadOnlyList<LibrarySeries> Series)
+public sealed record LibraryGenreFilter(string? Key, string DisplayName, int Count, bool IsActive)
 {
-    public string DisplayName => $"{Name} · {Series.Count}";
+    public string AccessibleName => $"{AppStrings.Get("tv.library.filter.genreValue", DisplayName)} · {Count}";
 }
 
 public sealed record LibrarySeries(

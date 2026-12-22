@@ -417,14 +417,20 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
     {
         lock (_disposeSync)
         {
-            return new ValueTask(_disposeTask ??= DisposeCoreAsync());
+            if (_disposeTask is null)
+            {
+                Interlocked.Exchange(ref _disposed, 1);
+                // native terminate_destroy blocks until the player has shut down and
+                // also runs inline when Completion is already finished. Never let that
+                // synchronous teardown execute on a UI thread.
+                _disposeTask = Task.Run(DisposeCoreAsync);
+            }
+            return new ValueTask(_disposeTask);
         }
     }
 
     private async Task DisposeCoreAsync()
     {
-        Interlocked.Exchange(ref _disposed, 1);
-
         try
         {
             if (IsActive)
