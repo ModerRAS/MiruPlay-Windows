@@ -345,7 +345,7 @@ public sealed class MediaSourceRegistry : IDisposable
                 _rssMediaCatalogReader.Invalidate(source.Location);
                 var catalog = await _rssMediaCatalogReader.LoadAsync(source.Location, cancellationToken).ConfigureAwait(false);
                 SetConnectionState(sourceId, connected: true, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-                return new SourceScanResponse(sourceId, source.Name, catalog.Series.Sum(item => item.Episodes.Count), 0, 0);
+                return new SourceScanResponse(sourceId, source.Name, catalog.Series.Sum(item => item.EpisodeCount), 0, 0);
             }
             if (source.RecognitionMode == "DIRECTORY")
             {
@@ -647,7 +647,7 @@ public sealed class MediaSourceRegistry : IDisposable
             "RSS",
             catalog.SchemaVersion,
             catalog.Series.Count,
-            catalog.Series.Sum(series => series.Episodes.Count),
+            catalog.Series.Sum(series => series.EpisodeCount),
             null);
     }
 
@@ -714,7 +714,7 @@ public sealed class MediaSourceRegistry : IDisposable
                 "MLIP",
                 catalog.SchemaVersion,
                 catalog.Series.Count,
-                catalog.Series.Sum(series => series.Episodes.Count),
+                catalog.Series.Sum(series => series.EpisodeCount),
                 null);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or SqliteException or UnauthorizedAccessException)
@@ -763,7 +763,7 @@ public sealed class MediaSourceRegistry : IDisposable
                 "MLIP",
                 catalog.SchemaVersion,
                 catalog.Series.Count,
-                catalog.Series.Sum(series => series.Episodes.Count),
+                catalog.Series.Sum(series => series.EpisodeCount),
                 credential);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or SqliteException or UnauthorizedAccessException)

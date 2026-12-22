@@ -54,6 +54,8 @@ TV 详情页按季/集号把文件聚合成逻辑集卡片，交互与 Android T
 - 选择层为模态：Back 关闭并把焦点还给打开它的剧集卡片，方向键不会从边缘跳到左侧导航栏。
 - 所选版本进入 `TvPlayerScreen` 的 `MpvPlaybackQueue`；自动下一集和手动上一集/下一集按 `nearestTo` 规则优先选同一目录/命名的版本（与 Android `NextPlaybackSourceResolver` 一致），不会在下一集跳回默认版本。
 - 剧集卡片的进度环/当前高亮取该逻辑集最近观看的版本，任一版本看完即显示已看。旧版顶部「版本」聚合入口（列出整部作品所有版本）已移除，改为单集内选择。
+- 实际播放版本写入 `state.db` 的 `episode_played_version`（按逻辑集 ProgressKey 记录 MediaPath；WebDAV 代理路径也回传原始版本路径）。`PlaybackProgressProjection` 只在匹配的版本上投影共享进度，桌面与电视的「继续播放」和剧集卡片因此都会回到最近实际看过的版本；没有记录时保持默认版本，旧进度无需迁移。
+- 总集数统计一律按逻辑集计算：`LibrarySeries.EpisodeCount` 按 `(Season, Number)` 分组去重，同一集的多个版本/文件只算 1 集；已完成集数按逻辑集内任一版本已看完计算。桌面库摘要、详情页、WebControl 与 TV 卡片/详情共用该口径。
 
 ## 样式约定（ControlTemplate 内的 TextBlock）
 

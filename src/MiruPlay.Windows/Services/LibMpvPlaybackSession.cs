@@ -51,6 +51,7 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
     ];
     private readonly ILibMpvClient _client;
     private readonly LibraryEpisode _episode;
+    private readonly string _versionKey;
     private readonly string? _httpProxy;
     private readonly IPlaybackProgressStore _progressStore;
     private IAsyncDisposable? _transportLease;
@@ -107,10 +108,12 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         IPlaybackProgressStore progressStore,
         IAsyncDisposable? transportLease,
         bool surfaceAttached = false,
-        string? httpProxy = null)
+        string? httpProxy = null,
+        string? versionKey = null)
     {
         _client = client;
         _episode = episode;
+        _versionKey = string.IsNullOrEmpty(versionKey) ? episode.MediaPath : versionKey;
         _progressStore = progressStore;
         _transportLease = transportLease;
         _surfaceAttached = surfaceAttached;
@@ -130,7 +133,8 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         long? startPositionMs = null,
         long? endPositionMs = null,
         bool forceStartPosition = false,
-        string? httpProxy = null)
+        string? httpProxy = null,
+        string? versionKey = null)
     {
         var session = new LibMpvPlaybackSession(
             client,
@@ -138,7 +142,8 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
             progressStore,
             null,
             surfaceAttached: !headless && windowHandle is { } handle && handle != IntPtr.Zero,
-            httpProxy: httpProxy);
+            httpProxy: httpProxy,
+            versionKey: versionKey);
         try
         {
             session.Configure(settings, headless, windowHandle, videoOptions, startPositionMs, endPositionMs, forceStartPosition);
@@ -175,7 +180,8 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         long? startPositionMs = null,
         long? endPositionMs = null,
         bool forceStartPosition = false,
-        string? httpProxy = null)
+        string? httpProxy = null,
+        string? versionKey = null)
     {
         var client = LibMpvClient.Create(libraryPath);
         try
@@ -192,7 +198,8 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
                 startPositionMs,
                 endPositionMs,
                 forceStartPosition,
-                httpProxy);
+                httpProxy,
+                versionKey);
         }
         catch
         {
@@ -1238,6 +1245,7 @@ internal sealed class LibMpvPlaybackSession : IPlaybackSession
         try
         {
             _progressStore.Save(_episode.ProgressKey, positionMs, durationMs, completed);
+            _progressStore.RecordPlayedVersion(_episode.ProgressKey, _versionKey);
             _lastPersistedPositionMs = positionMs;
             _lastPersistedDurationMs = durationMs;
             return true;

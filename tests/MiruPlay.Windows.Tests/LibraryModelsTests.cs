@@ -31,6 +31,8 @@ public sealed class LibraryModelsTests
         Assert.True(series.Seasons[0].Groups[0].HasVersions);
         Assert.Equal(["1080p.mkv", "720p.mkv"], series.Seasons[0].Groups[0].Versions.Select(item => item.MediaPath));
         Assert.Equal("2 个版本", series.Seasons[0].Groups[0].VersionText);
+        Assert.Equal(3, series.EpisodeCount);
+        Assert.Contains("3 集", series.MetadataLine);
         Assert.True(series.HasExtras);
         Assert.Equal("PV", series.Extras[0].DisplayTitle);
     }
@@ -56,6 +58,33 @@ public sealed class LibraryModelsTests
         Assert.Equal(1, series.CompletedEpisodeCount);
         Assert.Equal("1/2 集已看", series.CompletionText);
         Assert.Equal("继续", inProgress.PlayActionLabel);
+    }
+
+    [Fact]
+    public void EpisodeCountAndCompletionCollapseVersionsAndExtras()
+    {
+        LibraryEpisode Watched(string id, double number, string path) =>
+            Episode(id, 1, number, path) with
+            {
+                WatchedPositionMs = 9_500,
+                WatchedDurationMs = 10_000,
+                LastWatchedEpochMs = 42,
+            };
+        var series = new LibrarySeries(
+            1, "series", "Test", null, "", 2026, null, [], null,
+            [
+                Watched("ep1-a", 1, "1080p.mkv"),
+                Watched("ep1-b", 1, "720p.mkv"),
+                Episode("ep2-a", 1, 2, "02a.mkv"),
+                Episode("ep2-b", 1, 2, "02b.mkv"),
+            ],
+            [new LibraryExtra(8, 1, 1, 1, "PV", "pv.mkv", TimeSpan.FromMinutes(2))]);
+
+        Assert.Equal(2, series.EpisodeCount);
+        Assert.Equal(1, series.CompletedEpisodeCount);
+        Assert.Equal("1/2 集已看", series.CompletionText);
+        Assert.Contains("2 集", series.MetadataLine);
+        Assert.DoesNotContain("4 集", series.MetadataLine);
     }
 
     [Fact]

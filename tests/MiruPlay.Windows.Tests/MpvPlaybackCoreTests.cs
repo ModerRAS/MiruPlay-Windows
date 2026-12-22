@@ -76,7 +76,7 @@ public sealed class MpvPlaybackCoreTests
             Episode("s1e2-bd", 1, 2, @"bd\02.mkv"),
             Episode("s2e1", 2, 1, @"web\01.mkv"),
         };
-        var queue = new MpvPlaybackQueue(episodes, "s1e2-web");
+        var queue = new MpvPlaybackQueue(episodes, @"web\02.mkv");
 
         Assert.Equal(3, queue.Entries.Count);
         Assert.True(queue.CanPlayPrevious);
@@ -102,7 +102,7 @@ public sealed class MpvPlaybackCoreTests
             Episode("s2e1-bd", 2, 1, @"bd\01.mkv"),
             Episode("s2e1-web", 2, 1, @"web\01.mkv"),
         };
-        var queue = new MpvPlaybackQueue(episodes, "s1e1-web");
+        var queue = new MpvPlaybackQueue(episodes, @"web\01.mkv");
 
         Assert.Equal("s1e1-web", queue.CurrentVersion!.ProgressKey);
         Assert.Equal("s1e2-web", queue.Next()!.ProgressKey);

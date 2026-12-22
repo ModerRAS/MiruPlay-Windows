@@ -512,11 +512,13 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
         client.Properties["time-pos"] = "23.5";
         client.Properties["duration"] = "1440";
         var progress = new RecordingProgressStore();
+        const string originalRemotePath = "https://dav.example/%E5%8A%A8%E6%BC%AB/%E7%AC%AC1%E9%9B%86.mkv";
         await using var session = new LibMpvPlaybackSession(
             client,
             CreateEpisode(Path.Combine(_directory, "periodic.mkv")),
             progress,
-            null);
+            null,
+            versionKey: originalRemotePath);
         await session.GetPlaybackInfoAsync();
 
         Assert.False(session.PersistProgressIfDue(TimeSpan.FromSeconds(14.999)));
@@ -525,6 +527,8 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
 
         var save = Assert.Single(progress.Saves);
         Assert.Equal((23_500L, 1_440_000L, false), (save.PositionMs, save.DurationMs, save.Completed));
+        var played = Assert.Single(progress.PlayedVersions);
+        Assert.Equal(originalRemotePath, played.VersionKey);
     }
 
     [Fact]
@@ -960,11 +964,14 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
     private sealed class RecordingProgressStore : IPlaybackProgressStore
     {
         public List<(long PositionMs, long DurationMs, bool Completed)> Saves { get; } = [];
+        public List<(string EpisodeKey, string VersionKey)> PlayedVersions { get; } = [];
 
         public PlaybackProgress? Get(string episodeKey) => null;
 
         public void Save(string episodeKey, long positionMs, long durationMs, bool completed = false) =>
             Saves.Add((positionMs, durationMs, completed));
+        public void RecordPlayedVersion(string episodeKey, string versionKey) =>
+            PlayedVersions.Add((episodeKey, versionKey));
     }
 
     private sealed class ThrowingProgressStore : IPlaybackProgressStore
@@ -973,6 +980,7 @@ public sealed class LibMpvPlaybackSessionTests : IDisposable
 
         public void Save(string episodeKey, long positionMs, long durationMs, bool completed = false) =>
             throw new IOException("state.db is unavailable");
+        public void RecordPlayedVersion(string episodeKey, string versionKey) { }
     }
 
     private sealed class RecordingAsyncDisposable : IAsyncDisposable
