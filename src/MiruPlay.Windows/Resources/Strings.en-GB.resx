@@ -1207,7 +1207,7 @@
   <data name="tv.hint.detail" xml:space="preserve"><value>←→ Select episode   OK Play   Back Return</value></data>
   <data name="tv.hint.search" xml:space="preserve"><value>OK Type   ←→ Move   Back Return</value></data>
   <data name="tv.hint.settings" xml:space="preserve"><value>↑↓ Select   OK Edit   ← / Back Sidebar</value></data>
-  <data name="tv.hint.settingsEditing" xml:space="preserve"><value>←→ Adjust   OK / Back Done</value></data>
+  <data name="tv.hint.settingsEditing" xml:space="preserve"><value>● Editing   ← → Change   OK / Back Done</value></data>
   <data name="tv.loading" xml:space="preserve"><value>Loading library…</value></data>
   <data name="tv.loading.detail" xml:space="preserve"><value>Reading the configured MLIP source (no scan)</value></data>
   <data name="tv.error.library" xml:space="preserve"><value>Could not load the library</value></data>

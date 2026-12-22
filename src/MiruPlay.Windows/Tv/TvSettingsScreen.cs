@@ -26,7 +26,6 @@ public sealed class TvSettingsScreen : TvScreenBase
     private TvZone? _zone;
     private readonly RifeEnableFlow _rifeFlow = new();
     private readonly Brush _valueBrush;
-    private readonly Brush _editingValueBrush;
     private string _rifeStatusText = string.Empty;
     private bool _rifeStatusCheckStarted;
     private int _editingIndex = -1;
@@ -39,7 +38,6 @@ public sealed class TvSettingsScreen : TvScreenBase
         TvTheme.Apply(this);
         Background = (Brush)FindResource("TvBackgroundBrush");
         _valueBrush = (Brush)FindResource("TvTextSecondaryBrush");
-        _editingValueBrush = (Brush)FindResource("TvAccentBrush");
         var scroll = new ScrollViewer
         {
             Style = TvTheme.Style(this, "TvVerticalScrollViewerStyle"),
@@ -73,6 +71,24 @@ public sealed class TvSettingsScreen : TvScreenBase
     public override string HintText => AppStrings.Get(_editingIndex >= 0 ? "tv.hint.settingsEditing" : "tv.hint.settings");
     internal bool IsEditing => _editingIndex >= 0;
 
+    /// <summary>What the user sees while a row is being edited: a bright value pill with arrows,
+    /// an accent-framed row, and every other row dimmed.</summary>
+    internal bool ShowsEditingAffordance
+    {
+        get
+        {
+            if (_editingIndex < 0) return false;
+            var focusables = _rows.Where(row => row.Focusable).ToList();
+            if (_editingIndex >= focusables.Count) return false;
+            var row = focusables[_editingIndex];
+            return row.EditorPill is { Visibility: Visibility.Visible }
+                && row.ValueText.Visibility == Visibility.Collapsed
+                && Equals(row.Element.Tag, "Editing")
+                && row.EditValueText?.Text == row.ValueText.Text
+                && _rows.Where(other => !ReferenceEquals(other, row)).All(other => other.Element.Opacity < 1);
+        }
+    }
+
     public override bool HandleAction(TvInputAction action)
     {
         if (_editingIndex >= 0)
@@ -87,6 +103,7 @@ public sealed class TvSettingsScreen : TvScreenBase
                         var row = focusables[_editingIndex];
                         row.Adjust(action == TvInputAction.Right ? 1 : -1);
                         row.ValueText.Text = row.Value();
+                        if (row.EditValueText is not null) row.EditValueText.Text = row.ValueText.Text;
                         return true;
                     case TvInputAction.Select:
                     case TvInputAction.Back:
@@ -155,11 +172,15 @@ public sealed class TvSettingsScreen : TvScreenBase
     private void UpdateEditingAppearance()
     {
         var focusables = _rows.Where(row => row.Focusable).ToList();
-        for (var i = 0; i < focusables.Count; i++)
+        var editingRow = _editingIndex >= 0 && _editingIndex < focusables.Count ? focusables[_editingIndex] : null;
+        foreach (var row in _rows)
         {
-            var editing = i == _editingIndex;
-            focusables[i].ValueText.Foreground = editing ? _editingValueBrush : _valueBrush;
-            focusables[i].ValueText.FontWeight = editing ? FontWeights.SemiBold : FontWeights.Normal;
+            var editing = ReferenceEquals(row, editingRow);
+            row.Element.Opacity = editingRow is not null && !editing ? 0.4 : 1.0;
+            row.ValueText.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
+            if (row.EditorPill is not null) row.EditorPill.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+            if (editing && row.EditValueText is not null) row.EditValueText.Text = row.ValueText.Text;
+            row.Element.Tag = editing ? "Editing" : null;
         }
     }
 
@@ -374,6 +395,37 @@ public sealed class TvSettingsScreen : TvScreenBase
             HorizontalAlignment = HorizontalAlignment.Right,
             Foreground = _valueBrush,
         };
+        var editForeground = (Brush)FindResource("TvOnAccentBrush");
+        var editValueText = new TextBlock
+        {
+            Text = valueText.Text,
+            FontSize = 19,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = editForeground,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var editorPill = new Border
+        {
+            Background = (Brush)FindResource("TvAccentBrush"),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(14, 4, 14, 4),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Visibility = Visibility.Collapsed,
+            Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Children =
+                {
+                    new TextBlock { Text = "←", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = editForeground, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) },
+                    editValueText,
+                    new TextBlock { Text = "→", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = editForeground, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) },
+                },
+            },
+        };
+        var valueHost = new Grid { VerticalAlignment = VerticalAlignment.Center };
+        valueHost.Children.Add(valueText);
+        valueHost.Children.Add(editorPill);
         var row = new Button
         {
             Style = TvTheme.Style(this, "TvRowButton"),
@@ -382,7 +434,7 @@ public sealed class TvSettingsScreen : TvScreenBase
             Margin = new Thickness(0, 0, 0, 8),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Content = BuildRowContent(labelKey, valueText),
+            Content = BuildRowContent(labelKey, valueHost),
         };
         var focusableIndex = _rows.Count(existing => existing.Focusable);
         row.Click += (_, _) =>
@@ -396,7 +448,7 @@ public sealed class TvSettingsScreen : TvScreenBase
             valueText.Text = value();
         };
         _list.Children.Add(row);
-        var settingRow = new SettingRow(id, row, valueText, value, adjust, Focusable: true, Interactive: !actionRow);
+        var settingRow = new SettingRow(id, row, valueText, value, adjust, Focusable: true, Interactive: !actionRow, EditorPill: editorPill, EditValueText: editValueText);
         _rows.Add(settingRow);
         return settingRow;
     }
@@ -432,7 +484,7 @@ public sealed class TvSettingsScreen : TvScreenBase
         return settingRow;
     }
 
-    private static Grid BuildRowContent(string labelKey, TextBlock valueText)
+    private static Grid BuildRowContent(string labelKey, FrameworkElement valueContent)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -445,8 +497,8 @@ public sealed class TvSettingsScreen : TvScreenBase
             Margin = new Thickness(0, 0, 24, 0),
         };
         grid.Children.Add(label);
-        Grid.SetColumn(valueText, 1);
-        grid.Children.Add(valueText);
+        Grid.SetColumn(valueContent, 1);
+        grid.Children.Add(valueContent);
         return grid;
     }
 
@@ -775,6 +827,7 @@ public sealed class TvSettingsScreen : TvScreenBase
     private void RefreshValues()
     {
         foreach (var row in _rows) row.ValueText.Text = row.Value();
+        if (_editingIndex >= 0) UpdateEditingAppearance();
     }
 
     private string ValueEndAction() => AppStrings.Get(_context.Settings.PlaybackEndAction == "play_next_episode"
@@ -806,5 +859,7 @@ public sealed class TvSettingsScreen : TvScreenBase
         Func<string> Value,
         Action<int> Adjust,
         bool Focusable,
-        bool Interactive);
+        bool Interactive,
+        Border? EditorPill = null,
+        TextBlock? EditValueText = null);
 }

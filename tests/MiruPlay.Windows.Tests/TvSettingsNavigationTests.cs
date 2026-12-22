@@ -61,11 +61,14 @@ public sealed class TvSettingsNavigationTests
         shell.SimulateAction(TvInputAction.Select);
         Pump();
         Assert.True(screen.IsEditing);
+        Assert.True(screen.ShowsEditingAffordance);
+        Assert.Equal(AppStrings.Get("tv.hint.settingsEditing"), shell.HintTextBlock.Text);
 
         shell.SimulateAction(TvInputAction.Right);
         Pump();
         Assert.NotEqual(original, context.Settings.PlaybackEndAction);
         Assert.False(shell.IsNavFocused);
+        Assert.True(screen.ShowsEditingAffordance);
 
         shell.SimulateAction(TvInputAction.Left);
         Pump();
@@ -74,6 +77,8 @@ public sealed class TvSettingsNavigationTests
         shell.SimulateAction(TvInputAction.Back);
         Pump();
         Assert.False(screen.IsEditing);
+        Assert.False(screen.ShowsEditingAffordance);
+        Assert.Equal(AppStrings.Get("tv.hint.settings"), shell.HintTextBlock.Text);
         Assert.False(shell.IsNavFocused);
 
         shell.SimulateAction(TvInputAction.Left);
@@ -104,10 +109,12 @@ public sealed class TvSettingsNavigationTests
         shell.SimulateAction(TvInputAction.Select);
         Pump();
         Assert.True(screen.IsEditing);
+        Assert.True(screen.ShowsEditingAffordance);
 
         shell.SimulateAction(TvInputAction.Back);
         Pump();
         Assert.False(screen.IsEditing);
+        Assert.False(screen.ShowsEditingAffordance);
         Assert.False(shell.IsNavFocused);
         Assert.Equal(TvScreenId.Settings, shell.Navigator.Current);
     });

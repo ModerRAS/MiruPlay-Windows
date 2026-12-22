@@ -14,6 +14,8 @@
     <SolidColorBrush x:Key="TvTextMutedBrush" Color="#FF9696A2" />
     <SolidColorBrush x:Key="TvAccentBrush" Color="{StaticResource TvAccentColor}" />
     <SolidColorBrush x:Key="TvAccentSoftBrush" Color="#3360CDFF" />
+    <SolidColorBrush x:Key="TvAccentEditingBrush" Color="#FF102A3A" />
+    <SolidColorBrush x:Key="TvOnAccentBrush" Color="#FF06141C" />
     <SolidColorBrush x:Key="TvDangerBrush" Color="#FFFF8A8A" />
     <SolidColorBrush x:Key="TvScrimBrush" Color="#CC000000" />
     <SolidColorBrush x:Key="TvProgressTrackBrush" Color="#FF3A3A44" />
@@ -541,6 +543,11 @@
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource TvSurfaceHoverBrush}" />
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Editing">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource TvAccentEditingBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource TvAccentBrush}" />
+                            <Setter TargetName="Root" Property="BorderThickness" Value="2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

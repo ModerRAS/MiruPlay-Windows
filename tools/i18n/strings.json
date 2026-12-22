@@ -8422,11 +8422,11 @@
     "en-GB": "↑↓ Select   OK Edit   ← / Back Sidebar"
   },
   "tv.hint.settingsEditing": {
-    "zh-CN": "←→ 修改   OK / Back 完成",
-    "zh-TW": "←→ 修改   OK / Back 完成",
-    "zh-HK": "←→ 修改   OK / Back 完成",
-    "en-US": "←→ Adjust   OK / Back Done",
-    "en-GB": "←→ Adjust   OK / Back Done"
+    "zh-CN": "● 编辑中   ← → 更改   OK / Back 完成",
+    "zh-TW": "● 編輯中   ← → 更改   OK / Back 完成",
+    "zh-HK": "● 編輯中   ← → 更改   OK / Back 完成",
+    "en-US": "● Editing   ← → Change   OK / Back Done",
+    "en-GB": "● Editing   ← → Change   OK / Back Done"
   },
   "tv.loading": {
     "zh-CN": "正在加载媒体库…",
