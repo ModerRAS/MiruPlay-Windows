@@ -8415,11 +8415,18 @@
     "en-GB": "OK Type   ←→ Move   Back Return"
   },
   "tv.hint.settings": {
-    "zh-CN": "←→ 修改   OK 切换   Back 返回",
-    "zh-TW": "←→ 修改   OK 切换   Back 返回",
-    "zh-HK": "←→ 修改   OK 切换   Back 返回",
-    "en-US": "←→ Adjust   OK Toggle   Back Return",
-    "en-GB": "←→ Adjust   OK Toggle   Back Return"
+    "zh-CN": "↑↓ 选择   OK 进入编辑   ← / Back 侧边栏",
+    "zh-TW": "↑↓ 選擇   OK 進入編輯   ← / Back 側邊欄",
+    "zh-HK": "↑↓ 選擇   OK 進入編輯   ← / Back 側邊欄",
+    "en-US": "↑↓ Select   OK Edit   ← / Back Sidebar",
+    "en-GB": "↑↓ Select   OK Edit   ← / Back Sidebar"
+  },
+  "tv.hint.settingsEditing": {
+    "zh-CN": "● 编辑中   ← → 更改   OK / Back 完成",
+    "zh-TW": "● 編輯中   ← → 更改   OK / Back 完成",
+    "zh-HK": "● 編輯中   ← → 更改   OK / Back 完成",
+    "en-US": "● Editing   ← → Change   OK / Back Done",
+    "en-GB": "● Editing   ← → Change   OK / Back Done"
   },
   "tv.loading": {
     "zh-CN": "正在加载媒体库…",

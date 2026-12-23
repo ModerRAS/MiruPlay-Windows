@@ -1206,7 +1206,8 @@
   <data name="tv.hint.library" xml:space="preserve"><value>←→ 选择  ↑↓ 换行  翻页在边缘   OK 详情   Back 返回</value></data>
   <data name="tv.hint.detail" xml:space="preserve"><value>←→ 选择剧集   OK 播放   Back 返回</value></data>
   <data name="tv.hint.search" xml:space="preserve"><value>OK 输入   ←→ 移动   Back 返回</value></data>
-  <data name="tv.hint.settings" xml:space="preserve"><value>←→ 修改   OK 切换   Back 返回</value></data>
+  <data name="tv.hint.settings" xml:space="preserve"><value>↑↓ 选择   OK 进入编辑   ← / Back 侧边栏</value></data>
+  <data name="tv.hint.settingsEditing" xml:space="preserve"><value>● 编辑中   ← → 更改   OK / Back 完成</value></data>
   <data name="tv.loading" xml:space="preserve"><value>正在加载媒体库…</value></data>
   <data name="tv.loading.detail" xml:space="preserve"><value>读取已配置的 MLIP 来源（不会扫描）</value></data>
   <data name="tv.error.library" xml:space="preserve"><value>无法加载媒体库</value></data>
