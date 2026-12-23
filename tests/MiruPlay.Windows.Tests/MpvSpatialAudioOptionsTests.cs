@@ -95,6 +95,7 @@ public sealed class MpvSpatialAudioOptionsTests : IDisposable
             Assert.True(File.Exists(config), $"missing {config}");
             var text = File.ReadAllText(config);
             Assert.Contains("render:", text);
+            Assert.Contains("output_channel_mapping: by_name", text);
             Assert.Contains("current_layout:", text);
             Assert.Contains("speakers:", text);
         }

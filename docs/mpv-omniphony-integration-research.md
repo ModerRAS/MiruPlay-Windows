@@ -3,7 +3,7 @@
 > 日期：2026-12-21（UTC+8） · 性质：调研结论（初稿）；同日已按结论落地，实施进展见下方说明。
 > 关联文档：[HDR、全景声直通与 Dolby Vision 说明](playback-hdr-atmos.md)。本文第 2 节的 Omniphony 事实以本报告为准，旧文该节是 2026-12-14 之前的快照。
 
-> **实施更新（2026-12-21 晚）**：已用 `mgth/mpv orender-v0.8.0` + `ao_aes67.c` 自建合并运行时（`runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.6.zip`，144 DLL，含 `ad_orender`/`ao_asio`/`ao_aes67` 与 `orender.dll` + 三个桥 DLL），ABI 3 的 `ao_aes67` 支持 1–64 声道。因此下文“首版不支持 AES67/ASIO 多声道、7.1.4/9.1.6 留到后面、先做 spike”的阶段性建议已被实施取代：现在空间音频可与 ASIO（`ao=asio`）或 AES67（16ch/64ch）组合，仍与直通、DSP 图互斥。实测 libmpv + ad_orender 把 1s E-AC-3 JOC 样本渲染为 12ch(7.1.4) 与 16ch(9.1.6) / 48 kHz / float32 WAV；未在真实 ASIO/AES67 硬件上验证。
+> **实施更新（2026-12-21 晚）**：已用 `mgth/mpv orender-v0.8.0` + `ao_aes67.c` 自建合并运行时（`runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.7.zip`，144 DLL，含 `ad_orender`/`ao_asio`/`ao_aes67` 与 `orender.dll` + 三个桥 DLL），ABI 3 的 `ao_aes67` 支持 1–64 声道。因此下文“首版不支持 AES67/ASIO 多声道、7.1.4/9.1.6 留到后面、先做 spike”的阶段性建议已被实施取代：现在空间音频可与 ASIO（`ao=asio`）或 AES67（16ch/64ch）组合，仍与直通、DSP 图互斥。实测 libmpv + ad_orender 把 1s E-AC-3 JOC 样本渲染为 12ch(7.1.4) 与 16ch(9.1.6) / 48 kHz / float32 WAV；未在真实 ASIO/AES67 硬件上验证。
 
 ## 结论先说
 

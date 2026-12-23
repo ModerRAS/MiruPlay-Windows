@@ -157,7 +157,7 @@ if (-not (Test-Path $libMpvPath)) {
     if ($SkipLibMpvDownload) { throw "libmpv runtime is missing: $libMpvPath" }
     Invoke-Checked { & (Join-Path $PSScriptRoot 'Get-LibMpvRuntime.ps1') -Destination $libMpvDirectory } 'AES67 libmpv runtime acquisition failed'
 }
-$expectedLibMpvHash = 'b20b715f7667ed4442f45832a88e405d1a686ccfab378c2cb1a53e62178ceb08'
+$expectedLibMpvHash = '7909d13f2523a6075b4b0717647dbb3308f9b34ace22b5b53735f9a7945c5b05'
 $expectedAes67BridgeHash = 'f549768e90441ff70491f84e3718974d1846c89038e42b4222b0bb53fa5031ee'
 $expectedLibMpvDllCount = 144
 $actualLibMpvHash = (Get-FileHash -Algorithm SHA256 $libMpvPath).Hash.ToLowerInvariant()

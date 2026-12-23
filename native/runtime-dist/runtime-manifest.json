@@ -1,7 +1,7 @@
 {
-  "name": "miruplay-libmpv-spatial-0.42.0-miruplay.6",
-  "archiveSha256": "e09d0f24f19d6cbef99c6743332c960d2521a6c5be2863e1550ca65fce6779c8",
-  "archiveBytes": 84310420,
+  "name": "miruplay-libmpv-spatial-0.42.0-miruplay.7",
+  "archiveSha256": "2221b204e2e225f8fec0dc0bf220c2270fa5ae90acc660d2e4daef6ee1677ed5",
+  "archiveBytes": 80793490,
   "mpvVersion": "mpv v0.42.0 (mgth/mpv orender-v0.8.0 + MiruPlay ao_aes67)",
   "ffmpegVersion": "9.1",
   "engineVersion": "Omniphony 0.8.0",
@@ -371,7 +371,7 @@
     {
       "name": "libmpv-2.dll",
       "bytes": 4383491,
-      "sha256": "b20b715f7667ed4442f45832a88e405d1a686ccfab378c2cb1a53e62178ceb08"
+      "sha256": "7909d13f2523a6075b4b0717647dbb3308f9b34ace22b5b53735f9a7945c5b05"
     },
     {
       "name": "libmujs.dll",
