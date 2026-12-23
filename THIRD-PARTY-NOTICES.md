@@ -16,7 +16,7 @@ The runtime DLLs remain the property of their respective upstream projects and a
 
 - Engine: [Omniphony](https://github.com/mgth/Omniphony) v0.8.0 (`orender.dll`, `omniphony-tracker.exe`, VBAP renderer, decoder bridge API), GPL-3.0-or-later. License text: `licenses/Omniphony-GPL-3.0.txt`.
 - Decoder bridge: [harletty-bridge](https://github.com/harletty/harletty-bridge) v0.10.0 — `harletty_dolby_bridge.dll` (Dolby TrueHD / E-AC-3 JOC / AC-3, including the Apache-2.0 `truehd` decoder), `harletty_dts_bridge.dll` (DTS / DTS-HD / DTS:X / Auro-3D; the DCA code is LGPL-2.1-or-later), `harletty_iamf_bridge.dll` (IAMF/Eclipsa; `iamf-rs`). The bridges are GPL-3.0-or-later. License and notice texts: `licenses/harletty/`.
-- Speaker layout presets and the generated `runtime/spatial/configs/*.yaml` files come from Omniphony v0.8.0 `layouts/` (same GPL-3.0-or-later).
+- Base speaker layout presets and the generated `runtime/spatial/configs/*.yaml` files come from Omniphony v0.8.0 `layouts/` (same GPL-3.0-or-later), with MiruPlay additions (2.1.2, 3.1.2, 4.1.2, 4.1.4, 5.1.4, 7.1.6, 9.1.2, 9.1.4) and top-middle alignment for the `.2` presets. These modifications remain under GPL-3.0-or-later.
 - Decoder code is an independent implementation (Dolby/DTS official certification is not claimed). It renders to N-channel float PCM; it does not pass through Atmos/DTS:X bitstreams to an AVR.
 
 ## aes67-tx (native AES67 output bridge)

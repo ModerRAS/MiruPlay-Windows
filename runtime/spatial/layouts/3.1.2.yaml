@@ -1,0 +1,49 @@
+# Dolby Atmos 3.1.2 overhead layout: left/center/right bed, subwoofer, and top-middle height pair.
+# Normalized Cartesian coordinates; LFE remains non-spatialized.
+# Total: 6 channels (including LFE)
+
+name: "MiruPlay 3.1.2"
+radius_m: 1
+speakers:
+  - name: "FL"
+    coord_mode: "cartesian"
+    x: -1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "FR"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "C"
+    coord_mode: "cartesian"
+    x: 0.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "LFE"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 1.0
+    z: -0.5
+    spatialize: false
+    delay_ms: 0
+  - name: "TSL"
+    coord_mode: "cartesian"
+    x: -1.0
+    y: 0.0
+    z: 1.0
+    spatialize: true
+    delay_ms: 0
+  - name: "TSR"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 0.0
+    z: 1.0
+    spatialize: true
+    delay_ms: 0
