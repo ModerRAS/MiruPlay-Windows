@@ -89,6 +89,25 @@ public sealed class TvSettingsScreen : TvScreenBase
         }
     }
 
+    /// <summary>Id of the row the content zone is focused on (for navigation tests and diagnostics).</summary>
+    internal string ActiveRowId
+    {
+        get
+        {
+            var focusables = _rows.Where(row => row.Focusable).ToList();
+            return ActiveIndex >= 0 && ActiveIndex < focusables.Count ? focusables[ActiveIndex].Id : string.Empty;
+        }
+    }
+
+    internal bool ActiveRowIsInteractive
+    {
+        get
+        {
+            var focusables = _rows.Where(row => row.Focusable).ToList();
+            return ActiveIndex >= 0 && ActiveIndex < focusables.Count && focusables[ActiveIndex].Interactive;
+        }
+    }
+
     public override bool HandleAction(TvInputAction action)
     {
         if (_editingIndex >= 0)

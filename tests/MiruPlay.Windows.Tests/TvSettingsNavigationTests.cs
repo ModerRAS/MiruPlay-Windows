@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using System.Text.Json;
 using MiruPlay.Windows.Services;
 using MiruPlay.Windows.Tv;
 
@@ -130,6 +131,105 @@ public sealed class TvSettingsNavigationTests
         shell.SimulateAction(TvInputAction.Select);
         Pump();
         Assert.False(screen.IsEditing);
+    });
+
+    [Fact]
+    public void EverySettingsRowIsBrowsedWithoutChangingValuesAndInteractiveRowsEnterEditMode() => OnSta((context, shell) =>
+    {
+        var screen = Assert.IsType<TvSettingsScreen>(shell.CurrentScreen);
+        var zone = Assert.IsType<TvZone>(screen.ActiveZone);
+        var rowCount = zone.Items.Count;
+        Assert.True(rowCount >= 30, "expected the full settings list, found " + rowCount + " focusable rows");
+        var interactiveIds = new List<string>();
+        var allIds = new List<string>();
+
+        for (var i = 0; i < rowCount; i++)
+        {
+            Assert.Equal(i, screen.ActiveIndex);
+            var id = screen.ActiveRowId;
+            allIds.Add(id);
+            var before = JsonSerializer.Serialize(context.Settings);
+            Assert.False(screen.IsEditing);
+
+            // Browse mode must be inert: Right does nothing here, Left leaves for the rail and returns to this row.
+            shell.SimulateAction(TvInputAction.Right);
+            Pump();
+            Assert.False(screen.IsEditing);
+            Assert.Equal(before, JsonSerializer.Serialize(context.Settings));
+
+            shell.SimulateAction(TvInputAction.Left);
+            Pump();
+            Assert.True(shell.IsNavFocused);
+            Assert.Equal(TvScreenId.Settings, shell.Navigator.Current);
+            Assert.Equal(before, JsonSerializer.Serialize(context.Settings));
+            shell.SimulateAction(TvInputAction.Right);
+            Pump();
+            Assert.False(shell.IsNavFocused);
+            Assert.Equal(i, screen.ActiveIndex);
+            Assert.Equal(before, JsonSerializer.Serialize(context.Settings));
+
+            if (screen.ActiveRowIsInteractive)
+            {
+                interactiveIds.Add(id);
+                shell.SimulateAction(TvInputAction.Select);
+                Pump();
+                Assert.True(screen.IsEditing, id + ": Select must enter edit mode");
+                Assert.True(screen.ShowsEditingAffordance, id + ": edit mode must be prominent");
+                Assert.Equal(AppStrings.Get("tv.hint.settingsEditing"), shell.HintTextBlock.Text);
+
+                shell.SimulateAction(TvInputAction.Right);
+                Pump();
+                Assert.True(screen.IsEditing, id + ": Right adjusts inside edit mode");
+                Assert.True(screen.ShowsEditingAffordance, id + ": the edit pill must mirror the adjusted value");
+                var afterRight = JsonSerializer.Serialize(context.Settings);
+                Assert.True(afterRight != before, id + ": Right must change the setting");
+
+                shell.SimulateAction(TvInputAction.Left);
+                Pump();
+                Assert.True(screen.IsEditing, id + ": Left stays in edit mode");
+                Assert.True(screen.ShowsEditingAffordance, id + ": the edit pill must mirror the adjusted value");
+
+                shell.SimulateAction(TvInputAction.Back);
+                Pump();
+                Assert.False(screen.IsEditing, id + ": Back leaves edit mode");
+                Assert.False(screen.ShowsEditingAffordance, id + ": the edit affordance must disappear");
+                Assert.Equal("settings", screen.ActiveZone?.Id);
+                Assert.False(shell.IsNavFocused);
+                Assert.Equal(AppStrings.Get("tv.hint.settings"), shell.HintTextBlock.Text);
+            }
+            else
+            {
+                // The exit row closes the shell; every other non-interactive row must ignore Select without entering edit mode.
+                if (id != "exit")
+                {
+                    shell.SimulateAction(TvInputAction.Select);
+                    Pump();
+                }
+                Assert.False(screen.IsEditing, id + ": non-interactive row must not enter edit mode");
+                Assert.False(screen.ShowsEditingAffordance, id + ": non-interactive row must not show the edit affordance");
+            }
+
+            if (i + 1 < rowCount)
+            {
+                shell.SimulateAction(TvInputAction.Down);
+                Pump();
+            }
+        }
+
+        var expectedInteractiveIds = new List<string>
+        {
+            "endAction", "subtitle", "hdrMode", "audioPassthrough", "upscaleQuality", "anime4kPreset", "interpolation",
+            "rifeFactor", "rifeModel", "rifeHeight", "rifeGpuThread",
+            "startMode", "preset", "exitHold", "gamepad", "gamepadDeadzone", "gamepadLayout", "clock", "sound"
+        };
+        Assert.Equal(expectedInteractiveIds, interactiveIds);
+        Assert.Contains("rifeStatus", allIds);
+        Assert.Contains("gamepadBackend", allIds);
+        Assert.Contains("sourceName", allIds);
+        Assert.Contains("scheduleSource", allIds);
+        Assert.Contains("updateCheck", allIds);
+        Assert.Contains("version", allIds);
+        Assert.Contains("exit", allIds);
     });
 
     private static void Pump()
