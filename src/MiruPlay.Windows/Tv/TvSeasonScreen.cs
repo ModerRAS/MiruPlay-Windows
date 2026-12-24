@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MiruPlay.Windows.Models;
 using MiruPlay.Windows.Services;
@@ -23,7 +22,6 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
     private const double SeasonPlaceholderHeight = 330;
     private const double SchedulePosterWidth = 110;
     private const double SchedulePosterHeight = 160;
-    private static readonly Dictionary<string, ImageSource?> PosterCache = new(StringComparer.OrdinalIgnoreCase);
 
     private enum NewSeasonMode { Schedule, Season }
 
@@ -40,15 +38,18 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
     private readonly ScrollViewer _seasonScroll;
     private readonly ScrollViewer _scheduleScroll;
     private readonly List<FrameworkElement> _seasonCards = [];
+    private readonly List<TvZone> _seasonDayZones = [];
     private readonly List<(TvPosterCard Card, string? Path)> _seasonPosterSources = [];
     private readonly List<TvZone> _scheduleRowZones = [];
+    private readonly List<(TvPosterCard Card, string? Url)> _schedulePosterRequests = [];
     private readonly TvBangumiCalendarService _calendar;
     private readonly AirRadarScheduleService _airRadar;
+    private readonly TvSchedulePosterLoader _airRadarPosterLoader;
+    private readonly TvSchedulePosterLoader _calendarPosterLoader;
     private IReadOnlyList<LibrarySeries>? _seasonBuiltFor;
     private int _seasonBuildVersion;
     private TvZone? _modeZone;
     private TvZone? _weekZone;
-    private TvZone? _seasonZone;
     private TvBangumiCalendarData? _calendarData;
     private NewSeasonMode _mode = NewSeasonMode.Schedule;
     private int _weekOffset;
@@ -77,6 +78,8 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
         _airRadar = new AirRadarScheduleService(
             () => _context.Settings.ScheduleDataSourceUrl,
             handler: OutboundHttpProxy.CreateHandler(config.RssProxyEnabled, config.RssProxyHost, config.RssProxyPort));
+        _airRadarPosterLoader = new TvSchedulePosterLoader((url, token) => _airRadar.GetImageAsync(url, token));
+        _calendarPosterLoader = new TvSchedulePosterLoader((url, token) => _calendar.GetImageAsync(url, token));
 
         var header = new StackPanel { Margin = new Thickness(64, 26, 64, 0) };
         header.Children.Add(new TextBlock
@@ -244,10 +247,34 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
                 return true;
             }
         }
-        else if (ActiveZone == _seasonZone && action == TvInputAction.Up && ActiveIndex < Columns)
+        else if (_mode == NewSeasonMode.Season && ActiveZone is { } seasonZone && action is TvInputAction.Up or TvInputAction.Down)
         {
-            FocusZone(_modeZone!, (int)NewSeasonMode.Season);
-            return true;
+            var dayIndex = _seasonDayZones.IndexOf(seasonZone);
+            if (dayIndex >= 0)
+            {
+                var row = ActiveIndex / Columns;
+                var column = ActiveIndex % Columns;
+                if (action == TvInputAction.Up && row == 0)
+                {
+                    if (dayIndex == 0)
+                    {
+                        FocusZone(_modeZone!, (int)NewSeasonMode.Season);
+                        return true;
+                    }
+                    var previous = _seasonDayZones[dayIndex - 1];
+                    var previousRowStart = ((previous.Items.Count - 1) / Columns) * Columns;
+                    var previousColumn = Math.Min(column, previous.Items.Count - 1 - previousRowStart);
+                    FocusZone(previous, previousRowStart + previousColumn);
+                    return true;
+                }
+                if (action == TvInputAction.Down && ActiveIndex + Columns >= seasonZone.Items.Count)
+                {
+                    if (dayIndex + 1 >= _seasonDayZones.Count) return false;
+                    var next = _seasonDayZones[dayIndex + 1];
+                    FocusZone(next, Math.Min(column, next.Items.Count - 1));
+                    return true;
+                }
+            }
         }
         return base.HandleAction(action);
     }
@@ -333,9 +360,9 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
         {
             if (_scheduleRowZones.Count > 0) FocusRow(0, 0);
         }
-        else if (_seasonZone is { Items.Count: > 0 })
+        else if (_seasonDayZones.Count > 0)
         {
-            FocusZone(_seasonZone, 0);
+            FocusZone(_seasonDayZones[0], 0);
         }
     }
 
@@ -421,6 +448,9 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
         foreach (var zone in _scheduleRowZones) UnregisterZone(zone);
         _scheduleRowZones.Clear();
         _scheduleBody.Children.Clear();
+        _airRadarPosterLoader.BeginGeneration();
+        _calendarPosterLoader.BeginGeneration();
+        _schedulePosterRequests.Clear();
         if (_airRadarData is not null)
         {
             BuildAirRadarSchedule();
@@ -502,6 +532,15 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
             RegisterZone(zone);
             _scheduleRowZones.Add(zone);
         }
+        ApplySchedulePosters(_calendarPosterLoader);
+    }
+
+    private void ApplySchedulePosters(TvSchedulePosterLoader loader)
+    {
+        if (_disposed || _schedulePosterRequests.Count == 0) return;
+        var requests = _schedulePosterRequests.ToList();
+        _schedulePosterRequests.Clear();
+        loader.Load(requests, Dispatcher);
     }
 
     private void BuildAirRadarSchedule()
@@ -560,6 +599,7 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
             RegisterZone(zone);
             _scheduleRowZones.Add(zone);
         }
+        ApplySchedulePosters(_airRadarPosterLoader);
     }
 
     private TvPosterCard CreateAirRadarCard(AirRadarLocalEntry entry, DayOfWeek weekday)
@@ -585,36 +625,8 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
             if (local is not null) _shell.ShowDetail(local);
             else _shell.ShowToast(AppStrings.Get("tv.schedule.notInLibrary", entry.Item.DisplayName()));
         };
-        _ = LoadAirRadarPosterAsync(card, entry.Item.Image);
+        _schedulePosterRequests.Add((card, entry.Item.Image));
         return card;
-    }
-
-    private async Task LoadAirRadarPosterAsync(TvPosterCard card, string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        try
-        {
-            if (!PosterCache.TryGetValue(url, out var image))
-            {
-                var bytes = await _airRadar.GetImageAsync(url);
-                if (bytes is null) return;
-                using var stream = new MemoryStream(bytes);
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.DecodePixelWidth = 220;
-                bitmap.StreamSource = stream;
-                bitmap.EndInit();
-                bitmap.Freeze();
-                image = bitmap;
-                PosterCache[url] = image;
-            }
-            if (!_disposed && image is not null) card.PosterSource = image;
-        }
-        catch (Exception error) when (error is IOException or NotSupportedException or ArgumentException or InvalidOperationException)
-        {
-            // Missing poster must not hide the schedule entry.
-        }
     }
 
     private static TvAirWeekday ToTvWeekday(DayOfWeek weekday) => weekday == DayOfWeek.Sunday
@@ -647,7 +659,7 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
             if (local is not null) _shell.ShowDetail(local);
             else _shell.ShowToast(AppStrings.Get("tv.schedule.notInLibrary", entry.Item.DisplayName));
         };
-        _ = LoadPosterAsync(card, entry.Item.ImageUrl);
+        _schedulePosterRequests.Add((card, entry.Item.ImageUrl));
         return card;
     }
 
@@ -659,7 +671,8 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
 
     private void BuildSeason()
     {
-        if (_seasonZone is not null) UnregisterZone(_seasonZone);
+        foreach (var zone in _seasonDayZones) UnregisterZone(zone);
+        _seasonDayZones.Clear();
         _seasonGroups.Children.Clear();
         _seasonCards.Clear();
         _seasonPosterSources.Clear();
@@ -687,11 +700,13 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
                     Margin = new Thickness(0, weekIndex == 0 ? 6 : 16, 0, 8),
                 });
                 var grid = new UniformGrid { Columns = Columns };
+                var dayCards = new List<FrameworkElement>();
                 foreach (var item in week.Series)
                 {
                     var card = CreateSeasonCard(item);
                     grid.Children.Add(card);
                     _seasonCards.Add(card);
+                    dayCards.Add(card);
                 }
                 var remainder = week.Series.Count % Columns;
                 if (remainder != 0)
@@ -707,6 +722,15 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
                     }
                 }
                 _seasonGroups.Children.Add(grid);
+                if (dayCards.Count > 0)
+                {
+                    // Every weekday starts at visual column zero in its own grid. A single
+                    // flattened grid misaligned logical columns between weekdays, so Left
+                    // from a middle Tuesday card could be treated as a first-column edge.
+                    var dayZone = new TvZone($"season-grid-{groupIndex}-{weekIndex}", TvZoneKind.Grid, dayCards, Columns);
+                    RegisterZone(dayZone);
+                    _seasonDayZones.Add(dayZone);
+                }
                 weekIndex++;
             }
             groupIndex++;
@@ -723,8 +747,6 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
             });
         }
 
-        _seasonZone = new TvZone("season-grid", TvZoneKind.Grid, _seasonCards, Columns);
-        RegisterZone(_seasonZone);
         StartSeasonPosterLoading();
         if (_mode == NewSeasonMode.Season) UpdateStatusText();
     }
@@ -769,38 +791,12 @@ public sealed class TvSeasonScreen : TvScreenBase, IDisposable
         });
     }
 
-    private async Task LoadPosterAsync(TvPosterCard card, string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        try
-        {
-            if (!PosterCache.TryGetValue(url, out var image))
-            {
-                var bytes = await _calendar.GetImageAsync(url);
-                if (bytes is null) return;
-                using var stream = new MemoryStream(bytes);
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.DecodePixelWidth = 220;
-                bitmap.StreamSource = stream;
-                bitmap.EndInit();
-                bitmap.Freeze();
-                image = bitmap;
-                PosterCache[url] = image;
-            }
-            if (!_disposed && image is not null) card.PosterSource = image;
-        }
-        catch (Exception error) when (error is IOException or NotSupportedException or ArgumentException or InvalidOperationException)
-        {
-            // Missing poster must not hide the schedule entry.
-        }
-    }
-
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
+        _airRadarPosterLoader.Dispose();
+        _calendarPosterLoader.Dispose();
         _airRadar.Dispose();
         _calendar.Dispose();
     }
