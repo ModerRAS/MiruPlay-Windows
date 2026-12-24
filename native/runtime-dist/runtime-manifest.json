@@ -1,7 +1,7 @@
 {
-  "name": "miruplay-libmpv-spatial-0.42.0-miruplay.7",
-  "archiveSha256": "2221b204e2e225f8fec0dc0bf220c2270fa5ae90acc660d2e4daef6ee1677ed5",
-  "archiveBytes": 80793490,
+  "name": "miruplay-libmpv-spatial-0.42.0-miruplay.8",
+  "archiveSha256": "9b1d46e199be2ff4d1c0f325678a6ec89c6eabe65df901012becc20ae4879691",
+  "archiveBytes": 84918058,
   "mpvVersion": "mpv v0.42.0 (mgth/mpv orender-v0.8.0 + MiruPlay ao_aes67)",
   "ffmpegVersion": "9.1",
   "engineVersion": "Omniphony 0.8.0",
@@ -50,8 +50,8 @@
     },
     {
       "name": "harletty_dolby_bridge.dll",
-      "bytes": 2473472,
-      "sha256": "03ea6917b1a0a5fe17ff1ef20023a136f0a48b7bb06f89f4b996b46e3ebe2865"
+      "bytes": 3796480,
+      "sha256": "94d9cafd41e6c3512d3949fabf8633f36fee9c663aac924feb2770bdf94555de"
     },
     {
       "name": "harletty_dts_bridge.dll",
