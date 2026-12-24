@@ -16,13 +16,11 @@ public static class MpvSpatialAudioOptions
     public const string DefaultOutput = "wasapi";
     public static readonly IReadOnlyList<string> SupportedLayouts =
     [
-        "5.1", "7.1", "5.1.2", "7.1.4", "9.1.6",
-    ];
-
-    private static readonly string[] AllLayouts =
-    [
-        "2.0", "2.1", "4.0", "4.1", "5.0", "5.1", "5.1.2",
-        "6.1", "7.1", "7.1.2", "7.1.4", "9.1.6",
+        // Legacy layouts and the Dolby Atmos overhead speaker guide layouts.
+        // The same renderer presets are usable with DTS:X; 7.1.6 covers DTS:X Pro.
+        "2.0", "2.1", "2.1.2", "3.1.2", "4.0", "4.1", "4.1.2", "4.1.4",
+        "5.0", "5.1", "5.1.2", "5.1.4", "6.1", "7.1", "7.1.2", "7.1.4",
+        "7.1.6", "9.1.2", "9.1.4", "9.1.6",
     ];
 
     private static readonly string[] BridgeDllNames =
@@ -35,7 +33,7 @@ public static class MpvSpatialAudioOptions
     public static string NormalizeLayout(string? value)
     {
         var trimmed = value?.Trim();
-        return AllLayouts.FirstOrDefault(item => item.Equals(trimmed, StringComparison.OrdinalIgnoreCase))
+        return SupportedLayouts.FirstOrDefault(item => item.Equals(trimmed, StringComparison.OrdinalIgnoreCase))
                ?? DefaultLayout;
     }
 
@@ -52,15 +50,23 @@ public static class MpvSpatialAudioOptions
     {
         "2.0" => 2,
         "2.1" => 3,
+        "2.1.2" => 5,
+        "3.1.2" => 6,
         "4.0" => 4,
         "4.1" => 5,
+        "4.1.2" => 7,
+        "4.1.4" => 9,
         "5.0" => 5,
         "5.1" => 6,
         "5.1.2" => 8,
+        "5.1.4" => 10,
         "6.1" => 7,
         "7.1" => 8,
         "7.1.2" => 10,
         "7.1.4" => 12,
+        "7.1.6" => 14,
+        "9.1.2" => 12,
+        "9.1.4" => 14,
         "9.1.6" => 16,
         _ => 0,
     };

@@ -3,12 +3,12 @@
 > 日期：2026-12-21（UTC+8） · 性质：调研结论（初稿）；同日已按结论落地，实施进展见下方说明。
 > 关联文档：[HDR、全景声直通与 Dolby Vision 说明](playback-hdr-atmos.md)。本文第 2 节的 Omniphony 事实以本报告为准，旧文该节是 2026-12-14 之前的快照。
 
-> **实施更新（2026-12-21 晚）**：已用 `mgth/mpv orender-v0.8.0` + `ao_aes67.c` 自建合并运行时（`runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.6.zip`，144 DLL，含 `ad_orender`/`ao_asio`/`ao_aes67` 与 `orender.dll` + 三个桥 DLL），ABI 3 的 `ao_aes67` 支持 1–64 声道。因此下文“首版不支持 AES67/ASIO 多声道、7.1.4/9.1.6 留到后面、先做 spike”的阶段性建议已被实施取代：现在空间音频可与 ASIO（`ao=asio`）或 AES67（16ch/64ch）组合，仍与直通、DSP 图互斥。实测 libmpv + ad_orender 把 1s E-AC-3 JOC 样本渲染为 12ch(7.1.4) 与 16ch(9.1.6) / 48 kHz / float32 WAV；未在真实 ASIO/AES67 硬件上验证。
+> **实施更新（2026-12-21 晚）**：已用 `mgth/mpv orender-v0.8.0` + `ao_aes67.c` 自建合并运行时（`runtime-dist/miruplay-libmpv-spatial-0.42.0-miruplay.7.zip`，144 DLL，含 `ad_orender`/`ao_asio`/`ao_aes67` 与 `orender.dll` + 三个桥 DLL），ABI 3 的 `ao_aes67` 支持 1–64 声道。因此下文“首版不支持 AES67/ASIO 多声道、7.1.4/9.1.6 留到后面、先做 spike”的阶段性建议已被实施取代：现在空间音频可与 ASIO（`ao=asio`）或 AES67（16ch/64ch）组合，仍与直通、DSP 图互斥。实测 libmpv + ad_orender 把 1s E-AC-3 JOC 样本渲染为 12ch(7.1.4) 与 16ch(9.1.6) / 48 kHz / float32 WAV；未在真实 ASIO/AES67 硬件上验证。
 
 ## 结论先说
 
 1. **mpv-omniphony 不是解码器库本身。** 真正解码的是 [harletty-bridge](https://github.com/harletty/harletty-bridge) 的三个 Rust 插件（Dolby / DTS / IAMF），对象渲染是 [Omniphony](https://github.com/mgth/Omniphony) 的 `liborender`（VBAP）；`mpv-omniphony` 只是打包仓库，代码在 [`mgth/mpv`](https://github.com/mgth/mpv) fork 的 `ad_orender` 解码器和 `ao_asio` 输出里。它确实能**在播放器内软件解码并渲染** TrueHD Atmos、E-AC-3/AC-3 JOC、DTS / DTS-HD / DTS:X / Auro-3D 和 IAMF（Eclipsa）。
-2. **输出是 N 声道 float PCM，不是 Atmos/DTS:X 码流。** 对象经 VBAP 渲染到配置的扬声器布局（仓库自带 5.1.2 / 7.1.2 / 7.1.4 / 9.1.6 与 legacy 2.0–7.1），再回到 mpv 的音频链交给 AO。因此它与现有“功放解码 Atmos”的位流直通是**两种互斥路线**，不会点亮功放的 Atmos/DTS:X 灯。
+2. **输出是 N 声道 float PCM，不是 Atmos/DTS:X 码流。** 对象经 VBAP 渲染到配置的扬声器布局（仓库现提供 8 个 legacy 布局（2.0–7.1）与 12 个 Dolby Atmos overhead 布局（2.1.2/3.1.2/4.1.2/4.1.4/5.1.2/5.1.4/7.1.2/7.1.4/7.1.6/9.1.2/9.1.4/9.1.6）；同一套布局也用于 DTS:X / DTS:X Pro 对象渲染），再回到 mpv 的音频链交给 AO。因此它与现有“功放解码 Atmos”的位流直通是**两种互斥路线**，不会点亮功放的 Atmos/DTS:X 灯。
 3. **可行，且不必自己写解码器。** 上游已发布 `libmpv-omniphony-v0.8.0-windows-x86_64.zip`：`libmpv-2.dll` 与上游 libmpv 同一 C ABI，MiruPlay 现有的 P/Invoke 嵌入方式可直接加载；许可证 GPL-3.0-or-later 与本仓库一致。
 4. **推荐做法：保留现有默认运行时，新增一个由本仓库自建的“合并运行时”**——以 `mgth/mpv` 的 `orender-v0.8.0`（基于 mpv v0.42.0）为底，移植我们的 `native/mpv/ao_aes67.c`，把 `orender.dll` + 三个 harletty 桥 DLL 一起打进 `runtime-dist`，用新哈希门禁校验。空间音频作为**默认关闭的实验性设置**；打开后只对本次播放会话设置 `ad=orender` 等选项。
 5. **首版不要碰直通、DSP 和 AES67 三条现有音频路径**：直通与对象渲染二选一；空间音频开启时跳过 MiruPlay 的 DSP/响度滤波图（`channelsplit` 只认 stereo/5.1/7.1）；AES67 AO 只接受 mono/stereo/5.1/7.1（≤8 声道）。这三件事任意一项都能把“多声道已渲染”变回静音/失败。
@@ -52,7 +52,7 @@
 | DTS、DTS-HD、DTS:X、Auro-3D（DTS-HD 承载） | ✅ DTS 桥 | DTS:X 对象支持是 0.8/0.9 才补全的较新功能，验证面应比 TrueHD 更大 |
 | IAMF / Eclipsa Audio | ✅ IAMF 桥 | Windows 版把 Opus 静态链接进桥 |
 | AAC / FLAC / Opus 等普通音频 | 不经 orender | 仍走 mpv lavc；`channel-mode=host` 时上述 5 类 codec 的纯声道轨也走 lavc |
-| 输出 | 5.1.2 / 7.1.2 / 7.1.4 / 9.1.6；legacy 2.0 / 2.1 / 4.0 / 4.1 / 5.0 / 5.1 / 6.1 / 7.1 | 通过 YAML 扬声器坐标任意定；电平/削波由渲染器检测计量，v0.7.0 源码核查时**无 limiter**（v0.8.0 未逐行复核） |
+| 输出 | 20 个可选布局：8 个 legacy（2.0 / 2.1 / 4.0 / 4.1 / 5.0 / 5.1 / 6.1 / 7.1）与 12 个 Dolby Atmos overhead 布局（2.1.2 / 3.1.2 / 4.1.2 / 4.1.4 / 5.1.2 / 5.1.4 / 7.1.2 / 7.1.4 / 7.1.6 / 9.1.2 / 9.1.4 / 9.1.6），DTS:X 共用 | 通过 YAML 扬声器坐标任意定；电平/削波由渲染器检测计量，v0.7.0 源码核查时**无 limiter**（v0.8.0 未逐行复核） |
 
 必须讲清的限制：
 

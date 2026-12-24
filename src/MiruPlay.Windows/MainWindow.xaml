@@ -763,10 +763,25 @@
                         <StackPanel Grid.Column="1">
                             <CheckBox x:Name="AudioSpatialEnabledCheckBox" Click="AudioSpatialEnabled_Click" Content="{services:Loc playback.spatialEnable}" AutomationProperties.Name="{services:Loc playback.spatialEnable}" />
                             <ComboBox x:Name="AudioSpatialLayoutBox" Margin="0,8,0,0" SelectionChanged="AudioSpatialLayout_SelectionChanged" AutomationProperties.Name="{services:Loc playback.spatialLayout}">
+                                <ComboBoxItem Tag="2.0"><TextBlock Text="2.0" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="2.1"><TextBlock Text="2.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="2.1.2"><TextBlock Text="2.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="3.1.2"><TextBlock Text="3.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="4.0"><TextBlock Text="4.0" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="4.1"><TextBlock Text="4.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="4.1.2"><TextBlock Text="4.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="4.1.4"><TextBlock Text="4.1.4" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="5.0"><TextBlock Text="5.0" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
                                 <ComboBoxItem Tag="5.1"><TextBlock Text="5.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
-                                <ComboBoxItem Tag="7.1"><TextBlock Text="7.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
                                 <ComboBoxItem Tag="5.1.2"><TextBlock Text="5.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="5.1.4"><TextBlock Text="5.1.4" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="6.1"><TextBlock Text="6.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="7.1"><TextBlock Text="7.1" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="7.1.2"><TextBlock Text="7.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
                                 <ComboBoxItem Tag="7.1.4"><TextBlock Text="7.1.4" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="7.1.6"><TextBlock Text="7.1.6" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="9.1.2"><TextBlock Text="9.1.2" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
+                                <ComboBoxItem Tag="9.1.4"><TextBlock Text="9.1.4" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
                                 <ComboBoxItem Tag="9.1.6"><TextBlock Text="9.1.6" Style="{StaticResource ComboItemText}" /></ComboBoxItem>
                             </ComboBox>
                             <ComboBox x:Name="AudioSpatialOutputBox" Margin="0,8,0,0" SelectionChanged="AudioSpatialOutput_SelectionChanged" AutomationProperties.Name="{services:Loc playback.spatialOutput}">

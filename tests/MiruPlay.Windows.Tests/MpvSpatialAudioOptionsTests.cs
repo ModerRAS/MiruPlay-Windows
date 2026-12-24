@@ -56,10 +56,31 @@ public sealed class MpvSpatialAudioOptionsTests : IDisposable
         Assert.True(MpvSpatialAudioOptions.UsesAsio(asio));
         Assert.Contains("--ao=asio", arguments);
         Assert.Contains("--asio-device=ASIO4ALL v2", arguments);
+        Assert.DoesNotContain(arguments, argument => argument.StartsWith("--ao-asio-device=", StringComparison.Ordinal));
 
         var aes67 = asio with { AudioAes67Enabled = true, AudioAes67Interface = "192.168.1.20" };
         Assert.False(MpvSpatialAudioOptions.UsesAsio(aes67));
         Assert.DoesNotContain("--ao=asio", MpvSpatialAudioOptions.BuildArguments(aes67, "C:\\runtime"));
+    }
+
+    [Fact]
+    public void SpatialLayoutListCoversAllLegacyAndDolbyOverheadConfigurations()
+    {
+        var expected = new Dictionary<string, int>
+        {
+            ["2.0"] = 2, ["2.1"] = 3, ["2.1.2"] = 5, ["3.1.2"] = 6,
+            ["4.0"] = 4, ["4.1"] = 5, ["4.1.2"] = 7, ["4.1.4"] = 9,
+            ["5.0"] = 5, ["5.1"] = 6, ["5.1.2"] = 8, ["5.1.4"] = 10,
+            ["6.1"] = 7, ["7.1"] = 8, ["7.1.2"] = 10, ["7.1.4"] = 12,
+            ["7.1.6"] = 14, ["9.1.2"] = 12, ["9.1.4"] = 14, ["9.1.6"] = 16,
+        };
+
+        Assert.Equal(expected.Keys, MpvSpatialAudioOptions.SupportedLayouts);
+        foreach (var pair in expected)
+        {
+            Assert.Equal(pair.Key, MpvSpatialAudioOptions.NormalizeLayout(pair.Key));
+            Assert.Equal(pair.Value, MpvSpatialAudioOptions.ChannelCount(pair.Key));
+        }
     }
 
     [Fact]
@@ -94,8 +115,10 @@ public sealed class MpvSpatialAudioOptionsTests : IDisposable
             Assert.True(File.Exists(config), $"missing {config}");
             var text = File.ReadAllText(config);
             Assert.Contains("render:", text);
+            Assert.Contains("output_channel_mapping: by_name", text);
             Assert.Contains("current_layout:", text);
             Assert.Contains("speakers:", text);
+            Assert.Equal(MpvSpatialAudioOptions.ChannelCount(layout), text.Split("- name:").Length - 1);
         }
     }
 }

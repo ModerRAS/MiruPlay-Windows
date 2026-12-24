@@ -1,6 +1,7 @@
 # Generated from layouts/5.1.yaml for MiruPlay ad_orender (Omniphony v0.8.0).
 # Embedded layout: liborender only reads render.current_layout from a config.
 render:
+  output_channel_mapping: by_name
   current_layout:
     
     speakers:

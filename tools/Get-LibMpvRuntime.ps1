@@ -1,11 +1,11 @@
 param(
     [string]$Destination = (Join-Path $PSScriptRoot '..\runtime\libmpv'),
-    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-spatial-0.42.0-miruplay.6.zip')
+    [string]$ArchivePath = (Join-Path $PSScriptRoot '..\native\runtime-dist\miruplay-libmpv-spatial-0.42.0-miruplay.7.zip')
 )
 
 $ErrorActionPreference = 'Stop'
-$expectedArchiveHash = 'e09d0f24f19d6cbef99c6743332c960d2521a6c5be2863e1550ca65fce6779c8'
-$expectedLibraryHash = 'b20b715f7667ed4442f45832a88e405d1a686ccfab378c2cb1a53e62178ceb08'
+$expectedArchiveHash = '2221b204e2e225f8fec0dc0bf220c2270fa5ae90acc660d2e4daef6ee1677ed5'
+$expectedLibraryHash = '7909d13f2523a6075b4b0717647dbb3308f9b34ace22b5b53735f9a7945c5b05'
 $expectedBridgeHash = 'f549768e90441ff70491f84e3718974d1846c89038e42b4222b0bb53fa5031ee'
 $expectedEngineHash = '0e921b352d49a4b6b9ff245a8e1be05880eec50a172b0eda2da690102e43f306'
 $expectedDllCount = 144
