@@ -1,0 +1,148 @@
+diff --git a/bridge-family-dolby/src/dolby.rs b/bridge-family-dolby/src/dolby.rs
+index 91bc9ae..d371a95 100644
+--- a/bridge-family-dolby/src/dolby.rs
++++ b/bridge-family-dolby/src/dolby.rs
+@@ -242,6 +242,10 @@ pub struct DolbyPipeline {
+         Option<abi_stable::std_types::RVec<bridge_api::RChannelLabel>>,
+     /// TrueHD object metadata the bridge could not use, since the last reset.
+     pub(crate) truehd_oamd_warnings: OamdWarnings,
++    /// Whether a decoded TrueHD access unit actually carried a dynamic
++    /// (non-bed) OAMD object. A declared presentation alone is not enough:
++    /// plain TrueHD commonly has no presentation 3 and no object metadata.
++    pub(crate) truehd_has_objects: bool,
+     /// E-AC-3 object metadata the bridge could not use, since the last reset.
+     pub(crate) eac3_oamd_warnings: Eac3OamdWarnings,
+     /// The object metadata of a TrueHD access unit whose samples were dropped
+@@ -312,6 +316,7 @@ impl DolbyPipeline {
+             frame_count: 0,
+             truehd_spatial_labels: None,
+             truehd_oamd_warnings: OamdWarnings::default(),
++            truehd_has_objects: false,
+             eac3_oamd_warnings: Eac3OamdWarnings::default(),
+             truehd_carried_oamd: Vec::new(),
+             truehd_carried_new_segment: false,
+@@ -375,6 +380,7 @@ impl DolbyPipeline {
+         self.truehd_presentations_stale = false;
+         self.truehd_spatial_labels = None;
+         self.truehd_oamd_warnings = OamdWarnings::default();
++        self.truehd_has_objects = false;
+         self.eac3_oamd_warnings = Eac3OamdWarnings::default();
+         self.truehd_carried_oamd.clear();
+         self.truehd_carried_new_segment = false;
+@@ -638,8 +644,11 @@ impl DolbyPipeline {
+             // with a JOC payload, so it is the correct "has real objects" probe.
+             self.eac3_diag_stats.joc_frames > 0
+         } else {
+-            // Presentations 0–(MAX-2) are pure downmixes; the top presentation carries objects.
+-            self.presentation >= (MAX_PRESENTATIONS as u8) - 1
++            // A presentation number is only a container declaration. Plain
++            // TrueHD's presentation is often 3 without existing or without
++            // any object payload; routing that into the spatial object path
++            // renders silence. Classify from decoded non-bed OAMD objects.
++            self.truehd_has_objects
+         }
+     }
+ 
+@@ -2021,4 +2030,34 @@ mod input_switch {
+             "the burst after the E-AC-3 one decodes"
+         );
+     }
++
++    /// The presentation number is not object evidence: plain TrueHD defaults
++    /// to presentation 3 and must stay off the object renderer, while real
++    /// Atmos TrueHD with dynamic OAMD stays on it.
++    #[test]
++    fn truehd_objects_need_decoded_oamd_not_the_presentation_number() {
++        let mut plain = TestBridge::new(false);
++        let result = plain.push_packet(
++            RSlice::from_slice(&truehd::process::EXAMPLE_DATA[16..]),
++            RInputTransport::Raw,
++            0,
++        );
++        assert!(!result.frames.is_empty(), "plain TrueHD decodes");
++        assert!(
++            !plain.dolby.has_objects(),
++            "plain TrueHD has no dynamic OAMD objects"
++        );
++
++        let mut atmos = TestBridge::new(false);
++        let result = atmos.push_packet(
++            RSlice::from_slice(include_bytes!("../../harletty/tests/fixtures/atmos_objects.mlp")),
++            RInputTransport::Raw,
++            0,
++        );
++        assert!(!result.frames.is_empty(), "Atmos TrueHD decodes");
++        assert!(
++            atmos.dolby.has_objects(),
++            "Atmos TrueHD still carries dynamic OAMD objects"
++        );
++    }
+ }
+diff --git a/bridge-family-dolby/src/truehd_pipeline.rs b/bridge-family-dolby/src/truehd_pipeline.rs
+index 1044478..df2cf89 100644
+--- a/bridge-family-dolby/src/truehd_pipeline.rs
++++ b/bridge-family-dolby/src/truehd_pipeline.rs
+@@ -122,6 +122,8 @@ struct DrainContext<'a> {
+     presentations_stale: &'a mut bool,
+     total_samples: &'a mut u64,
+     declared_object_channels: &'a mut Option<RVec<bridge_api::RObjectChannel>>,
++    /// Sticky once a decoded OAMD carries a dynamic object.
++    has_objects: &'a mut bool,
+     spatial_labels: &'a mut Option<RVec<RChannelLabel>>,
+     oamd_warnings: &'a mut OamdWarnings,
+     /// See [`DolbyPipeline::truehd_carried_oamd`].
+@@ -592,6 +594,7 @@ pub(crate) fn place_decoded_for_test(
+         presentations_stale: &mut bridge.truehd_presentations_stale,
+         total_samples: &mut shared.total_samples,
+         declared_object_channels: &mut shared.declared_object_channels,
++        has_objects: &mut bridge.truehd_has_objects,
+         spatial_labels: &mut bridge.truehd_spatial_labels,
+         oamd_warnings: &mut bridge.truehd_oamd_warnings,
+         carried_oamd: &mut bridge.truehd_carried_oamd,
+@@ -672,6 +675,9 @@ fn build_thd_frame(
+             #[cfg(feature = "bridge-perf")]
+             ctx.perf,
+         );
++        if !meta.events.is_empty() {
++            *ctx.has_objects = true;
++        }
+         #[cfg(feature = "bridge-perf")]
+         {
+             metadata_events += meta.events.len();
+@@ -751,6 +757,7 @@ pub(crate) fn process_extractor_input(
+             presentations_stale: &mut bridge.truehd_presentations_stale,
+             total_samples: &mut shared.total_samples,
+             declared_object_channels: &mut shared.declared_object_channels,
++            has_objects: &mut bridge.truehd_has_objects,
+             spatial_labels: &mut bridge.truehd_spatial_labels,
+             oamd_warnings: &mut bridge.truehd_oamd_warnings,
+             carried_oamd: &mut bridge.truehd_carried_oamd,
+diff --git a/harletty/tests/fixtures/atmos_objects.mlp b/harletty/tests/fixtures/atmos_objects.mlp
+new file mode 100644
+index 0000000000000000000000000000000000000000..237dd1577a131ba6d5e65c46926da07900da1678
+GIT binary patch
+literal 4616
+zcmbuDKWHRn7{=e7o!y!J_w4MSKoGqfEzT|1U?AO18Evv&mGa{X$$@&GdPT7MPJ|00
+zGO0{)=zvWMg~dYU8mACRqfD7{<t*Y|0=poxML^$>s2lLPD{kRi7Jl#Z`(|c&Kla@$
+z{p)c4-t7kxxQ*{_L?ZIhNpc`^{p!QuVd?5mr_z0W+$vAAE4o&6ZIq|8M<OLH^|V@F
+z-d0$WZtTk+pUobNR7N8H1&MCf-%+T{MWvU-f9tEWiol9g|En0DD)l5eFI;z$Nco%D
+zu}FI=5-!yJ)_vp6=iWUs3)KrBHK@rir{in#n)l<265so^JCVVCiK8`1Vk<70l;m#i
+zmCDZd0ttOc6h6<f$j2@ydLp)Ls-|XIyGbmY_jVIcK6rmO5jS7ecX2Ym6+;HrGrrb^
+ziTwV;;wm5`#w=u;F?D8)<&Xo$)H!8LP+DfJKq+C&qO`@BI#b3nl)h(7ofF1lcp+mc
+zydh%--liengE}3{sdJy@)LAf=!<#eaP>vb1D6g|?DNwd7H%57nF?Hroa2|2yM~oTx
+zYiz#^zG1ln{tnAo_+yrH@DEw8Kt)*2qB3ACMP<aCF)FnG3@RDR$!g_*u}kMqR)6{F
+z2MsxgL_U=jy}~KGGlS|fyNV3egyjU)EymQDGG~D*?PhgOxHAa3GZ->9M6k)2Mc~+e
+z1%iFX)LAfRieS!Ij4)=-0^vH#8HAQGLAb}5I&;R<NxL~hEn>MbYHN%c)C^;S8trCv
+zj#+Mm+96{x>cXC9iu!=%Eb1ec%TeEEIfr`2a_T%_Idx7M8>6wzm_;LD`xR)={!?el
+zoNl#2`|r}JBU{h%tLJWfoTD*eS5crDGG@^nvb%O@Zn9jCreisSChcZ*7R)(BbIzO=
+zt(Y-~);e>>XjzsUp|!_yDOx$p4bh_AY=DS4b6|}z0Sw#E0y`{M0ArSmfkT!vXbWQn
+z+5_esqCH}{6zy%sa<ntXVzg;Dt8>b75u#<razqJZ77^`cL6ow4&k)gWHi&5d2|6Kn
+zc82Ua6LdBii_me5W$5g){qogL!E%>QB==0egFbg3PSBaNogBI`V+LK?%>}xa<;Ljl
+zF{aL(F?AlXr!__|VocCm<IbL8EJJVS3C=OgO>g!7ckch;-?{&n+gYn>vn#q*bZu1a
+z>``Cm{?kuhy_m@#T+ID<Zp<F{b?*Q6i|m3#Hyho>xqs*Dvx>l;6gv8!y*&MAV0hv#
+zkMD{6e1CS_*SY`g>;L?>a8`Fd_y3tKR4;rypZj0AmiGE$o;s;p^at#DIrK-24bk6b
+k&(ffuF{Vy>8mV*2atW4}8B4L0FcxEJi`~NrOY}7Q8(0I`=Kufz
+
+literal 0
+HcmV?d00001
+

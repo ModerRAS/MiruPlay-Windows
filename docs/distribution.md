@@ -90,7 +90,7 @@ verifies its hard-coded SHA-256 value before extraction. The same pattern applie
   and the installed copy.
 
 The libmpv runtime is the spatial-audio + AES67 custom build archived under
-`native/runtime-dist/` (`miruplay-libmpv-spatial-0.42.0-miruplay.7.zip`: mpv
+`native/runtime-dist/` (`miruplay-libmpv-spatial-0.42.0-miruplay.8.zip`: mpv
 `orender-v0.8.0` with `ad_orender`, `ao_asio`, `ao_aes67`, `orender.dll` and
 the three harletty decoder bridges). `Get-LibMpvRuntime.ps1` verifies the
 archive and copies all 144 DLLs; `Publish-Release.ps1` verifies the
