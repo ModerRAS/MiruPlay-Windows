@@ -1,0 +1,33 @@
+--- a/meson.build
++++ b/meson.build
+@@ -65,6 +65,7 @@
+     'audio/decode/ad_spdif.c',
+     'audio/filter/af_drop.c',
+     'audio/filter/af_format.c',
++    'audio/filter/af_lookahead_spike.c',
+     'audio/filter/af_lavcac3enc.c',
+     'audio/filter/af_lavfi_tempo.c',
+     'audio/filter/af_scaletempo.c',
+--- a/player/audio.c
++++ b/player/audio.c
+@@ -31,6 +31,7 @@
+ #include "osdep/timer.h"
+ 
+ #include "audio/format.h"
++#include "audio/filter/af_lookahead_spike.h"
+ #include "audio/out/ao.h"
+ #include "demux/demux.h"
+ #include "filters/f_async_queue.h"
+@@ -622,7 +623,11 @@
+     ao_c->ao_filter->priv = ao_c;
+ 
+     mp_filter_add_pin(ao_c->ao_filter, MP_PIN_IN, "in");
+-    mp_pin_connect(ao_c->ao_filter->pins[0], ao_c->filter->f->pins[1]);
++    struct mp_filter *lookahead = mp_lookahead_spike_create(ao_c->ao_filter);
++    if (!lookahead)
++        goto init_error;
++    mp_pin_connect(lookahead->pins[0], ao_c->filter->f->pins[1]);
++    mp_pin_connect(ao_c->ao_filter->pins[0], lookahead->pins[1]);
+ 
+     if (track) {
+         ao_c->track = track;

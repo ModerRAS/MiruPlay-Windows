@@ -1,0 +1,9 @@
+wall_ms,event,detail,command_ms
+26.792,started,pipe=mpv-lookahead-b95788e91457,
+1008.4413,pause_request,seq=1,
+1008.7103,pause_ack,seq=1,0.3
+2008.082,seek_request,seq=1;target=20.000,
+2008.2205,seek_ack,seq=1,0.1
+5008.5739,resume_request,seq=1;held_ms=3999.9,
+5008.8844,resume_ack,seq=1,0.3
+7013.2027,probe_end,exit=running;exited=False,

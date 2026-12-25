@@ -1,0 +1,10 @@
+wall_ms,event,detail,command_ms
+3098.6497,worker_ready,pid=55772,
+3169.3982,started,pipe=mpv-lookahead-758b55d12b14,
+4809.2668,pause_request,seq=1,
+4818.4395,pause_ack,seq=1,9.2
+5512.2474,seek_request,seq=1;target=25.000,
+5521.5503,seek_ack,seq=1,9.3
+8018.1843,resume_request,seq=1;held_ms=3199.7,
+8018.5748,resume_ack,seq=1,0.4
+12011.0614,probe_end,exit=running;exited=False,

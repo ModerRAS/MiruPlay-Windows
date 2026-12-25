@@ -1,0 +1,535 @@
+[   0.001][v][cplayer] mpv v0.42.0-38-gbcde6b93c Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Nov 11 2026 00:41:52
+[   0.001][v][cplayer] libplacebo version: v7.391.0 (v7.387.0-37-gc2cf6e7-dirty)
+[   0.001][v][cplayer] FFmpeg version: N-128766-gcd4e96eb3
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.28.100
+[   0.001][v][cplayer]    libavdevice     63.6.100
+[   0.001][v][cplayer]    libavfilter     12.12.100
+[   0.001][v][cplayer]    libavformat     63.18.100
+[   0.001][v][cplayer]    libavutil       61.20.100
+[   0.001][v][cplayer]    libswresample   7.7.100
+[   0.001][v][cplayer]    libswscale      10.6.100
+[   0.001][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/meson_cross.txt
+[   0.001][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.001][v][cplayer] Built with NDEBUG.
+[   0.001][v][cplayer] Command line options: '--no-config' '--load-scripts=no' '--terminal=no' '--input-terminal=no' '--vo=null' '--ao=null' '--ao-null-buffer=0.2' '--ao-null-outburst=1024' '--ao-null-latency=0' '--ao-null-untimed=no' '--ao-null-format=float' '--audio-channels=16' '--audio-samplerate=48000' '--audio-format=float' '--video-sync=audio' '--keep-open=no' '--idle=no' '--force-window=no' '--msg-level=all=v' '--log-file=C:\WorkSpace\CSharp\MiruPlay-Windows\.agents\worktrees\dsh-1903926e-a852\tools\MpvLookaheadSpike\results\adelay_startup_6500ms.mpv.log' '--af=adelay=6500:all=1' 'R:\Temp\mpv-spike\media\mimo16_12s.mkv' '--input-ipc-server=\\.\pipe\mpv-lookahead-afbfe1aeebd1'
+[   0.001][v][cplayer] mpv v0.42.0-38-gbcde6b93c Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Nov 11 2026 00:41:52
+[   0.001][v][cplayer] libplacebo version: v7.391.0 (v7.387.0-37-gc2cf6e7-dirty)
+[   0.001][v][cplayer] FFmpeg version: N-128766-gcd4e96eb3
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.28.100
+[   0.002][v][cplayer]    libavdevice     63.6.100
+[   0.002][v][cplayer]    libavfilter     12.12.100
+[   0.002][v][cplayer]    libavformat     63.18.100
+[   0.002][v][cplayer]    libavutil       61.20.100
+[   0.002][v][cplayer]    libswresample   7.7.100
+[   0.002][v][cplayer]    libswscale      10.6.100
+[   0.002][v][cplayer] Configuration: -Dprefix=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32 -Dlibdir=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/x86_64-w64-mingw32/lib -Ddefault_library=shared -Dprefer_static=true -Ddebug=true -Db_ndebug=true -Doptimization=3 -Db_lto=true -Db_lto_mode=thin -Dlibmpv=true -Dpdf-build=enabled -Dlua=enabled -Djavascript=enabled -Dsdl2-gamepad=enabled -Dlibarchive=enabled -Dlibbluray=enabled -Ddvdnav=enabled -Duchardet=enabled -Drubberband=enabled -Dlcms2=enabled -Dopenal=enabled -Dspirv-cross=enabled -Dvulkan=enabled -Dvapoursynth=enabled -Dsubrandr=enabled -Dsixel=enabled -Dgl=enabled -Degl-angle=enabled -Dlibcurl=enabled -Dc_args=-Wno-error=int-conversion --cross-file=/__w/mpv-winbuild-cmake/mpv-winbuild-cmake/build_x86_64/meson_cross.txt
+[   0.002][v][cplayer] List of enabled features: amf build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 egl-angle egl-angle-win32 ffmpeg ffnvcodec gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo luajit openal rubberband rubberband-3 sdl2-gamepad shaderc sixel spirv-cross subrandr uchardet vaapi vaapi-win32 vapoursynth vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Built with NDEBUG.
+[   0.002][d][global] home path: '' -> '-'
+[   0.002][d][global] user path: '~~home/' -> ''
+[   0.002][d][global] user path: '~~old_home/' -> ''
+[   0.002][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'load-scripts' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'vo' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-buffer' = '0.2' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-outburst' = '1024' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-latency' = '0' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-untimed' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-null-format' = 'float' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-channels' = '16' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-samplerate' = '48000' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-format' = 'float' (flags = 8)
+[   0.002][v][cplayer] Setting option 'video-sync' = 'audio' (flags = 8)
+[   0.002][v][cplayer] Setting option 'keep-open' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'idle' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'force-window' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'msg-level' = 'all=v' (flags = 8)
+[   0.002][v][cplayer] Setting option 'log-file' = 'C:\WorkSpace\CSharp\MiruPlay-Windows\.agents\worktrees\dsh-1903926e-a852\tools\MpvLookaheadSpike\results\adelay_startup_6500ms.mpv.log' (flags = 8)
+[   0.002][v][cplayer] Setting option 'af' = 'adelay=6500:all=1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\mpv-lookahead-afbfe1aeebd1' (flags = 8)
+[   0.003][d][osc] Loading lua script @osc.lua...
+[   0.003][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.003][d][stats] Loading lua script @stats.lua...
+[   0.003][d][console] Loading lua script @console.lua...
+[   0.003][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.003][d][select] Loading lua script @select.lua...
+[   0.003][d][positioning] Loading lua script @positioning.lua...
+[   0.003][d][commands] Loading lua script @commands.lua...
+[   0.003][v][clipboard] Initialized win32 clipboard backend.
+[   0.004][d][auto_profiles] loading mp.defaults
+[   0.004][d][stats] loading mp.defaults
+[   0.004][d][console] loading mp.defaults
+[   0.004][d][osc] loading mp.defaults
+[   0.004][d][ytdl_hook] loading mp.defaults
+[   0.004][d][select] loading mp.defaults
+[   0.004][d][commands] loading mp.defaults
+[   0.004][v][cplayer] Waiting for scripts...
+[   0.004][v][ipc] Starting IPC master
+[   0.004][d][positioning] loading mp.defaults
+[   0.004][d][stats] loading @stats.lua
+[   0.004][d][commands] loading @commands.lua
+[   0.004][d][auto_profiles] loading @auto_profiles.lua
+[   0.004][d][select] loading @select.lua
+[   0.004][d][console] loading @console.lua
+[   0.004][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.004][d][osc] loading @osc.lua
+[   0.004][d][positioning] loading @positioning.lua
+[   0.005][d][positioning] reading options for positioning
+[   0.005][d][positioning] script-opts/positioning.conf not found.
+[   0.005][v][ipc] Listening to IPC pipe.
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.005][d][commands] reading options for commands
+[   0.005][d][commands] script-opts/commands.conf not found.
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.005][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.005][d][ytdl_hook] reading options for ytdl_hook
+[   0.005][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.005][d][select] reading options for select
+[   0.005][d][select] script-opts/select.conf not found.
+[   0.005][v][ipc_0] Client connected
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][auto_profiles] Destroying client handle...
+[   0.006][d][stats] reading options for stats
+[   0.006][d][stats] script-opts/stats.conf not found.
+[   0.006][d][console] reading options for console
+[   0.006][d][console] script-opts/console.conf not found.
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="showhide", contents="mouse_move script-binding osc/__keybinding1\nmouse_leave script-binding osc/__keybinding2\n", flags="force"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="showhide_wc", contents="mouse_move script-binding osc/__keybinding3\nmouse_leave script-binding osc/__keybinding4\n", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide_wc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input", contents="mbtn_left script-binding osc/__keybinding5\nmbtn_mid script-binding osc/__keybinding6\nmbtn_right script-binding osc/__keybinding7\nshift+mbtn_left script-binding osc/__keybinding8\nwheel_up script-binding osc/__keybinding9\nwheel_down script-binding osc/__keybinding10\nmbtn_left_dbl ignore\nshift+mbtn_left_dbl ignore\nmbtn_right_dbl ignore\n", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input", flags=""]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="window-controls", contents="mbtn_left script-binding osc/__keybinding11\n", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="window-controls", flags=""]
+[   0.008][d][osc] reading options for osc
+[   0.008][d][osc] script-opts/osc.conf not found.
+[   0.009][v][cplayer] Set property: user-data/osc/visibility="auto" -> 1
+[   0.009][d][cplayer] Run command: disable-section, flags=64, args=[name="input"]
+[   0.009][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls"]
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"b":0,"t":0} -> 1
+[   0.009][v][cplayer] Done loading scripts.
+[   0.009][d][global] state path: 'watch_later' -> '-'
+[   0.009][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.009][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.009][d][global] state path: 'watch_later' -> '-'
+[   0.009][v][cplayer] Running hook: auto_profiles/on_load
+[   0.009][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.009][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.009][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][ytdl_hook] playlist hook
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"b":0,"t":0} -> 1
+[   0.009][d][osc] osc_init
+[   0.009][v][ifo_dvda] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.009][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"b":0,"t":0} -> 1
+[   0.009][v][ifo_dvdnav] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.009][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.009][v][osd/libass] libass API version: 0x1705000
+[   0.009][v][osd/libass] libass source: meson, commit: 0.17.5-25-g21b5a54fceff49c126c201d4b51c6445287a5072
+[   0.009][v][bdmv/bluray] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.010][v][osd/libass] Shaper: FriBidi 1.0.18 (SIMPLE) HarfBuzz-ng 15.1.0 (COMPLEX)
+[   0.010][v][osd/libass] Setting up fonts...
+[   0.010][v][file] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.010][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.010][d][file] Stream opened successfully.
+[   0.010][v][demux] Trying demuxers for level=normal.
+[   0.010][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.010][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.010][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.010][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.010][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.010][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.010][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.010][d][mkv] Found the head...
+[   0.010][d][mkv] + a segment...
+[   0.010][d][mkv] Parsing seek head...
+[   0.010][d][mkv] |+ segment information...
+[   0.010][d][mkv] float 12000.000000
+[   0.010][d][mkv] | + muxing app: Lavf63.1.102
+[   0.010][d][mkv] | + writing app: Lavf63.1.102
+[   0.010][d][mkv] | + timecode scale: 1000000
+[   0.010][d][mkv] | + duration: 12.000s
+[   0.010][d][mkv] | + segment uid 40 08 26 0a db 7d f1 51 44 33 a3 95 07 fb 8b 9b
+[   0.010][d][mkv] |+ segment tracks...
+[   0.010][d][mkv] float 48000.000000
+[   0.010][d][mkv] | + a track...
+[   0.010][d][mkv] |  + Track number: 1
+[   0.010][d][mkv] |  + Track type: Audio
+[   0.010][d][mkv] |  + Audio track
+[   0.010][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.010][d][mkv] |   + Bit depth: 16
+[   0.010][d][mkv] |   + Channels: 16
+[   0.010][d][mkv] |  + Codec ID: A_PCM/INT/LIT
+[   0.010][d][mkv] |  + Language: und
+[   0.010][d][mkv] |  + Default flag: 0
+[   0.010][d][mkv] | + a track...
+[   0.010][d][mkv] |  + Track number: 2
+[   0.010][d][mkv] |  + Track type: Video
+[   0.010][d][mkv] |  + Video track
+[   0.010][d][mkv] |   + Pixel width: 320
+[   0.010][d][mkv] |   + Pixel height: 180
+[   0.010][d][mkv] |    + Levels: limited
+[   0.010][d][mkv] |  + Codec ID: V_MPEG4/ISO/AVC
+[   0.010][d][mkv] |  + CodecPrivate, length 39
+[   0.010][d][mkv] |  + Language: und
+[   0.010][d][mkv] |  + Default flag: 0
+[   0.010][d][mkv] |  + Default duration: 33.333ms ( = 30.000 fps)
+[   0.010][d][mkv] |+ found cluster
+[   0.010][v][mkv] Deferring reading cues.
+[   0.010][v][mkv] All headers are parsed!
+[   0.010][v][demux] Detected file format: Matroska
+[   0.010][v][cplayer] Opening done: R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.011][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.011][v][osd/libass] Done.
+[   0.011][d][osc] osc_init
+[   0.011][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.011][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"b":0,"t":0} -> 1
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_osc", contents="", flags="default"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_osc", contents="", flags="force"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][v][find_files] Loading external files in R:\Temp\mpv-spike\media\
+[   0.012][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.012][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.012][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.012][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.012][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.012][v][mkv] select track 1
+[   0.012][v][mkv] select track 0
+[   0.012][i][cplayer] ● Video  --vid=1  (h264 320x180 30 fps)
+[   0.012][i][cplayer] ● Audio  --aid=1  (pcm_s16le 16ch 48000 Hz)
+[   0.013][v][vd] Container reported FPS: 30.000000
+[   0.013][v][vd] Codec list:
+[   0.013][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.013][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.013][v][vd]     h264_amf (h264) - H264 AMD AMF video decoder
+[   0.013][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.013][v][vd] Opening decoder h264
+[   0.013][v][vd] No hardware decoding requested.
+[   0.013][v][vd] Using software decoding.
+[   0.013][v][vd] Detected 16 logical cores.
+[   0.013][v][vd] Requesting 16 threads for decoding.
+[   0.016][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.016][d][vd] DR parameter change to 320x194 yuv420p align=64
+[   0.016][d][vd] Allocating new (host-cached) DR image...
+[   0.016][d][vd] ...failed..
+[   0.016][v][vd] DR failed - disabling.
+[   0.016][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.016][v][vf] User filter list:
+[   0.016][v][vf]   (empty)
+[   0.016][v][ad] Codec list:
+[   0.016][v][ad]     pcm_s16le - PCM signed 16-bit little-endian
+[   0.016][v][ad] Opening decoder pcm_s16le
+[   0.016][v][ad] Requesting 1 threads for decoding.
+[   0.016][v][ad] Selected decoder: pcm_s16le - PCM signed 16-bit little-endian
+[   0.018][v][af] User filter list:
+[   0.018][v][af]   adelay (adelay.00)
+[   0.018][v][cplayer] Starting playback...
+[   0.019][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.023][v][vd] Using software decoding.
+[   0.023][v][vd] Decoder format: 320x180 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vd] Using container aspect ratio.
+[   0.023][v][vf] [in] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vf] [userdeint] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vf] [userdeint] (disabled)
+[   0.023][v][vf] [autovflip] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vf] [autovflip] (disabled)
+[   0.023][v][vf] [autorotate] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vf] [autorotate] (disabled)
+[   0.023][v][vf] [convert] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][vf] [convert] (disabled)
+[   0.023][v][vf] [out] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.023][v][af] [in] 48000Hz unknown16 (empty) 16ch 
+[   0.023][v][af] [adelay] 48000Hz unknown16 (empty) 16ch 
+[   0.023][d][ffmpeg] mpv_src_default_in: tb:1/48000 samplefmt:s16 samplerate:48000 chlayout:16 channels
+[   0.023][d][ffmpeg] filter: auto-inserting filter 'auto_aresample_0' between the filter 'mpv_src_default_in' and the filter 'filter'
+[   0.023][d][ffmpeg] auto_aresample_0: ch:16 chl:16 channels fmt:s16 r:48000Hz -> ch:16 chl:16 channels fmt:s16p r:48000Hz
+[   0.023][v][af] [userspeed] 48000Hz unknown16 (empty) 16ch 
+[   0.023][v][af] [userspeed] (disabled)
+[   0.023][v][af] [convert] 48000Hz unknown16 (empty) 16ch 
+[   0.023][v][ao] Trying audio driver 'null'
+[   0.023][v][ao/null] requested format: 48000 Hz, unknown16 channels, float
+[   0.023][v][ao/null] Channel layouts:
+[   0.023][v][ao/null]  - anything
+[   0.023][v][ao/null] result: unknown16
+[   0.023][v][ao/null] device buffer: 9216 samples.
+[   0.023][v][ao/null] using soft-buffer of 9600 samples.
+[   0.023][i][cplayer] AO: [null] 48000Hz unknown16 (empty) 16ch float
+[   0.023][v][cplayer] AO: Description: Null audio output
+[   0.024][v][autoconvert] inserting resampler
+[   0.024][v][swresample] format change, reinitializing resampler
+[   0.024][v][swresample] 48000Hz unknown16 s16p -> 48000Hz unknown16 float
+[   0.024][v][af] [out] 48000Hz unknown16 (empty) 16ch 
+[   0.024][i][cplayer] VO: [null] 320x180 yuv420p
+[   0.024][v][cplayer] VO: Description: Null video output
+[   0.024][v][vo/null] reconfig to 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.024][v][cplayer] first video frame after restart shown
+[   0.029][d][osc] osc_init
+[   0.030][v][cplayer] audio ready
+[   0.030][d][cplayer] starting video playback
+[   0.030][v][cplayer] delaying audio start 6.457333 vs. 0.000000, diff=6.457333
+[   0.030][v][cplayer] playback restart complete @ 0.000000, audio=ready, video=playing
+[   0.030][v][cplayer] delaying audio start 6.457333 vs. 0.033000, diff=6.424333
+[   0.030][d][global] user path: '~~/menu.conf' -> 'menu.conf'
+[   0.030][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.030][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.030][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.031][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.031][v][cplayer] Set property: user-data/osc/margins={"l":0,"r":0,"b":0,"t":0} -> 1
+[   0.034][d][ao/wasapi] Hotplug init
+[   0.036][d][ao/wasapi] Monitoring for hotplug events
+[   0.063][v][cplayer] delaying audio start 6.457333 vs. 0.067000, diff=6.390333
+[   0.096][v][cplayer] delaying audio start 6.457333 vs. 0.100000, diff=6.357333
+[   0.130][v][cplayer] delaying audio start 6.457333 vs. 0.133000, diff=6.324333
+[   0.164][v][cplayer] delaying audio start 6.457333 vs. 0.167000, diff=6.290333
+[   0.197][v][cplayer] delaying audio start 6.457333 vs. 0.200000, diff=6.257333
+[   0.230][v][cplayer] delaying audio start 6.457333 vs. 0.233000, diff=6.224333
+[   0.262][v][cplayer] delaying audio start 6.457333 vs. 0.267000, diff=6.190333
+[   0.296][v][cplayer] delaying audio start 6.457333 vs. 0.300000, diff=6.157333
+[   0.329][v][cplayer] delaying audio start 6.457333 vs. 0.333000, diff=6.124333
+[   0.363][v][cplayer] delaying audio start 6.457333 vs. 0.367000, diff=6.090333
+[   0.397][v][cplayer] delaying audio start 6.457333 vs. 0.400000, diff=6.057333
+[   0.430][v][cplayer] delaying audio start 6.457333 vs. 0.433000, diff=6.024333
+[   0.464][v][cplayer] delaying audio start 6.457333 vs. 0.467000, diff=5.990333
+[   0.497][v][cplayer] delaying audio start 6.457333 vs. 0.500000, diff=5.957333
+[   0.518][v][cplayer] delaying audio start 6.457333 vs. 0.533000, diff=5.924333
+[   0.563][v][cplayer] delaying audio start 6.457333 vs. 0.567000, diff=5.890333
+[   0.596][v][cplayer] delaying audio start 6.457333 vs. 0.600000, diff=5.857333
+[   0.630][v][cplayer] delaying audio start 6.457333 vs. 0.633000, diff=5.824333
+[   0.664][v][cplayer] delaying audio start 6.457333 vs. 0.667000, diff=5.790333
+[   0.697][v][cplayer] delaying audio start 6.457333 vs. 0.700000, diff=5.757333
+[   0.730][v][cplayer] delaying audio start 6.457333 vs. 0.733000, diff=5.724333
+[   0.763][v][cplayer] delaying audio start 6.457333 vs. 0.767000, diff=5.690333
+[   0.797][v][cplayer] delaying audio start 6.457333 vs. 0.800000, diff=5.657333
+[   0.813][v][cplayer] delaying audio start 6.457333 vs. 0.833000, diff=5.624333
+[   0.863][v][cplayer] delaying audio start 6.457333 vs. 0.867000, diff=5.590333
+[   0.897][v][cplayer] delaying audio start 6.457333 vs. 0.900000, diff=5.557333
+[   0.929][v][cplayer] delaying audio start 6.457333 vs. 0.933000, diff=5.524333
+[   0.963][v][cplayer] delaying audio start 6.457333 vs. 0.967000, diff=5.490333
+[   0.997][v][cplayer] delaying audio start 6.457333 vs. 1.000000, diff=5.457333
+[   1.033][v][cplayer] delaying audio start 6.457333 vs. 1.033000, diff=5.424333
+[   1.085][v][cplayer] delaying audio start 6.457333 vs. 1.067000, diff=5.390333
+[   1.090][v][cplayer] delaying audio start 6.457333 vs. 1.100000, diff=5.357333
+[   1.130][v][cplayer] delaying audio start 6.457333 vs. 1.133000, diff=5.324333
+[   1.162][v][cplayer] delaying audio start 6.457333 vs. 1.167000, diff=5.290333
+[   1.197][v][cplayer] delaying audio start 6.457333 vs. 1.200000, diff=5.257333
+[   1.230][v][cplayer] delaying audio start 6.457333 vs. 1.233000, diff=5.224333
+[   1.263][v][cplayer] delaying audio start 6.457333 vs. 1.267000, diff=5.190333
+[   1.296][v][cplayer] delaying audio start 6.457333 vs. 1.300000, diff=5.157333
+[   1.330][v][cplayer] delaying audio start 6.457333 vs. 1.333000, diff=5.124333
+[   1.363][v][cplayer] delaying audio start 6.457333 vs. 1.367000, diff=5.090333
+[   1.398][v][cplayer] delaying audio start 6.457333 vs. 1.400000, diff=5.057333
+[   1.429][v][cplayer] delaying audio start 6.457333 vs. 1.433000, diff=5.024333
+[   1.462][v][cplayer] delaying audio start 6.457333 vs. 1.467000, diff=4.990333
+[   1.497][v][cplayer] delaying audio start 6.457333 vs. 1.500000, diff=4.957333
+[   1.530][v][cplayer] delaying audio start 6.457333 vs. 1.533000, diff=4.924333
+[   1.562][v][cplayer] delaying audio start 6.457333 vs. 1.567000, diff=4.890333
+[   1.597][v][cplayer] delaying audio start 6.457333 vs. 1.600000, diff=4.857333
+[   1.614][v][cplayer] delaying audio start 6.457333 vs. 1.633000, diff=4.824333
+[   1.648][v][cplayer] delaying audio start 6.457333 vs. 1.667000, diff=4.790333
+[   1.697][v][cplayer] delaying audio start 6.457333 vs. 1.700000, diff=4.757333
+[   1.730][v][cplayer] delaying audio start 6.457333 vs. 1.733000, diff=4.724333
+[   1.762][v][cplayer] delaying audio start 6.457333 vs. 1.767000, diff=4.690333
+[   1.796][v][cplayer] delaying audio start 6.457333 vs. 1.800000, diff=4.657333
+[   1.830][v][cplayer] delaying audio start 6.457333 vs. 1.833000, diff=4.624333
+[   1.863][v][cplayer] delaying audio start 6.457333 vs. 1.867000, diff=4.590333
+[   1.881][v][cplayer] delaying audio start 6.457333 vs. 1.900000, diff=4.557333
+[   1.931][v][cplayer] delaying audio start 6.457333 vs. 1.933000, diff=4.524333
+[   1.947][v][cplayer] delaying audio start 6.457333 vs. 1.967000, diff=4.490333
+[   1.997][v][cplayer] delaying audio start 6.457333 vs. 2.000000, diff=4.457333
+[   2.030][v][cplayer] delaying audio start 6.457333 vs. 2.033000, diff=4.424333
+[   2.063][v][cplayer] delaying audio start 6.457333 vs. 2.067000, diff=4.390333
+[   2.096][v][cplayer] delaying audio start 6.457333 vs. 2.100000, diff=4.357333
+[   2.130][v][cplayer] delaying audio start 6.457333 vs. 2.133000, diff=4.324333
+[   2.162][v][cplayer] delaying audio start 6.457333 vs. 2.167000, diff=4.290333
+[   2.180][v][cplayer] delaying audio start 6.457333 vs. 2.200000, diff=4.257333
+[   2.230][v][cplayer] delaying audio start 6.457333 vs. 2.233000, diff=4.224333
+[   2.263][v][cplayer] delaying audio start 6.457333 vs. 2.267000, diff=4.190333
+[   2.297][v][cplayer] delaying audio start 6.457333 vs. 2.300000, diff=4.157333
+[   2.331][v][cplayer] delaying audio start 6.457333 vs. 2.333000, diff=4.124333
+[   2.363][v][cplayer] delaying audio start 6.457333 vs. 2.367000, diff=4.090333
+[   2.397][v][cplayer] delaying audio start 6.457333 vs. 2.400000, diff=4.057333
+[   2.429][v][cplayer] delaying audio start 6.457333 vs. 2.433000, diff=4.024333
+[   2.462][v][cplayer] delaying audio start 6.457333 vs. 2.467000, diff=3.990333
+[   2.480][v][cplayer] delaying audio start 6.457333 vs. 2.500000, diff=3.957333
+[   2.531][v][cplayer] delaying audio start 6.457333 vs. 2.533000, diff=3.924333
+[   2.563][v][cplayer] delaying audio start 6.457333 vs. 2.567000, diff=3.890333
+[   2.597][v][cplayer] delaying audio start 6.457333 vs. 2.600000, diff=3.857333
+[   2.630][v][cplayer] delaying audio start 6.457333 vs. 2.633000, diff=3.824333
+[   2.664][v][cplayer] delaying audio start 6.457333 vs. 2.667000, diff=3.790333
+[   2.697][v][cplayer] delaying audio start 6.457333 vs. 2.700000, diff=3.757333
+[   2.730][v][cplayer] delaying audio start 6.457333 vs. 2.733000, diff=3.724333
+[   2.764][v][cplayer] delaying audio start 6.457333 vs. 2.767000, diff=3.690333
+[   2.781][v][cplayer] delaying audio start 6.457333 vs. 2.800000, diff=3.657333
+[   2.829][v][cplayer] delaying audio start 6.457333 vs. 2.833000, diff=3.624333
+[   2.863][v][cplayer] delaying audio start 6.457333 vs. 2.867000, diff=3.590333
+[   2.896][v][cplayer] delaying audio start 6.457333 vs. 2.900000, diff=3.557333
+[   2.930][v][cplayer] delaying audio start 6.457333 vs. 2.933000, diff=3.524333
+[   2.963][v][cplayer] delaying audio start 6.457333 vs. 2.967000, diff=3.490333
+[   2.997][v][cplayer] delaying audio start 6.457333 vs. 3.000000, diff=3.457333
+[   3.014][v][cplayer] delaying audio start 6.457333 vs. 3.033000, diff=3.424333
+[   3.062][v][cplayer] delaying audio start 6.457333 vs. 3.067000, diff=3.390333
+[   3.097][v][cplayer] delaying audio start 6.457333 vs. 3.100000, diff=3.357333
+[   3.131][v][cplayer] delaying audio start 6.457333 vs. 3.133000, diff=3.324333
+[   3.163][v][cplayer] delaying audio start 6.457333 vs. 3.167000, diff=3.290333
+[   3.197][v][cplayer] delaying audio start 6.457333 vs. 3.200000, diff=3.257333
+[   3.230][v][cplayer] delaying audio start 6.457333 vs. 3.233000, diff=3.224333
+[   3.262][v][cplayer] delaying audio start 6.457333 vs. 3.267000, diff=3.190333
+[   3.298][v][cplayer] delaying audio start 6.457333 vs. 3.300000, diff=3.157333
+[   3.315][v][cplayer] delaying audio start 6.457333 vs. 3.333000, diff=3.124333
+[   3.362][v][cplayer] delaying audio start 6.457333 vs. 3.367000, diff=3.090333
+[   3.397][v][cplayer] delaying audio start 6.457333 vs. 3.400000, diff=3.057333
+[   3.430][v][cplayer] delaying audio start 6.457333 vs. 3.433000, diff=3.024333
+[   3.463][v][cplayer] delaying audio start 6.457333 vs. 3.467000, diff=2.990333
+[   3.497][v][cplayer] delaying audio start 6.457333 vs. 3.500000, diff=2.957333
+[   3.529][v][cplayer] delaying audio start 6.457333 vs. 3.533000, diff=2.924333
+[   3.547][v][cplayer] delaying audio start 6.457333 vs. 3.567000, diff=2.890333
+[   3.597][v][cplayer] delaying audio start 6.457333 vs. 3.600000, diff=2.857333
+[   3.614][v][cplayer] delaying audio start 6.457333 vs. 3.633000, diff=2.824333
+[   3.663][v][cplayer] delaying audio start 6.457333 vs. 3.667000, diff=2.790333
+[   3.697][v][cplayer] delaying audio start 6.457333 vs. 3.700000, diff=2.757333
+[   3.730][v][cplayer] delaying audio start 6.457333 vs. 3.733000, diff=2.724333
+[   3.762][v][cplayer] delaying audio start 6.457333 vs. 3.767000, diff=2.690333
+[   3.797][v][cplayer] delaying audio start 6.457333 vs. 3.800000, diff=2.657333
+[   3.830][v][cplayer] delaying audio start 6.457333 vs. 3.833000, diff=2.624333
+[   3.863][v][cplayer] delaying audio start 6.457333 vs. 3.867000, diff=2.590333
+[   3.897][v][cplayer] delaying audio start 6.457333 vs. 3.900000, diff=2.557333
+[   3.930][v][cplayer] delaying audio start 6.457333 vs. 3.933000, diff=2.524333
+[   3.963][v][cplayer] delaying audio start 6.457333 vs. 3.967000, diff=2.490333
+[   3.996][v][cplayer] delaying audio start 6.457333 vs. 4.000000, diff=2.457333
+[   4.031][v][cplayer] delaying audio start 6.457333 vs. 4.033000, diff=2.424333
+[   4.063][v][cplayer] delaying audio start 6.457333 vs. 4.067000, diff=2.390333
+[   4.097][v][cplayer] delaying audio start 6.457333 vs. 4.100000, diff=2.357333
+[   4.114][v][cplayer] delaying audio start 6.457333 vs. 4.133000, diff=2.324333
+[   4.162][v][cplayer] delaying audio start 6.457333 vs. 4.167000, diff=2.290333
+[   4.197][v][cplayer] delaying audio start 6.457333 vs. 4.200000, diff=2.257333
+[   4.231][v][cplayer] delaying audio start 6.457333 vs. 4.233000, diff=2.224333
+[   4.263][v][cplayer] delaying audio start 6.457333 vs. 4.267000, diff=2.190333
+[   4.298][v][cplayer] delaying audio start 6.457333 vs. 4.300000, diff=2.157333
+[   4.330][v][cplayer] delaying audio start 6.457333 vs. 4.333000, diff=2.124333
+[   4.363][v][cplayer] delaying audio start 6.457333 vs. 4.367000, diff=2.090333
+[   4.396][v][cplayer] delaying audio start 6.457333 vs. 4.400000, diff=2.057333
+[   4.430][v][cplayer] delaying audio start 6.457333 vs. 4.433000, diff=2.024333
+[   4.464][v][cplayer] delaying audio start 6.457333 vs. 4.467000, diff=1.990333
+[   4.497][v][cplayer] delaying audio start 6.457333 vs. 4.500000, diff=1.957333
+[   4.530][v][cplayer] delaying audio start 6.457333 vs. 4.533000, diff=1.924333
+[   4.563][v][cplayer] delaying audio start 6.457333 vs. 4.567000, diff=1.890333
+[   4.597][v][cplayer] delaying audio start 6.457333 vs. 4.600000, diff=1.857333
+[   4.629][v][cplayer] delaying audio start 6.457333 vs. 4.633000, diff=1.824333
+[   4.663][v][cplayer] delaying audio start 6.457333 vs. 4.667000, diff=1.790333
+[   4.697][v][cplayer] delaying audio start 6.457333 vs. 4.700000, diff=1.757333
+[   4.730][v][cplayer] delaying audio start 6.457333 vs. 4.733000, diff=1.724333
+[   4.763][v][cplayer] delaying audio start 6.457333 vs. 4.767000, diff=1.690333
+[   4.797][v][cplayer] delaying audio start 6.457333 vs. 4.800000, diff=1.657333
+[   4.830][v][cplayer] delaying audio start 6.457333 vs. 4.833000, diff=1.624333
+[   4.862][v][cplayer] delaying audio start 6.457333 vs. 4.867000, diff=1.590333
+[   4.896][v][cplayer] delaying audio start 6.457333 vs. 4.900000, diff=1.557333
+[   4.913][v][cplayer] delaying audio start 6.457333 vs. 4.933000, diff=1.524333
+[   4.962][v][cplayer] delaying audio start 6.457333 vs. 4.967000, diff=1.490333
+[   4.996][v][cplayer] delaying audio start 6.457333 vs. 5.000000, diff=1.457333
+[   5.030][v][cplayer] delaying audio start 6.457333 vs. 5.033000, diff=1.424333
+[   5.063][v][cplayer] delaying audio start 6.457333 vs. 5.067000, diff=1.390333
+[   5.097][v][cplayer] delaying audio start 6.457333 vs. 5.100000, diff=1.357333
+[   5.130][v][cplayer] delaying audio start 6.457333 vs. 5.133000, diff=1.324333
+[   5.163][v][cplayer] delaying audio start 6.457333 vs. 5.167000, diff=1.290333
+[   5.197][v][cplayer] delaying audio start 6.457333 vs. 5.200000, diff=1.257333
+[   5.214][v][cplayer] delaying audio start 6.457333 vs. 5.233000, diff=1.224333
+[   5.263][v][cplayer] delaying audio start 6.457333 vs. 5.267000, diff=1.190333
+[   5.297][v][cplayer] delaying audio start 6.457333 vs. 5.300000, diff=1.157333
+[   5.330][v][cplayer] delaying audio start 6.457333 vs. 5.333000, diff=1.124333
+[   5.363][v][cplayer] delaying audio start 6.457333 vs. 5.367000, diff=1.090333
+[   5.397][v][cplayer] delaying audio start 6.457333 vs. 5.400000, diff=1.057333
+[   5.430][v][cplayer] delaying audio start 6.457333 vs. 5.433000, diff=1.024333
+[   5.463][v][cplayer] delaying audio start 6.457333 vs. 5.467000, diff=0.990333
+[   5.497][v][cplayer] delaying audio start 6.457333 vs. 5.500000, diff=0.957333
+[   5.514][v][cplayer] delaying audio start 6.457333 vs. 5.533000, diff=0.924333
+[   5.563][v][cplayer] delaying audio start 6.457333 vs. 5.567000, diff=0.890333
+[   5.596][v][cplayer] delaying audio start 6.457333 vs. 5.600000, diff=0.857333
+[   5.630][v][cplayer] delaying audio start 6.457333 vs. 5.633000, diff=0.824333
+[   5.662][v][cplayer] delaying audio start 6.457333 vs. 5.667000, diff=0.790333
+[   5.697][v][cplayer] delaying audio start 6.457333 vs. 5.700000, diff=0.757333
+[   5.730][v][cplayer] delaying audio start 6.457333 vs. 5.733000, diff=0.724333
+[   5.747][v][cplayer] delaying audio start 6.457333 vs. 5.767000, diff=0.690333
+[   5.796][v][cplayer] delaying audio start 6.457333 vs. 5.800000, diff=0.657333
+[   5.829][v][cplayer] delaying audio start 6.457333 vs. 5.833000, diff=0.624333
+[   5.864][v][cplayer] delaying audio start 6.457333 vs. 5.867000, diff=0.590333
+[   5.897][v][cplayer] delaying audio start 6.457333 vs. 5.900000, diff=0.557333
+[   5.930][v][cplayer] delaying audio start 6.457333 vs. 5.933000, diff=0.524333
+[   5.963][v][cplayer] delaying audio start 6.457333 vs. 5.967000, diff=0.490333
+[   5.997][v][cplayer] delaying audio start 6.457333 vs. 6.000000, diff=0.457333
+[   6.014][v][cplayer] delaying audio start 6.457333 vs. 6.033000, diff=0.424333
+[   6.063][v][cplayer] delaying audio start 6.457333 vs. 6.067000, diff=0.390333
+[   6.096][v][cplayer] delaying audio start 6.457333 vs. 6.100000, diff=0.357333
+[   6.130][v][cplayer] delaying audio start 6.457333 vs. 6.133000, diff=0.324333
+[   6.163][v][cplayer] delaying audio start 6.457333 vs. 6.167000, diff=0.290333
+[   6.196][v][cplayer] delaying audio start 6.457333 vs. 6.200000, diff=0.257333
+[   6.230][v][cplayer] delaying audio start 6.457333 vs. 6.233000, diff=0.224333
+[   6.263][v][cplayer] delaying audio start 6.457333 vs. 6.267000, diff=0.190333
+[   6.280][v][cplayer] delaying audio start 6.457333 vs. 6.300000, diff=0.157333
+[   6.330][v][cplayer] delaying audio start 6.457333 vs. 6.333000, diff=0.124333
+[   6.362][v][cplayer] delaying audio start 6.457333 vs. 6.367000, diff=0.090333
+[   6.397][v][cplayer] delaying audio start 6.457333 vs. 6.400000, diff=0.057333
+[   6.430][v][cplayer] delaying audio start 6.457333 vs. 6.433000, diff=0.024333
+[   6.454][v][cplayer] starting audio playback
+[   6.454][v][ao/null] starting AO
+[   6.981][d][cplayer] Run command: quit, flags=64, args=[code="0"]
+[   6.981][v][cplayer] EOF code: 5  
+[   6.981][v][cplayer] Running hook: osc/on_unload
+[   6.982][d][ad] Uninit decoder.
+[   6.982][d][vd] Uninit decoder.
+[   6.984][v][cplayer] finished playback, success (reason 3)
+[   6.984][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   6.995][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   6.995][i][cplayer] Exiting... (Quit)
+[   6.996][d][dnd] Destroying client handle...
+[   6.996][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   6.996][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   6.996][d][ipc_0] Destroying client handle...
+[   6.996][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   6.996][d][cplayer] Run command: del, flags=64, args=[name="user-data/osc"]
+[   6.996][d][positioning] Destroying client handle...
+[   6.996][d][commands] Destroying client handle...
+[   6.996][d][ytdl_hook] Destroying client handle...
+[   6.996][d][console] Destroying client handle...
+[   6.996][d][stats] Destroying client handle...
+[   6.996][d][select] Destroying client handle...
+[   6.996][d][osc] Destroying client handle...
+[   6.998][d][SystemMediaTransportControls] Destroying client handle...
+[   6.998][d][ao/wasapi] Hotplug uninit

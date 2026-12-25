@@ -1,0 +1,6 @@
+# Generated locally by the spike; keep the source and text traces only.
+__pycache__/
+*.pyc
+*.wav
+*.f32
+results-vk-seek/_exploratory-concurrent-dispatch/

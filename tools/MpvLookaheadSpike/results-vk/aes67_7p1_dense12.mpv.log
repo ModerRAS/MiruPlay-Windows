@@ -1,0 +1,249 @@
+[   0.002][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 21 2026 08:48:28
+[   0.002][v][cplayer] libplacebo version: v7.387.0
+[   0.002][v][cplayer] FFmpeg version: 9.1
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.24.100
+[   0.002][v][cplayer]    libavdevice     63.5.100
+[   0.002][v][cplayer]    libavfilter     12.8.100
+[   0.002][v][cplayer]    libavformat     63.16.100
+[   0.002][v][cplayer]    libavutil       61.19.100
+[   0.002][v][cplayer]    libswresample   7.6.100
+[   0.002][v][cplayer]    libswscale      10.5.100
+[   0.002][v][cplayer] Configuration: -Dbuildtype=release -Dlibmpv=false -Dlua=disabled -Djavascript=disabled -Dcplugins=disabled -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled
+[   0.002][v][cplayer] List of enabled features: build-date caca cdda d3d-hwaccel d3d11 d3d9-hwaccel direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 ffmpeg gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo rubberband rubberband-3 shaderc sixel spirv-cross uchardet vaapi vaapi-win32 vapoursynth vector wasapi win32 win32-desktop win32-executable win32-threads zimg zimg-st428 zlib
+[   0.002][v][cplayer] Command line options: '--no-config' '--terminal=no' '--input-terminal=no' '--vo=null' '--audio-channels=7.1' '--audio-samplerate=48000' '--audio-format=float' '--video-sync=audio' '--keep-open=no' '--idle=no' '--force-window=no' '--msg-level=all=v' '--log-file=tools\MpvLookaheadSpike\results-vk\aes67_7p1_dense12.mpv.log' '--ao=aes67' '--ao-aes67-interface=192.168.63.94' '--ao-aes67-destination=239.69.67.1' '--ao-aes67-port=5068' '--ao-aes67-lock-timeout-ms=9000' 'R:\Temp\mpv-spike\media\mimo16_12s.mkv' '--input-ipc-server=\\.\pipe\mpv-lookahead-80a16b9bac00'
+[   0.002][v][cplayer] mpv v0.42.0-UNKNOWN Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 21 2026 08:48:28
+[   0.002][v][cplayer] libplacebo version: v7.387.0
+[   0.002][v][cplayer] FFmpeg version: 9.1
+[   0.002][v][cplayer] FFmpeg library versions:
+[   0.002][v][cplayer]    libavcodec      63.24.100
+[   0.002][v][cplayer]    libavdevice     63.5.100
+[   0.002][v][cplayer]    libavfilter     12.8.100
+[   0.002][v][cplayer]    libavformat     63.16.100
+[   0.002][v][cplayer]    libavutil       61.19.100
+[   0.002][v][cplayer]    libswresample   7.6.100
+[   0.002][v][cplayer]    libswscale      10.5.100
+[   0.002][v][cplayer] Configuration: -Dbuildtype=release -Dlibmpv=false -Dlua=disabled -Djavascript=disabled -Dcplugins=disabled -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled
+[   0.002][v][cplayer] List of enabled features: build-date caca cdda d3d-hwaccel d3d11 d3d9-hwaccel direct3d dos-paths dvda dvdnav dxgi-debug-d3d11 ffmpeg gl gl-dxinterop gl-dxinterop-d3d9 gl-win32 glob glob-win32 gpl iconv jpeg lcms2 libarchive libass libavdevice libbluray libcurl libplacebo rubberband rubberband-3 shaderc sixel spirv-cross uchardet vaapi vaapi-win32 vapoursynth vector wasapi win32 win32-desktop win32-executable win32-threads zimg zimg-st428 zlib
+[   0.002][d][global] home path: '' -> '-'
+[   0.002][d][global] user path: '~~home/' -> ''
+[   0.002][d][global] user path: '~~old_home/' -> ''
+[   0.002][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-terminal' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'vo' = 'null' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-channels' = '7.1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-samplerate' = '48000' (flags = 8)
+[   0.002][v][cplayer] Setting option 'audio-format' = 'float' (flags = 8)
+[   0.002][v][cplayer] Setting option 'video-sync' = 'audio' (flags = 8)
+[   0.002][v][cplayer] Setting option 'keep-open' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'idle' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'force-window' = 'no' (flags = 8)
+[   0.002][v][cplayer] Setting option 'msg-level' = 'all=v' (flags = 8)
+[   0.002][v][cplayer] Setting option 'log-file' = 'tools\MpvLookaheadSpike\results-vk\aes67_7p1_dense12.mpv.log' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao' = 'aes67' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-aes67-interface' = '192.168.63.94' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-aes67-destination' = '239.69.67.1' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-aes67-port' = '5068' (flags = 8)
+[   0.002][v][cplayer] Setting option 'ao-aes67-lock-timeout-ms' = '9000' (flags = 8)
+[   0.002][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\mpv-lookahead-80a16b9bac00' (flags = 8)
+[   0.003][v][clipboard] Initialized win32 clipboard backend.
+[   0.003][v][cplayer] Waiting for scripts...
+[   0.003][v][ipc] Starting IPC master
+[   0.003][v][cplayer] Done loading scripts.
+[   0.003][d][global] state path: 'watch_later' -> '-'
+[   0.003][d][global] state path: 'watch_later' -> '-'
+[   0.004][v][ifo_dvda] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.004][v][ifo_dvdnav] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.004][v][ipc] Listening to IPC pipe.
+[   0.004][v][bdmv/bluray] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.004][v][file] Opening R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.004][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.004][d][file] Stream opened successfully.
+[   0.004][v][demux] Trying demuxers for level=normal.
+[   0.004][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.004][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.004][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.004][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.004][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.004][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.004][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.004][d][mkv] Found the head...
+[   0.004][d][mkv] + a segment...
+[   0.004][d][mkv] Parsing seek head...
+[   0.004][d][mkv] |+ segment information...
+[   0.004][d][mkv] float 12000.000000
+[   0.004][d][mkv] | + muxing app: Lavf63.1.102
+[   0.005][d][mkv] | + writing app: Lavf63.1.102
+[   0.005][d][mkv] | + timecode scale: 1000000
+[   0.005][d][mkv] | + duration: 12.000s
+[   0.005][d][mkv] | + segment uid 40 08 26 0a db 7d f1 51 44 33 a3 95 07 fb 8b 9b
+[   0.005][d][mkv] |+ segment tracks...
+[   0.005][d][mkv] float 48000.000000
+[   0.005][d][mkv] | + a track...
+[   0.005][d][mkv] |  + Track number: 1
+[   0.005][d][mkv] |  + Track type: Audio
+[   0.005][d][mkv] |  + Audio track
+[   0.005][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.005][d][mkv] |   + Bit depth: 16
+[   0.005][d][mkv] |   + Channels: 16
+[   0.005][d][mkv] |  + Codec ID: A_PCM/INT/LIT
+[   0.005][d][mkv] |  + Language: und
+[   0.005][d][mkv] |  + Default flag: 0
+[   0.005][d][mkv] | + a track...
+[   0.005][d][mkv] |  + Track number: 2
+[   0.005][d][mkv] |  + Track type: Video
+[   0.005][d][mkv] |  + Video track
+[   0.005][d][mkv] |   + Pixel width: 320
+[   0.005][d][mkv] |   + Pixel height: 180
+[   0.005][d][mkv] |    + Levels: limited
+[   0.005][d][mkv] |  + Codec ID: V_MPEG4/ISO/AVC
+[   0.005][d][mkv] |  + CodecPrivate, length 39
+[   0.005][d][mkv] |  + Language: und
+[   0.005][d][mkv] |  + Default flag: 0
+[   0.005][d][mkv] |  + Default duration: 33.333ms ( = 30.000 fps)
+[   0.005][d][mkv] |+ found cluster
+[   0.005][v][mkv] Deferring reading cues.
+[   0.005][v][mkv] All headers are parsed!
+[   0.005][v][demux] Detected file format: Matroska
+[   0.005][v][cplayer] Opening done: R:\Temp\mpv-spike\media\mimo16_12s.mkv
+[   0.005][v][find_files] Loading external files in R:\Temp\mpv-spike\media\
+[   0.006][v][ipc_0] Client connected
+[   0.006][v][mkv] select track 1
+[   0.006][v][mkv] select track 0
+[   0.006][i][cplayer] ● Video  --vid=1  (h264 320x180 30 fps)
+[   0.006][i][cplayer] ● Audio  --aid=1  (pcm_s16le 16ch 48000 Hz)
+[   0.006][v][vd] Container reported FPS: 30.000000
+[   0.007][v][vd] Codec list:
+[   0.007][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.007][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.007][v][vd]     h264_amf (h264) - H264 AMD AMF video decoder
+[   0.007][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.007][v][vd] Opening decoder h264
+[   0.007][v][vd] No hardware decoding requested.
+[   0.007][v][vd] Using software decoding.
+[   0.007][v][vd] Detected 16 logical cores.
+[   0.007][v][vd] Requesting 16 threads for decoding.
+[   0.008][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.008][d][vd] DR parameter change to 320x194 yuv420p align=64
+[   0.008][d][vd] Allocating new (host-cached) DR image...
+[   0.008][d][vd] ...failed..
+[   0.008][v][vd] DR failed - disabling.
+[   0.009][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.009][v][vf] User filter list:
+[   0.009][v][vf]   (empty)
+[   0.010][v][ad] Codec list:
+[   0.010][v][ad]     pcm_s16le - PCM signed 16-bit little-endian
+[   0.010][v][ad] Opening decoder pcm_s16le
+[   0.010][v][ad] Requesting 1 threads for decoding.
+[   0.010][v][ad] Selected decoder: pcm_s16le - PCM signed 16-bit little-endian
+[   0.010][v][af] User filter list:
+[   0.010][v][af]   (empty)
+[   0.010][v][cplayer] Starting playback...
+[   0.010][d][ffmpeg/video] h264: Reinit context to 320x192, pix_fmt: yuv420p
+[   0.014][v][vd] Using software decoding.
+[   0.014][v][vd] Decoder format: 320x180 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vd] Using container aspect ratio.
+[   0.014][v][vf] [in] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vf] [userdeint] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vf] [userdeint] (disabled)
+[   0.014][v][vf] [autovflip] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vf] [autovflip] (disabled)
+[   0.014][v][vf] [autorotate] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vf] [autorotate] (disabled)
+[   0.014][v][vf] [convert] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][vf] [convert] (disabled)
+[   0.014][v][vf] [out] 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   0.014][v][af] [in] 48000Hz unknown16 (empty) 16ch 
+[   0.014][v][af] [userspeed] 48000Hz unknown16 (empty) 16ch 
+[   0.014][v][af] [userspeed] (disabled)
+[   0.014][v][af] [convert] 48000Hz unknown16 (empty) 16ch 
+[   0.014][v][ao] Trying audio driver 'aes67'
+[   0.014][v][ao/aes67] requested format: 48000 Hz, 7.1 channels, float
+[   0.014][v][ao/aes67] Channel layouts:
+[   0.014][v][ao/aes67]  - mono
+[   0.014][v][ao/aes67]  - stereo
+[   0.014][v][ao/aes67]  - 5.1
+[   0.014][v][ao/aes67]  - 7.1
+[   0.014][v][ao/aes67] result: 7.1
+[   0.015][i][ao/aes67] waiting up to 9000 ms for PTP lock on 192.168.63.94 for AES67 RTP 239.69.67.1:5068 (L24, 8 ch)
+[   3.991][v][ao/aes67] AES67 SDP:
+[   3.991][v][ao/aes67] v=0
+[   3.991][v][ao/aes67] o=MiruPlay 13731857630693100142 7893803046316358833 IN IP4 192.168.63.94
+[   3.991][v][ao/aes67] s=MiruPlay flow0
+[   3.991][v][ao/aes67] c=IN IP4 239.69.67.1/32
+[   3.991][v][ao/aes67] t=0 0
+[   3.991][v][ao/aes67] m=audio 5068 RTP/AVP 97
+[   3.991][v][ao/aes67] i=MiruPlay flow0 IN/8
+[   3.991][v][ao/aes67] a=rtpmap:97 L24/48000/8
+[   3.991][v][ao/aes67] a=fmtp:97 channel-order=SMPTE2110.(71)
+[   3.991][v][ao/aes67] a=sendonly
+[   3.991][v][ao/aes67] a=ptime:1
+[   3.991][v][ao/aes67] a=sync-time:0
+[   3.991][v][ao/aes67] a=framecount:48
+[   3.991][v][ao/aes67] a=clock-domain:PTPv2 0
+[   3.991][v][ao/aes67] a=ts-refclk:ptp=IEEE1588-2008:AE-6F-0D-FF-FE-8E-86-FC:0
+[   3.991][v][ao/aes67] a=mediaclk:direct=0
+[   3.991][v][ao/aes67] a=comment:channel-labels=L,R,C,LFE,Ls,Rs,Lrs,Rrs
+[   3.991][v][ao/aes67] a=comment:flow=0
+[   3.991][v][ao/aes67] a=comment:channel-offset=0
+[   3.991][v][ao/aes67] 
+[   3.991][v][ao/aes67] using soft-buffer of 9600 samples.
+[   3.991][i][cplayer] AO: [aes67] 48000Hz 7.1 8ch float
+[   3.991][v][cplayer] AO: Description: AES67 / ST 2110-30 network audio (aes67-tx)
+[   3.991][v][autoconvert] inserting resampler
+[   3.991][v][swresample] format change, reinitializing resampler
+[   3.991][v][swresample] 48000Hz unknown16 s16 -> 48000Hz 7.1 float
+[   3.991][v][swresample] Remap: unknown16 -> 7.1
+[   3.991][v][af] [out] 48000Hz 7.1 8ch float
+[   4.008][v][mkv] EOF reached.
+[   4.010][v][af] filter input EOF
+[   4.010][v][af] filter output EOF
+[   4.010][i][cplayer] VO: [null] 320x180 yuv420p
+[   4.010][v][cplayer] VO: Description: Null video output
+[   4.010][v][vo/null] reconfig to 320x180 yuv420p bt.601/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=320x180+0+0 A=none
+[   4.010][v][cplayer] first video frame after restart shown
+[   4.345][v][cplayer] audio ready
+[   4.345][d][cplayer] starting video playback
+[   4.345][v][cplayer] starting audio playback
+[   4.345][i][ao/aes67] AES67 transmitter started (PTP locked, 8 ch, 48 kHz, 1000 us ptime, PT 97)
+[   4.345][v][cplayer] playback restart complete @ 0.000000, audio=playing, video=playing
+[  15.985][v][cplayer] audio filter EOF
+[  15.985][v][cplayer] audio draining
+[  15.985][v][cplayer] audio EOF reached
+[  16.265][v][vf] filter input EOF
+[  16.265][v][vf] filter output EOF
+[  16.297][v][cplayer] EOF code: 1  
+[  16.297][d][ad] Uninit decoder.
+[  16.300][v][async_queue_in] dropping request due to pin disconnect
+[  16.300][d][vd] Uninit decoder.
+[  16.303][v][vd] dropping request due to pin disconnect
+[  16.303][v][vd] dropping request due to pin disconnect
+[  16.303][v][vf] dropping request due to pin disconnect
+[  16.303][v][nop] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][deint] dropping request due to pin disconnect
+[  16.303][v][deint] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][autovflip] dropping request due to pin disconnect
+[  16.303][v][autovflip] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][autorotate] dropping request due to pin disconnect
+[  16.303][v][autorotate] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][autoconvert] dropping request due to pin disconnect
+[  16.303][v][autoconvert] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][nop] dropping request due to pin disconnect
+[  16.303][v][user_filter_wrapper] dropping request due to pin disconnect
+[  16.303][v][vf] dropping request due to pin disconnect
+[  16.303][d][cplayer] Terminating demuxers...
+[  16.303][d][cplayer] Done terminating demuxers.
+[  16.303][v][cplayer] finished playback, success (reason 0)
+[  16.303][i][cplayer] Exiting... (End of file)
+[  16.303][d][dnd] Destroying client handle...
+[  16.303][d][ipc_0] Destroying client handle...
+[  16.303][v][cplayer] draining left over audio

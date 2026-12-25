@@ -1,0 +1,27 @@
+WORKER_READY device=AMD Radeon 780M Graphics P=32768 Q=4 L=625001 K=20 D=312500 Dq=9 Dr=17588 taps=dense initMs=2937 H_MiB=1280.0 X_MiB=128.0 alloc_MiB=1490.0
+JOB n=1 gen=0 id=1 m0=0 startBlock=0 outSamples=0 gpuMs=88.82 totalMs=88.82 rssMiB=144.5
+JOB n=2 gen=0 id=2 m0=3 startBlock=0 outSamples=0 gpuMs=89.41 totalMs=89.42 rssMiB=144.5
+JOB n=3 gen=0 id=3 m0=6 startBlock=0 outSamples=0 gpuMs=86.91 totalMs=86.91 rssMiB=144.5
+JOB n=4 gen=0 id=4 m0=9 startBlock=0 outSamples=98304 gpuMs=86.97 totalMs=202.86 rssMiB=151.9
+JOB n=5 gen=0 id=5 m0=12 startBlock=3 outSamples=98304 gpuMs=91.49 totalMs=164.57 rssMiB=151.9
+JOB n=6 gen=0 id=6 m0=15 startBlock=6 outSamples=98304 gpuMs=89.42 totalMs=164.40 rssMiB=152.0
+JOB n=7 gen=0 id=7 m0=18 startBlock=9 outSamples=98304 gpuMs=93.00 totalMs=179.89 rssMiB=152.0
+JOB n=8 gen=0 id=8 m0=21 startBlock=12 outSamples=98304 gpuMs=91.62 totalMs=192.68 rssMiB=152.0
+JOB n=9 gen=0 id=9 m0=24 startBlock=15 outSamples=98304 gpuMs=98.55 totalMs=206.97 rssMiB=152.1
+JOB n=10 gen=0 id=10 m0=27 startBlock=18 outSamples=98304 gpuMs=94.93 totalMs=196.75 rssMiB=152.1
+JOB n=11 gen=0 id=11 m0=30 startBlock=21 outSamples=98304 gpuMs=95.45 totalMs=190.49 rssMiB=152.1
+JOB n=12 gen=0 id=12 m0=33 startBlock=24 outSamples=98304 gpuMs=96.21 totalMs=194.99 rssMiB=152.1
+JOB n=13 gen=0 id=13 m0=36 startBlock=27 outSamples=98304 gpuMs=95.95 totalMs=184.07 rssMiB=152.2
+JOB n=14 gen=0 id=14 m0=39 startBlock=30 outSamples=98304 gpuMs=95.70 totalMs=178.96 rssMiB=152.2
+JOB n=15 gen=0 id=15 m0=42 startBlock=33 outSamples=98304 gpuMs=96.85 totalMs=185.51 rssMiB=152.2
+JOB n=16 gen=0 id=16 m0=45 startBlock=36 outSamples=98304 gpuMs=96.40 totalMs=185.20 rssMiB=152.2
+JOB n=17 gen=0 id=17 m0=48 startBlock=39 outSamples=98304 gpuMs=91.39 totalMs=166.67 rssMiB=152.2
+JOB n=18 gen=0 id=18 m0=51 startBlock=42 outSamples=98304 gpuMs=88.80 totalMs=160.14 rssMiB=152.2
+JOB n=19 gen=0 id=19 m0=54 startBlock=45 outSamples=98304 gpuMs=90.30 totalMs=164.44 rssMiB=152.2
+JOB n=20 gen=0 id=20 m0=57 startBlock=48 outSamples=98304 gpuMs=94.94 totalMs=231.12 rssMiB=152.2
+JOB n=21 gen=0 id=21 m0=60 startBlock=51 outSamples=98304 gpuMs=93.05 totalMs=245.07 rssMiB=152.2
+JOB n=22 gen=0 id=22 m0=63 startBlock=54 outSamples=98304 gpuMs=92.43 totalMs=195.11 rssMiB=152.2
+JOB n=23 gen=0 id=23 m0=66 startBlock=57 outSamples=98304 gpuMs=91.88 totalMs=204.08 rssMiB=152.3
+JOB n=24 gen=0 id=24 m0=69 startBlock=60 outSamples=98304 gpuMs=91.60 totalMs=211.91 rssMiB=152.3
+JOB n=25 gen=0 id=25 m0=72 startBlock=63 outSamples=98304 gpuMs=92.63 totalMs=237.56 rssMiB=152.3
+QUIT jobs=25

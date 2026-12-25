@@ -1,0 +1,5 @@
+wall_ms,event,detail,command_ms
+82.9062,started,pipe=mpv-lookahead-538d5eb332a7,
+1204.6557,seek_request,seq=1;target=30.000,
+1212.9002,seek_ack,seq=1,8.2
+8001.1636,probe_end,exit=running;exited=False,
